@@ -1,5 +1,5 @@
 # UI/UX — V1.0
-Landscape responsive, thiết kế tham chiếu 1920×1080, dùng dp/sp và window insets, kiểm tra mật độ thực tế. Roboto, Material icons, vùng chạm >=48dp, ưu tiên 56–72dp, title 24–32sp, body 16–20sp. Dark #10141C, surface #1B2330, primary #397FF0, active #6EB6FF, text #F3F6FC, secondary #98A5B8, favorite #F16C83. Light/Auto P1. Không EQ.
+Landscape responsive, thiết kế tham chiếu 1920×1080, dùng dp/sp và window insets, kiểm tra mật độ thực tế. Font Roboto (Regular/Medium/Bold, nhúng trong app), mặc định chữ Regular; Medium cho tiêu đề màn hình/mục, bài đang phát, đồng hồ; Bold chỉ cho hero. Cỡ chữ (tham chiếu 1280×720dp): headline 22–24sp, title 16–19sp, body 13–16sp, label 12–15sp. Material icons, vùng chạm >=48dp, ưu tiên 56–72dp. Dark #10141C, surface #1B2330, primary #397FF0, active #6EB6FF, text #F3F6FC, secondary #98A5B8, favorite #F16C83. Light/Auto P1. Không EQ.
 
 | Screen | Layout / behavior |
 |---|---|

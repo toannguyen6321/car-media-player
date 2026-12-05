@@ -1,4 +1,9 @@
 # Changelog
+## 2026-12-05 — Typography (Phase 00 UI)
+- Nhúng Roboto Regular/Medium/Bold (`res/font`, từ font nền tảng Android SDK, Apache 2.0) để không phụ thuộc font OEM của head unit; hiển thị tiếng Việt đủ dấu.
+- Chữ mặc định Regular; Medium chỉ cho tiêu đề màn hình/mục, tên bài đang phát, đồng hồ; Bold chỉ cho hero. Nav rail, danh sách, chip, nút về Regular.
+- Giảm cỡ chữ ~15–20% (title 16–19sp, body 13–16sp, label 12–15sp; tham chiếu 1280×720dp); cập nhật docs/02. Kiểm tra trên emulator cmp_api28 (EN + VI).
+
 ## 2026-12-05 — Phase 00 Foundation (source, chưa nghiệm thu trên xe)
 - Gradle wrapper 8.11.1, version catalog khóa bộ AGP 8.7.3 / Kotlin 2.0.21 / Compose BOM 2024.12.01 / Media3 1.5.1 / Room 2.6.1 / Hilt 2.53.1; minSdk 28, target/compile 35; không INTERNET permission.
 - P00-02/03: theme Dark theo docs/02, component cơ bản, AppScaffold (TopBar nguồn + đồng hồ, NavRail 9 mục co giãn theo chiều cao, MiniPlayerBar tĩnh), Back ở gốc đưa app xuống nền.

@@ -33,6 +33,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.carmedia.player.R
@@ -66,6 +67,7 @@ fun MiniPlayerBar(compact: Boolean, modifier: Modifier = Modifier) {
                 Text(
                     stringResource(R.string.mini_nothing_playing),
                     style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Medium,
                     color = CarColors.Text,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,

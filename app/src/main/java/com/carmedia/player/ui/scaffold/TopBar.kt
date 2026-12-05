@@ -154,7 +154,7 @@ private fun Clock() {
         Text(
             now.format(DateTimeFormatter.ofPattern(timePattern, locale)),
             style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.Bold,
+            fontWeight = FontWeight.Medium,
             color = CarColors.Text,
         )
         Text(
