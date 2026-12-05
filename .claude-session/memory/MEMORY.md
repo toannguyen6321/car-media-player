@@ -1,0 +1,1 @@
+- [Two-machine workflow](two-machine-workflow.md) — home/office sync via GitHub, session+memory snapshot in .claude-session/
