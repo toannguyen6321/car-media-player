@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tiến độ triển khai — Car Media Player</title>
+<style>
+  :root {
+    --bg: #10141C; --surface: #1B2330; --surface2: #222C3B; --text: #F3F6FC; --muted: #98A5B8;
+    --primary: #397FF0; --accent: #6EB6FF; --ok: #4FC08D; --warn: #F1B46C; --todo: #7A8699; --err: #F26D6D;
+    --border: #2E3A4D;
+  }
+  @media (prefers-color-scheme: light) {
+    :root { --bg: #F5F7FB; --surface: #FFFFFF; --surface2: #EEF2F8; --text: #142033; --muted: #5A6779;
+      --primary: #2463D6; --accent: #1F5FC4; --ok: #1E8A5A; --warn: #A15C00; --todo: #6B7686; --err: #C93A3A; --border: #D5DCE7; }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.55 "Segoe UI", Roboto, system-ui, sans-serif; }
+  header.top { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 90%, transparent);
+    backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); }
+  header.top nav { max-width: 1200px; margin: 0 auto; padding: 10px 16px; display: flex; gap: 6px; overflow-x: auto; white-space: nowrap; }
+  header.top a { color: var(--muted); text-decoration: none; font-size: 14px; padding: 4px 10px; border-radius: 999px; }
+  header.top a:hover { color: var(--text); background: var(--surface); }
+  main { max-width: 1200px; margin: 0 auto; padding: 28px 16px 80px; }
+  h1 { font-size: 30px; margin: 0; }
+  .sub { color: var(--muted); margin: 4px 0 20px; }
+  h2 { font-size: 22px; margin: 44px 0 14px; scroll-margin-top: 60px; }
+  h3 { font-size: 18px; margin: 0; }
+  a { color: var(--accent); }
+  code { font-family: Consolas, monospace; font-size: 14px; background: var(--surface2); padding: 1px 5px; border-radius: 5px; }
+  .callout { background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--warn);
+    border-radius: 12px; padding: 14px 18px; margin: 18px 0; }
+  .callout b { color: var(--warn); }
+  .stats { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+  .stat { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px; }
+  .stat .n { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .stat .l { color: var(--muted); font-size: 13px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 18px; color: var(--muted); font-size: 14px; margin: 6px 0 14px; }
+  .badge { display: inline-block; font-size: 12.5px; font-weight: 600; padding: 2px 10px; border-radius: 999px; white-space: nowrap;
+    border: 1px solid currentColor; }
+  .b-ok { color: var(--ok); } .b-car { color: var(--accent); } .b-part { color: var(--warn); } .b-todo { color: var(--todo); }
+  /* Phase timeline */
+  .timeline { display: grid; gap: 10px; }
+  .tl { display: grid; grid-template-columns: 70px 1fr 220px; gap: 14px; align-items: center;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px; text-decoration: none; color: inherit; }
+  .tl:hover { border-color: var(--primary); }
+  .tl .ph { font-family: Consolas, monospace; font-size: 20px; font-weight: 700; color: var(--accent); }
+  .tl .nm { font-weight: 600; }
+  .tl .ds { color: var(--muted); font-size: 14px; }
+  .bar { height: 10px; border-radius: 6px; background: var(--surface2); overflow: hidden; display: flex; }
+  .bar span { display: block; height: 100%; }
+  .bar .s-ok { background: var(--ok); } .bar .s-car { background: var(--accent); } .bar .s-part { background: var(--warn); }
+  .tl .meta { font-size: 13px; color: var(--muted); margin-top: 6px; text-align: right; }
+  /* Phase detail */
+  .phase { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; margin: 16px 0; scroll-margin-top: 60px; }
+  .phase-head { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: baseline; margin-bottom: 8px; }
+  .phase-head .ver { color: var(--muted); font-size: 14px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 13px; }
+  td.id { font-family: Consolas, monospace; color: var(--accent); white-space: nowrap; width: 76px; }
+  td.st { width: 150px; }
+  td .note { color: var(--muted); font-size: 13.5px; display: block; margin-top: 2px; }
+  .phase .tested { margin-top: 12px; color: var(--muted); font-size: 14px; }
+  .phase .tested b { color: var(--text); }
+  .grid2 { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 18px; }
+  .card h3 { margin-bottom: 8px; }
+  .card ul, .card ol { margin: 0; padding-left: 20px; }
+  .card li { margin: 4px 0; }
+  .muted { color: var(--muted); }
+  footer { color: var(--muted); font-size: 13px; margin-top: 50px; border-top: 1px solid var(--border); padding-top: 14px; }
+  @media (max-width: 760px) {
+    .tl { grid-template-columns: 56px 1fr; }
+    .tl > div:last-child { grid-column: 1 / -1; }
+    td.st { width: auto; }
+  }
+</style>
+</head>
+<body>
+<header class="top"><nav>
+  <a href="#summary">Tổng quan</a>
+  <a href="#timeline">Các phase</a>
+  <a href="#p00">P00</a><a href="#p01">P01</a><a href="#p02">P02</a><a href="#p03">P03</a>
+  <a href="#p04">P04</a><a href="#p05">P05</a><a href="#p06">P06</a>
+  <a href="#decisions">Quyết định</a>
+  <a href="#gaps">Còn thiếu</a>
+  <a href="#next">Việc tiếp theo</a>
+  <a href="features.html">Tính năng ↗</a>
+  <a href="architecture.html">Kiến trúc ↗</a>
+</nav></header>
+
+<main>
+<h1>Car Media Player — Tiến độ triển khai</h1>
+<p class="sub">Cập nhật 2026-12-05 · bản mới nhất <code>0.5.0-phase05</code> (versionCode 6) · commit <code>a9cddbe</code> trên <code>main</code></p>
+
+<div class="callout">
+  <b>Tình trạng chung:</b> đã viết xong code của Phase 00 → 05 (6/7 phase). Phase 06 (cài đặt đầy đủ, sao lưu, hiệu năng, bản release) chưa bắt đầu.
+  Mọi phase mới chỉ được kiểm tra trên <b>emulator Android 9</b> (AVD <code>cmp_api28</code>, 1920×1080 và 1024×600) —
+  <b>chưa chạy trên head unit thật</b>, nên theo roadmap chưa phase nào được tính là nghiệm thu. Việc quan trọng nhất trước mắt là cài APK lên xe và điền
+  <code>docs/09-DEVICE-REPORT.md</code>.
+</div>
+
+<h2 id="summary">Tổng quan</h2>
+<div class="stats">
+  <div class="stat"><div class="n">6 / 7</div><div class="l">phase đã có code (00–05)</div></div>
+  <div class="stat"><div class="n">0 / 7</div><div class="l">phase đã thử trên xe</div></div>
+  <div class="stat"><div class="n">49 / 56</div><div class="l">task đã có code (còn P05-06 thử trên xe + 6 task Phase 06)</div></div>
+  <div class="stat"><div class="n">79</div><div class="l">unit test — đều đạt</div></div>
+  <div class="stat"><div class="n">20</div><div class="l">instrumentation test — đều đạt</div></div>
+  <div class="stat"><div class="n">0</div><div class="l">lỗi lint</div></div>
+</div>
+
+<h2 id="timeline">Các phase</h2>
+<div class="legend">
+  <span><span class="badge b-ok">Xong</span> code + test + thử trên emulator</span>
+  <span><span class="badge b-car">Chờ xe</span> code xong, kết quả phụ thuộc thử trên xe</span>
+  <span><span class="badge b-part">Một phần</span> làm được, còn thiếu một phần</span>
+  <span><span class="badge b-todo">Chưa làm</span></span>
+</div>
+<div class="timeline">
+  <a class="tl" href="#p00"><div class="ph">00</div><div><div class="nm">Nền tảng &amp; chẩn đoán thiết bị</div><div class="ds">Project, theme, điều hướng, Room/DataStore, VI/EN, màn Chẩn đoán</div></div>
+    <div><div class="bar"><span class="s-ok" style="width:67%"></span><span class="s-car" style="width:33%"></span></div><div class="meta">6 xong · 3 chờ xe</div></div></a>
+  <a class="tl" href="#p01"><div class="ph">01</div><div><div class="nm">Lõi phát nhạc</div><div class="ds">Service + ExoPlayer, hàng đợi, shuffle/repeat, lưu &amp; khôi phục</div></div>
+    <div><div class="bar"><span class="s-ok" style="width:89%"></span><span class="s-car" style="width:11%"></span></div><div class="meta">8 xong · 1 chờ xe</div></div></a>
+  <a class="tl" href="#p02"><div class="ph">02</div><div><div class="nm">Lưu trữ &amp; Thư viện</div><div class="ds">USB/SAF, quét, metadata, thumbnail, màn Thư viện</div></div>
+    <div><div class="bar"><span class="s-ok" style="width:75%"></span><span class="s-part" style="width:25%"></span></div><div class="meta">6 xong · 2 một phần</div></div></a>
+  <a class="tl" href="#p03"><div class="ph">03</div><div><div class="nm">Màn trình phát &amp; Trang chủ</div><div class="ds">Audio/Video Split, mini player live, toàn màn hình, 1024×600</div></div>
+    <div><div class="bar"><span class="s-ok" style="width:89%"></span><span class="s-part" style="width:11%"></span></div><div class="meta">8 xong · 1 một phần</div></div></a>
+  <a class="tl" href="#p04"><div class="ph">04</div><div><div class="nm">Thư viện cá nhân &amp; quản lý tệp</div><div class="ds">Yêu thích, Playlist, Lịch sử, Thư mục, Quản lý tệp, bookmark video</div></div>
+    <div><div class="bar"><span class="s-ok" style="width:67%"></span><span class="s-part" style="width:33%"></span></div><div class="meta">6 xong · 3 một phần</div></div></a>
+  <a class="tl" href="#p05"><div class="ph">05</div><div><div class="nm">Tích hợp xe</div><div class="ds">Audio focus, chế độ Lái xe, giao diện Sáng/Tự động, màn hình chờ, tự khởi động</div></div>
+    <div><div class="bar"><span class="s-ok" style="width:83%"></span></div><div class="meta">5 xong · 1 chưa làm (thử trên xe)</div></div></a>
+  <a class="tl" href="#p06"><div class="ph">06</div><div><div class="nm">Cài đặt, sao lưu, phát hành</div><div class="ds">Cài đặt đầy đủ, backup/restore, hiệu năng, APK release ký số</div></div>
+    <div><div class="bar"><span class="s-part" style="width:10%"></span></div><div class="meta">chưa bắt đầu (một số mục Cài đặt đã có)</div></div></a>
+</div>
+
+<!-- ============ PHASE 00 ============ -->
+<h2 id="details">Chi tiết từng phase</h2>
+
+<section class="phase" id="p00">
+  <div class="phase-head"><h3>Phase 00 — Nền tảng &amp; chẩn đoán thiết bị</h3><span class="ver">0.0.1-phase00 · commit <code>bda8d09</code></span></div>
+  <table>
+    <tr><th>ID</th><th>Việc</th><th>Trạng thái</th></tr>
+    <tr><td class="id">P00-01</td><td>Project Kotlin/Compose, minSdk 28, Gradle wrapper, khóa bộ thư viện, Hilt</td><td class="st"><span class="badge b-ok">Xong</span></td></tr>
+    <tr><td class="id">P00-02</td><td>Theme Dark, font Roboto nhúng sẵn, component cơ bản (nút ≥56dp)</td><td class="st"><span class="badge b-ok">Xong</span></td></tr>
+    <tr><td class="id">P00-03</td><td>Khung app: thanh trên (nguồn + đồng hồ), rail 9 mục, mini player; Back ở gốc đưa app xuống nền</td><td class="st"><span class="badge b-ok">Xong</span></td></tr>
+    <tr><td class="id">P00-04</td><td>Room đủ 12 bảng, DataStore cài đặt</td><td class="st"><span class="badge b-ok">Xong</span></td></tr>
+    <tr><td class="id">P00-05</td><td>Tiếng Việt / English, đổi ngôn ngữ trong app</td><td class="st"><span class="badge b-ok">Xong</span></td></tr>
+    <tr><td class="id">P00-06</td><td>Màn Chẩn đoán: thiết bị, RAM, volume, codec, xuất báo cáo Markdown</td><td class="st"><span class="badge b-ok">Xong</span></td></tr>
+    <tr><td class="id">P00-07</td><td>Thử quyền đọc/ghi USB qua File API và SAF</td><td class="st"><span class="badge b-car">Chờ xe</span><span class="note">emulator không có USB thật</span></td></tr>
+    <tr><td class="id">P00-08</td><td>Thử 6 định dạng bắt buộc (MP3, MP4, M4A, FLAC, WAV, OGG)</td><td class="st"><span class="badge b-car">Chờ xe</span><span class="note">emulator: 6/6 đạt</span></td></tr>
+    <tr><td class="id">P00-09</td><td>Phím vô lăng, hành vi tắt/bật ACC</td><td class="st"><span class="badge b-car">Chờ xe</span></td></tr>
+  </table>
+  <p class="tested"><b>Cổng nghiệm thu chưa đạt:</b> phải cài trên head unit và điền device report. Nếu USB không đọc được hoặc thiếu codec thì cần dừng lại bàn (cân nhắc LibVLC).</p>
+</section>
+
+<section class="phase" id="p01">
+  <div class="phase-head"><h3>Phase 01 — Lõi phát nhạc</h3><span class="ver">0.1.0-phase01 · commit <code>df955ea</code></span></div>
+  <table>
+    <tr><th>ID</th><th>Việc</th><th>Trạng thái</th></tr>
+    <tr><td class="id">P01-01</td><td><code>PlaybackService</code> sở hữu ExoPlayer duy nhất, notification, audio focus một nơi</td><td class="st"><span class="badge b-ok">Xong</span></td></tr>
+    <tr><td class="id">P01-02</td><td><code>PlaybackStateHolder</code> (MediaController) cho UI</td><td class="st"><span class="badge b-ok">Xong</span></td></tr>
+    <tr><td class="id">P01-03</td><td>Hàng đợi thuần Kotlin: snapshot, phát tiếp, thêm, xóa, mục trùng</td><td class="st"><span class="badge b-ok">Xong</span></td></tr>
+    <tr><td class="id">P01-04</td><td>Shuffle (hoán vị + con trỏ), repeat off/one/all, Previous</td><td class="st"><span class="badge b-ok">Xong</span></td></tr>
+    <tr><td class="id">P01-05</td><td>Bỏ qua file lỗi, dừng sau một vòng thử (T09)</td><td class="st"><span class="badge b-ok">Xong</span></td></tr>
+    <tr><td class="id">P01-06</td><td>Lưu queue + trạng thái trong một transaction, checkpoint 5s</td><td class="st"><span class="badge b-ok">Xong</span></td></tr>
+    <tr><td class="id">P01-07</td><td>Khôi phục khi mở app, chờ nguồn tối đa 30s, không tự phát nếu đã pause</td><td class="st"><span class="badge b-ok">Xong</span></td></tr>
+    <tr><td class="id">P01-08</td><td>Phím media / vô lăng qua MediaSession; mất nguồn → bài kế tiếp</td><td class="st"><span class="badge b-car">Chờ xe</span><span class="note">emulator: phím media qua adb đạt</span></td></tr>
+    <tr><td class="id">P01-09</td><td>Màn thử tạm (đã được thay bằng màn thật ở Phase 02–03)</td><td class="st"><span class="badge b-ok">Xong</span></td></tr>
+  </table>
+</section>
+
+<section class="phase" id="p02">
+  <div class="phase-head"><h3>Phase 02 — Lưu trữ &amp; Thư viện</h3><span class="ver">0.2.0-phase02 · commit <code>cf0346b</code></span></div>
+  <table>
+    <tr><th>ID</th><th>Việc</th><th>Trạng thái</th></tr>
+    <tr><td class="id">P02-01</td><td>Adapter lưu trữ: File API, MediaStore, SAF</td><td class="st"><span class="badge b-ok">Xong</span><span class="note">MediaStore (API 30+) chưa thử</span></td></tr>
+    <tr><td class="id">P02-02</td><td>Theo dõi cắm/rút USB, khóa ổn định cho từng volume</td><td class="st"><span class="badge b-ok">Xong</span></td></tr>
+    <tr><td class="id">P02-03</td><td>Quét nền theo lô, chỉ đánh dấu "mất" sau khi quét trọn vẹn</td><td class="st"><span class="badge b-part">Một phần</span><span class="note">chưa đo 10.000 file</span></td></tr>
+    <tr><td class="id">P02-04</td><td>Đọc tag, xoay video, tìm kiếm không dấu</td><td class="st"><span class="badge b-ok">Xong</span></td></tr>
+    <tr><td class="id">P02-05</td><td>Thumbnail video / ảnh bìa, cache 256MB</td><td class="st"><span class="badge b-ok">Xong</span></td></tr>
+    <tr><td class="id">P02-06</td><td>Màn Thư viện: tab, tìm, lọc, sắp xếp, lưới/danh sách</td><td class="st"><span class="badge b-part">Một phần</span><span class="note">chưa có paging (nạp cả danh sách)</span></td></tr>
+    <tr><td class="id">P02-07</td><td>Chọn thư mục bằng SAF khi USB không hiện, thư mục loại trừ</td><td class="st"><span class="badge b-ok">Xong</span></td></tr>
+    <tr><td class="id">P02-08</td><td>Chip nguồn trên thanh trên cùng, tiến độ quét</td><td class="st"><span class="badge b-ok">Xong</span></td></tr>
+  </table>
+</section>
+
+<section class="phase" id="p03">
+  <div class="phase-head"><h3>Phase 03 — Màn trình phát &amp; Trang chủ</h3><span class="ver">0.3.0-phase03 · commit <code>292d9c0</code></span></div>
+  <table>
+    <tr><th>ID</th><th>Việc</th><th>Trạng thái</th></tr>
+    <tr><td class="id">P03-01</td><td>Trang chủ: hero, 5 lối tắt, Phát gần đây</td><td class="st"><span class="badge b-ok">Xong</span></td></tr>
+    <tr><td class="id">P03-02</td><td>Menu ⋮ trên Thư viện: Phát tiếp theo, Thêm vào hàng đợi, Thông tin</td><td class="st"><span class="badge b-ok">Xong</span></td></tr>
+    <tr><td class="id">P03-03</td><td>Màn Audio (Split): ảnh bìa, controls, tốc độ, panel Hàng đợi / Thông tin</td><td class="st"><span class="badge b-ok">Xong</span></td></tr>
+    <tr><td class="id">P03-04</td><td>Màn Video (Split), Fit/Zoom</td><td class="st"><span class="badge b-part">Một phần</span><span class="note">panel phải là hàng đợi chung, chưa có "video cùng thư mục"</span></td></tr>
+    <tr><td class="id">P03-05</td><td>Toàn màn hình: tự ẩn controls, double-tap ±10s, vuốt độ sáng/âm lượng</td><td class="st"><span class="badge b-ok">Xong</span></td></tr>
+    <tr><td class="id">P03-06</td><td>Mini player toàn cục có video live</td><td class="st"><span class="badge b-ok">Xong</span></td></tr>
+    <tr><td class="id">P03-07</td><td>Một surface video chuyển giữa Mini/Split/Toàn màn hình, không méo (PB-20)</td><td class="st"><span class="badge b-ok">Xong</span></td></tr>
+    <tr><td class="id">P03-08</td><td>Trạng thái chung: đang tải, trống, lỗi</td><td class="st"><span class="badge b-ok">Xong</span></td></tr>
+    <tr><td class="id">P03-09</td><td>Giao diện 1024×600</td><td class="st"><span class="badge b-ok">Xong</span></td></tr>
+  </table>
+</section>
+
+<section class="phase" id="p04">
+  <div class="phase-head"><h3>Phase 04 — Thư viện cá nhân &amp; quản lý tệp</h3><span class="ver">0.4.0-phase04 · commit <code>11f37b4</code></span></div>
+  <table>
+    <tr><th>ID</th><th>Việc</th><th>Trạng thái</th></tr>
+    <tr><td class="id">P04-01</td><td>Màn Yêu thích (tab, tìm, lưới/danh sách); giữ khi rút USB</td><td class="st"><span class="badge b-ok">Xong</span></td></tr>
+    <tr><td class="id">P04-02</td><td>Playlist: tạo/đổi tên/xóa, chi tiết, Phát tất cả, Xáo trộn, Thêm bài, gỡ nhiều mục</td><td class="st"><span class="badge b-part">Một phần</span><span class="note">sắp xếp bằng nút Lên/Xuống, chưa kéo thả</span></td></tr>
+    <tr><td class="id">P04-03</td><td>Sửa hàng đợi: lên/xuống, xóa, lưu thành playlist</td><td class="st"><span class="badge b-part">Một phần</span><span class="note">chưa kéo thả; "lưu thành playlist" chưa bấm thử trên emulator</span></td></tr>
+    <tr><td class="id">P04-04</td><td>Lịch sử (ghi khi nghe ≥30s): Gần đây / Phát nhiều, xóa có xác nhận</td><td class="st"><span class="badge b-ok">Xong</span></td></tr>
+    <tr><td class="id">P04-05</td><td>Màn Thư mục: cây, breadcrumb, bảng sắp xếp được</td><td class="st"><span class="badge b-ok">Xong</span></td></tr>
+    <tr><td class="id">P04-06</td><td>Bộ thao tác tệp: nhật ký, không ghi đè, chặn tệp đang phát, hủy, khôi phục sau crash</td><td class="st"><span class="badge b-ok">Xong</span><span class="note">11 instrumentation test (T16–T19)</span></td></tr>
+    <tr><td class="id">P04-07</td><td>Màn Quản lý tệp: sao chép/di chuyển/đổi tên/xóa/thư mục mới</td><td class="st"><span class="badge b-part">Một phần</span><span class="note">chưa có chế độ xem lưới; ghi qua SAF trên USB thật chưa thử</span></td></tr>
+    <tr><td class="id">P04-08</td><td>Hộp thoại xóa có đếm số mục; nguồn chỉ đọc → tắt nút + hướng dẫn</td><td class="st"><span class="badge b-ok">Xong</span></td></tr>
+    <tr><td class="id">P04-09</td><td>Bookmark video (xem tiếp từ chỗ dở)</td><td class="st"><span class="badge b-ok">Xong</span></td></tr>
+  </table>
+</section>
+
+<section class="phase" id="p05">
+  <div class="phase-head"><h3>Phase 05 — Tích hợp xe</h3><span class="ver">0.5.0-phase05 · commit <code>a9cddbe</code></span></div>
+  <table>
+    <tr><th>ID</th><th>Việc</th><th>Trạng thái</th></tr>
+    <tr><td class="id">P05-01</td><td>Audio focus: giảm âm khi chỉ đường, dừng khi gọi, chỉ phát tiếp nếu đang phát (luôn bật — D6); nút giả lập trong Chẩn đoán</td><td class="st"><span class="badge b-ok">Xong</span><span class="note">emulator đạt T12; cần thử với bản đồ / cuộc gọi BT thật</span></td></tr>
+    <tr><td class="id">P05-02</td><td>Chế độ Lái xe: màn riêng nút lớn, ô phát nhanh, video chỉ phát tiếng (D7)</td><td class="st"><span class="badge b-ok">Xong</span></td></tr>
+    <tr><td class="id">P05-03</td><td>Tự mở app sau khởi động + tự phát (mặc định tắt)</td><td class="st"><span class="badge b-ok">Xong</span><span class="note">đã giả lập QUICKBOOT; Android 10+ chặn tự mở</span></td></tr>
+    <tr><td class="id">P05-04</td><td>Giao diện Sáng, chế độ Tự động theo đêm/ngày</td><td class="st"><span class="badge b-ok">Xong</span></td></tr>
+    <tr><td class="id">P05-05</td><td>Màn hình chờ (mặc định tắt), nhắc nghỉ ngơi (mặc định 2 giờ)</td><td class="st"><span class="badge b-ok">Xong</span><span class="note">hộp thoại nhắc nghỉ chưa được nhìn thấy (logic có unit test)</span></td></tr>
+    <tr><td class="id">P05-06</td><td>Thử trên xe, ghi giới hạn của OEM</td><td class="st"><span class="badge b-todo">Chưa làm</span></td></tr>
+  </table>
+</section>
+
+<section class="phase" id="p06">
+  <div class="phase-head"><h3>Phase 06 — Cài đặt, sao lưu, phát hành</h3><span class="ver">chưa bắt đầu</span></div>
+  <table>
+    <tr><th>ID</th><th>Việc</th><th>Trạng thái</th></tr>
+    <tr><td class="id">P06-01</td><td>Cài đặt đầy đủ (Chung, Phát media, Hiển thị, Lái xe, Ngôn ngữ, Lưu trữ, Sao lưu, Chẩn đoán, Thông tin)</td><td class="st"><span class="badge b-part">Một phần</span><span class="note">đã có: Lưu trữ, Ngôn ngữ, Thông tin, và một phần Chung / Hiển thị / Lái xe. Thiếu: Phát media, màn hình khởi động, cỡ chữ, Sao lưu</span></td></tr>
+    <tr><td class="id">P06-02</td><td>Sao lưu / khôi phục JSON (không gồm file media)</td><td class="st"><span class="badge b-todo">Chưa làm</span></td></tr>
+    <tr><td class="id">P06-03</td><td>Test migration Room, nâng cấp APK giữ DB</td><td class="st"><span class="badge b-part">Một phần</span><span class="note">đã có test migration 1→2</span></td></tr>
+    <tr><td class="id">P06-04</td><td>Hiệu năng: quét 10k/50k file, tìm &lt;300ms, chạy liên tục 24h</td><td class="st"><span class="badge b-todo">Chưa làm</span></td></tr>
+    <tr><td class="id">P06-05</td><td>APK release ký số (keystore ngoài repo), R8</td><td class="st"><span class="badge b-todo">Chưa làm</span></td></tr>
+    <tr><td class="id">P06-06</td><td>Kiểm thử hồi quy toàn bộ T01–T26, cập nhật changelog</td><td class="st"><span class="badge b-todo">Chưa làm</span></td></tr>
+  </table>
+</section>
+
+<h2 id="decisions">Quyết định đã chốt</h2>
+<div class="grid2">
+  <div class="card"><h3>Với người dùng</h3><ul>
+    <li><b>D1</b> — Bỏ màn Cài đặt › Âm thanh; âm lượng/EQ dùng cài đặt của thiết bị.</li>
+    <li><b>D2</b> — Không dùng tín hiệu tốc độ; chế độ Lái xe bật tay.</li>
+    <li><b>D3</b> — Chỉ Tiếng Việt + English.</li>
+    <li><b>D4</b> — Rail 9 mục theo mockup; Lịch sử mở từ Trang chủ.</li>
+    <li><b>D5</b> — Video luôn giữ tỷ lệ gốc: Fit hoặc Zoom, không kéo méo.</li>
+    <li><b>D6</b> — Giảm âm khi chỉ đường / dừng khi gọi luôn bật, không có công tắc.</li>
+    <li><b>D7</b> — Chế độ Lái xe là màn riêng nút lớn, video chỉ phát tiếng.</li>
+  </ul></div>
+  <div class="card"><h3>Kỹ thuật (khi làm)</h3><ul>
+    <li>Chỉ một ExoPlayer, chỉ giữ bài hiện tại; luật hàng đợi nằm trong <code>PlaybackQueue</code>.</li>
+    <li>Một surface video cho cả app, chuyển giữa các vị trí.</li>
+    <li>Mỗi volume quét bằng một cách duy nhất; chỉ đánh dấu "mất" sau khi quét trọn vẹn.</li>
+    <li>Thao tác tệp không bao giờ ghi đè; trùng tên chỉ có Bỏ qua / Giữ cả hai.</li>
+    <li>Sắp xếp queue/playlist bằng nút Lên/Xuống thay kéo thả.</li>
+    <li>Tự động Sáng/Tối: đêm của hệ thống hoặc ngoài 06:00–18:00.</li>
+  </ul></div>
+</div>
+
+<h2 id="gaps">Còn thiếu / chưa kiểm chứng</h2>
+<div class="grid2">
+  <div class="card"><h3>Cần thử trên xe</h3><ul>
+    <li>USB thật: đọc, ghi (cần chọn thư mục SAF trên Android 9), cắm/rút.</li>
+    <li>Codec trên phần cứng thật, HEVC / 1080p.</li>
+    <li>Phím vô lăng, tắt/bật ACC, tự mở app sau khởi động.</li>
+    <li>Giảm âm với app bản đồ thật, dừng khi gọi Bluetooth.</li>
+    <li>Đầu xe có báo chế độ đêm theo đèn không (giao diện Tự động).</li>
+    <li>Hiệu năng chuyển surface video, thời gian mở app.</li>
+  </ul></div>
+  <div class="card"><h3>Chức năng còn thiếu</h3><ul>
+    <li>Paging cho thư viện lớn; chưa đo 10.000 file.</li>
+    <li>"Video cùng thư mục" ở panel màn Video.</li>
+    <li>Kéo thả sắp xếp; chế độ lưới ở Quản lý tệp.</li>
+    <li>Nhãn "Đã xóa" cho media bị xóa (hiện ghi "Chưa kết nối").</li>
+    <li>Audio-only, phụ đề/track (P1).</li>
+    <li>Toàn bộ Phase 06.</li>
+  </ul></div>
+</div>
+
+<h2 id="next">Việc tiếp theo</h2>
+<div class="grid2">
+  <div class="card"><h3>1. Thử trên xe (ưu tiên)</h3><ol>
+    <li>Tạo bộ file test: <code>tools\make-test-media.ps1</code>.</li>
+    <li>Cài <code>app\build\outputs\apk\debug\app-debug.apk</code> lên head unit.</li>
+    <li>Làm theo các bước trong <code>docs/09-DEVICE-REPORT.md</code> (Chẩn đoán → Bộ nhớ, Phát thử, Phím &amp; nguồn, giả lập audio focus).</li>
+    <li>Xuất báo cáo và dán vào device report.</li>
+  </ol></div>
+  <div class="card"><h3>2. Phase 06</h3><ol>
+    <li>Cài đặt đầy đủ theo mockup (bỏ phần đã loại D1/D2/A3–A5).</li>
+    <li>Sao lưu / khôi phục.</li>
+    <li>Đo hiệu năng 10k/50k file, chạy 24 giờ.</li>
+    <li>Bản release ký số, giữ DB khi nâng cấp.</li>
+  </ol></div>
+</div>
+
+<h2 id="history">Lịch sử commit</h2>
+<table>
+  <tr><th>Commit</th><th>Nội dung</th><th>Test</th></tr>
+  <tr><td class="id">a9cddbe</td><td>Phase 05 — chế độ Lái xe, giao diện Sáng/Tự động, màn hình chờ, nhắc nghỉ, tự khởi động</td><td>79 unit · 20 instr.</td></tr>
+  <tr><td class="id">11f37b4</td><td>Phase 04 — Yêu thích, Playlist, Lịch sử, Thư mục, Quản lý tệp; bỏ đồng bộ transcript lên git</td><td>71 unit · 20 instr.</td></tr>
+  <tr><td class="id">292d9c0</td><td>Phase 03 — màn Audio/Video, Trang chủ, chuyển surface video</td><td>61 unit · 9 instr.</td></tr>
+  <tr><td class="id">cf0346b</td><td>Phase 02 — adapter lưu trữ, quét, Thư viện</td><td>51 unit · 8 instr.</td></tr>
+  <tr><td class="id">df955ea</td><td>Phase 01 — service, hàng đợi, lưu &amp; khôi phục</td><td>36 unit · 7 instr.</td></tr>
+  <tr><td class="id">a71aa81</td><td>Font Roboto nhúng sẵn, thu nhỏ cỡ chữ</td><td>—</td></tr>
+  <tr><td class="id">bda8d09</td><td>Phase 00 — nền tảng + màn Chẩn đoán</td><td>10 unit · 4 instr.</td></tr>
+</table>
+
+<footer>
+  Nguồn: <code>docs/07-CHANGELOG.md</code> (chi tiết từng phase và kết quả test), <code>docs/08-IMPLEMENTATION-PLAN.md</code> (danh sách task và quyết định),
+  <code>docs/09-DEVICE-REPORT.md</code> (kết quả trên xe — chưa điền). Cập nhật trang này mỗi khi xong một phase.
+</footer>
+</main>
+</body>
+</html>
