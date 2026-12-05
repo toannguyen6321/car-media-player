@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tính năng V1.0</title>
+<style>
+  :root {
+    --bg: #10141C; --surface: #1B2330; --surface2: #222C3B; --text: #F3F6FC; --muted: #98A5B8;
+    --primary: #397FF0; --accent: #6EB6FF; --fav: #F16C83; --ok: #4FC08D; --warn: #F1B46C;
+    --border: #2E3A4D;
+  }
+  @media (prefers-color-scheme: light) {
+    :root { --bg: #F5F7FB; --surface: #FFFFFF; --surface2: #EEF2F8; --text: #142033; --muted: #5A6779;
+      --primary: #2463D6; --accent: #1F5FC4; --fav: #C8385A; --ok: #1E8A5A; --warn: #A15C00; --border: #D5DCE7; }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.55 "Segoe UI", Roboto, system-ui, sans-serif; }
+  header.top { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 90%, transparent);
+    backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); }
+  header.top nav { max-width: 1200px; margin: 0 auto; padding: 10px 16px; display: flex; gap: 6px; overflow-x: auto; white-space: nowrap; }
+  header.top a { color: var(--muted); text-decoration: none; font-size: 14px; padding: 4px 10px; border-radius: 999px; }
+  header.top a:hover { color: var(--text); background: var(--surface); }
+  main { max-width: 1200px; margin: 0 auto; padding: 28px 16px 80px; }
+  h1 { font-size: 30px; margin: 0; }
+  .sub { color: var(--muted); margin: 4px 0 20px; }
+  h2 { font-size: 22px; margin: 44px 0 14px; scroll-margin-top: 60px; }
+  .stats { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+  .stat { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px; }
+  .stat .n { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .stat .l { color: var(--muted); font-size: 13px; }
+  .filters { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: center; margin: 18px 0 12px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
+  .fg { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .fg > span { color: var(--muted); font-size: 13px; margin-right: 4px; }
+  .chip { border: 1px solid var(--border); background: var(--surface2); color: var(--text); border-radius: 999px;
+    padding: 5px 12px; font-size: 14px; cursor: pointer; min-height: 32px; }
+  .chip[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: #fff; }
+  input[type=search] { background: var(--surface2); border: 1px solid var(--border); color: var(--text);
+    border-radius: 10px; padding: 7px 12px; font-size: 15px; min-width: 220px; flex: 1; }
+  .count { color: var(--muted); font-size: 14px; margin-bottom: 8px; }
+  .module { margin: 18px 0 6px; font-size: 17px; font-weight: 600; display: flex; gap: 10px; align-items: baseline; }
+  .module small { color: var(--muted); font-weight: 400; font-size: 13px; }
+  .feat { display: grid; grid-template-columns: 130px 1fr auto; gap: 6px 16px; background: var(--surface);
+    border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; }
+  .feat .id { font-family: Consolas, monospace; font-size: 14px; color: var(--accent); }
+  .feat .name { font-weight: 600; }
+  .feat ul { margin: 4px 0 0; padding-left: 18px; color: var(--muted); font-size: 14px; }
+  .feat .meta { display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
+  .feat .scr { grid-column: 2 / 4; font-size: 13px; color: var(--muted); }
+  @media (max-width: 700px) { .feat { grid-template-columns: 1fr; } .feat .meta { flex-direction: row; align-items: center; } .feat .scr { grid-column: 1; } }
+  .p { font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 999px; border: 1.5px solid; white-space: nowrap; }
+  .p0 { color: var(--fav); border-color: var(--fav); }
+  .p1 { color: var(--warn); border-color: var(--warn); }
+  .p2 { color: var(--muted); border-color: var(--border); }
+  .ph { font-size: 12px; padding: 2px 9px; border-radius: 999px; background: var(--surface2); border: 1px solid var(--border); white-space: nowrap; }
+  .gallery { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+  .shot { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
+  .shot img { width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block; background: var(--surface2); cursor: zoom-in; }
+  .shot .t { padding: 10px 12px 2px; font-weight: 600; }
+  .shot .d { padding: 0 12px 12px; color: var(--muted); font-size: 14px; }
+  .shot .d b { color: var(--warn); font-weight: 600; }
+  .shot.dropped { opacity: .7; }
+  .shot.dropped .t::after { content: " · bỏ ở V1.0"; color: var(--fav); font-weight: 400; font-size: 13px; }
+  table { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; font-size: 15px; }
+  .tw { overflow-x: auto; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { background: var(--surface2); font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .03em; }
+  tr:last-child td { border-bottom: 0; }
+  .ok { color: var(--ok); } .mid { color: var(--warn); } .no { color: var(--fav); }
+  .phases { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+  .phase { background: var(--surface); border: 1px solid var(--border); border-top: 3px solid var(--primary); border-radius: 10px; padding: 12px; }
+  .phase b { display: block; } .phase span { color: var(--muted); font-size: 14px; }
+  dialog { border: 0; padding: 0; background: transparent; max-width: 96vw; }
+  dialog::backdrop { background: rgba(0,0,0,.8); }
+  dialog img { max-width: 96vw; max-height: 90vh; border-radius: 10px; display: block; }
+  footer { color: var(--muted); font-size: 13px; margin-top: 48px; }
+  .empty { color: var(--muted); padding: 24px; text-align: center; }
+</style>
+</head>
+<body>
+<header class="top"><nav>
+  <a href="#summary">Tổng quan</a><a href="#phases">Lộ trình</a><a href="#catalog">Danh mục tính năng</a>
+  <a href="#screens">Màn hình</a><a href="#codecs">Định dạng</a><a href="#dropped">Đã bỏ / hoãn</a>
+</nav></header>
+<main>
+  <h1>Car Media Player — Tính năng V1.0</h1>
+  <p class="sub">Tổng hợp từ docs/01, 02, 05, 08 · cập nhật 2026-12-05 · trạng thái: chưa triển khai</p>
+
+  <h2 id="summary">Tổng quan</h2>
+  <div class="stats" id="stats"></div>
+  <p class="sub" style="margin-top:10px"><span class="p p0">P0</span> lõi bắt buộc &nbsp; <span class="p p1">P1</span> hoàn thiện trước release 1.0 &nbsp; <span class="p p2">P2</span> ngoài phạm vi 1.0 (backlog)</p>
+
+  <h2 id="phases">Lộ trình</h2>
+  <div class="phases">
+    <div class="phase"><b>Phase 00 · Foundation</b><span>Project, theme, rail, Room, diagnostics, spike USB/codec trên xe</span></div>
+    <div class="phase"><b>Phase 01 · Playback</b><span>Service, queue, shuffle/repeat, checkpoint, notification</span></div>
+    <div class="phase"><b>Phase 02 · Storage/Library</b><span>Adapter, quét, metadata, thumbnail, lọc/tìm</span></div>
+    <div class="phase"><b>Phase 03 · Player UI</b><span>Trang chủ, Thư viện, Audio/Video, Split/Mini/Fullscreen</span></div>
+    <div class="phase"><b>Phase 04 · Cá nhân &amp; file</b><span>Yêu thích, playlist, lịch sử, queue editor, quản lý tệp</span></div>
+    <div class="phase"><b>Phase 05 · Xe</b><span>Audio focus, boot/sleep, vô lăng, Driving Mode</span></div>
+    <div class="phase"><b>Phase 06 · Release</b><span>Settings, backup, hiệu năng, APK ký</span></div>
+  </div>
+
+  <h2 id="catalog">Danh mục tính năng</h2>
+  <div class="filters">
+    <div class="fg" id="fPrio"><span>Ưu tiên</span></div>
+    <div class="fg" id="fPhase"><span>Phase</span></div>
+    <input type="search" id="q" placeholder="Tìm: queue, USB, playlist…" aria-label="Tìm tính năng">
+  </div>
+  <div class="count" id="count"></div>
+  <div id="list"></div>
+
+  <h2 id="screens">Màn hình (đối chiếu design_UI)</h2>
+  <p class="sub">Bấm vào ảnh để phóng to. Phần <b style="color:var(--warn)">khác mockup</b> là điều chỉnh theo các quyết định D1–D4 và A1–A9.</p>
+  <div class="gallery" id="gallery"></div>
+
+  <h2 id="codecs">Định dạng hỗ trợ</h2>
+  <div class="tw"><table>
+    <tr><th>Mức</th><th>Định dạng</th></tr>
+    <tr><td class="ok">Bắt buộc test</td><td>MP3, MP4 (H.264/AAC), M4A/AAC, FLAC, WAV, OGG/Vorbis</td></tr>
+    <tr><td class="mid">Tùy codec thiết bị</td><td>MKV, WebM, MOV, HEVC, Opus, TS · phụ đề ASS tùy engine</td></tr>
+    <tr><td class="no">Không cam kết</td><td>AVI, WMA, WMV, RMVB, AC3, DTS</td></tr>
+    <tr><td class="mid">P1</td><td>Phụ đề SRT/VTT, chọn track audio/subtitle</td></tr>
+  </table></div>
+
+  <h2 id="dropped">Đã bỏ / hoãn so với mockup</h2>
+  <div class="tw"><table>
+    <tr><th>Tính năng trong mockup</th><th>Xử lý</th><th>Lý do</th></tr>
+    <tr><td>Settings › Âm thanh: Equalizer, Bass Boost, Surround, Balance, âm lượng riêng, đầu ra</td><td class="no">Bỏ ở V1.0 (D1)</td><td>Dùng cài đặt của thiết bị</td></tr>
+    <tr><td>Ngưỡng tốc độ, chỉ phát video khi xe dừng</td><td class="no">Bỏ (D2)</td><td>Không có tín hiệu tốc độ; Driving Mode bật thủ công</td></tr>
+    <tr><td>Hàn, Nhật, Trung</td><td class="no">Bỏ (D3)</td><td>Chỉ VI + EN</td></tr>
+    <tr><td>Kiểm tra cập nhật</td><td class="no">Bỏ (A3)</td><td>App offline</td></tr>
+    <tr><td>Lời bài hát, chất lượng phát mặc định</td><td class="no">Bỏ (A5)</td><td>File local; lyrics để backlog</td></tr>
+    <tr><td>Mức giảm âm lượng 20/30/50/70%</td><td class="mid">Chỉ còn bật/tắt duck</td><td>Duck do OS/Media3 xử lý</td></tr>
+    <tr><td>Spectrum visualizer</td><td class="mid">Animation trang trí (A2)</td><td>Tránh xin quyền ghi âm</td></tr>
+    <tr><td>Độ sáng / thời gian tắt màn hình</td><td class="mid">Chỉ trong app; screen saver P1 (A4)</td><td>Không đổi cài đặt hệ thống</td></tr>
+    <tr><td>Hình nền tùy chỉnh, tỉ lệ 16:10/4:3</td><td class="mid">Hoãn P2 (A4)</td><td></td></tr>
+    <tr><td>Lịch sử (có trong spec, không có trên rail)</td><td class="ok">Giữ, mở từ Trang chủ (D4)</td><td></td></tr>
+  </table></div>
+
+  <footer>Nguồn: docs/01-FUNCTIONAL-SPEC.md, docs/02-UI-UX-DESIGN.md, docs/08-IMPLEMENTATION-PLAN.md. Mã tính năng theo spec; nhóm theo khoảng mã khi spec gom nhiều mã vào một mục.</footer>
+</main>
+<dialog id="zoom"><img alt=""></dialog>
+
+<script>
+const F = [
+  // module, ids, name, details, prio, phase, screens
+  ["Lưu trữ & quét", "ST-01–09", "Nguồn lưu trữ & quét media", ["Bộ nhớ trong, USB/SD, nhiều volume", "Nhận mount/unmount", "Quét đệ quy nền, incremental, rescan", "Chọn thư mục; tự quét thư mục đã cấp quyền, xin quyền khi thiếu"], "P0", "02", "Top bar (nguồn), Thư mục"],
+  ["Lưu trữ & quét", "ST-10–12", "Loại trừ thư mục, dung lượng, nhận diện lại volume", ["Rút USB không xóa metadata, yêu thích, playlist", "Chỉ đánh dấu missing sau một lượt quét hoàn chỉnh"], "P0", "02", "Cài đặt › Lưu trữ, Quản lý tệp"],
+  ["Lưu trữ & quét", "ST-13–14", "Thống kê thư viện, hủy quét", [], "P1", "02", "Cài đặt › Lưu trữ"],
+  ["Thư viện", "ML-01–10", "Duyệt, lọc, tìm, sắp xếp", ["Tabs Tất cả / Audio / Video; lọc theo nguồn và thời gian", "List/grid có thumbnail", "Nhóm album / ca sĩ / thư mục, thiếu metadata gom vào Unknown", "Tìm không dấu theo title, filename, artist, album, folder", "Sắp xếp theo tên, ngày thêm, thời lượng, ca sĩ, size, số lần phát (ASC/DESC)"], "P0", "02–03", "Thư viện"],
+  ["Thư viện", "ML-13", "Phát toàn bộ kết quả đang lọc", [], "P0", "03", "Thư viện, Thư mục"],
+  ["Thư viện", "ML-11/12/14/15/17", "Thể loại, chi tiết metadata, chọn nhiều, mới thêm, cuộn A–Z", [], "P1", "03", "Thư viện"],
+  ["Thư viện", "ML-16", "Phát hiện file trùng", [], "P2", "—", ""],
+  ["Phát media", "PB-01–13", "Điều khiển phát cốt lõi", ["Play/pause/stop, next/previous, seek", "Phát lần lượt, repeat one/all, shuffle độc lập với repeat", "Queue trộn audio + video, phát nền", "Bỏ qua file lỗi, resume đúng file và vị trí"], "P0", "01", "Audio, Video, Mini player"],
+  ["Phát media", "PB-14", "Video phát chỉ âm thanh", [], "P1", "03", "Video fullscreen"],
+  ["Phát media", "PB-15", "Tốc độ phát 0.5–2x", [], "P1", "03", "Video fullscreen"],
+  ["Phát media", "PB-19", "Bookmark vị trí xem video", [], "P1", "04", "Video"],
+  ["Phát media", "SUB", "Phụ đề SRT/VTT, chọn track", [], "P1", "03", "Video fullscreen"],
+  ["Phát media", "PB-16–18", "Gapless, crossfade, hẹn giờ tắt", [], "P2", "—", ""],
+  ["Hàng đợi", "PQ-01–03/09", "Tạo, xem, chọn bài, khôi phục queue", ["Chọn bài từ danh sách thì tạo snapshot toàn bộ kết quả đang lọc", "Chọn bài trong queue không tạo lại queue"], "P0", "01", "Audio (panel Hàng đợi)"],
+  ["Hàng đợi", "PQ-04–08", "Thêm, phát tiếp theo, xóa, sắp xếp lại, lưu thành playlist", [], "P1", "04", "Audio (panel Hàng đợi)"],
+  ["Yêu thích", "FV-01–06", "Yêu thích", ["Toggle ở player và danh sách", "Xem / lọc / tìm / phát; giữ khi offline"], "P0", "04", "Yêu thích"],
+  ["Playlist", "PL-01–05", "CRUD playlist, thêm/xóa nhiều, sắp xếp lại", ["Phát tất cả, xáo trộn; card Yêu thích là playlist ảo"], "P1", "04", "Playlist"],
+  ["Playlist", "PL-06/07", "Import/export M3U, smart playlist", [], "P2", "—", ""],
+  ["Lịch sử", "HIS", "Gần đây, phát nhiều nhất, xóa lịch sử", ["Ghi một lượt khi nghe ≥30s hoặc hết bài ngắn"], "P1", "04", "Trang chủ › Phát gần đây"],
+  ["Quản lý tệp", "FM-01", "Chi tiết file", [], "P0", "04", "Thư mục, Quản lý tệp"],
+  ["Quản lý tệp", "FM-02–11", "Đổi tên, xóa, chọn nhiều, xóa hàng loạt, copy, move, tạo thư mục, tiến trình, xử lý trùng tên, hủy", ["Xác nhận xóa vật lý, nêu số file và nguồn", "Không ghi đè mặc định; không động vào file đang phát", "Có journal và reconcile sau crash"], "P1", "04", "Quản lý tệp"],
+  ["Resume & khởi động", "AR-01–06/08/09", "Lưu và khôi phục trạng thái", ["File, vị trí, queue, shuffle/repeat, UI", "Khôi phục khi mở app hoặc máy thức dậy; chờ mount tối đa 30s", "Checkpoint mỗi 5s; không tự phát nếu đã pause"], "P0", "01", "Trang chủ (thẻ resume)"],
+  ["Resume & khởi động", "AR-07", "Tự chạy khi bật máy (opt-in, mặc định tắt)", [], "P1", "05", "Cài đặt › Chung"],
+  ["Tích hợp xe", "CAR-01–08", "MediaSession, foreground, notification, phím media, audio focus", ["Duck khi có chỉ đường; pause khi mất focus", "Chỉ resume khi phù hợp"], "P0", "01 / 05", "—"],
+  ["Tích hợp xe", "CAR-09", "Driving Mode (bật thủ công)", ["Audio-only, nút lớn, hạn chế thao tác"], "P1", "05", "Cài đặt › Lái xe & An toàn"],
+  ["Tích hợp xe", "CAR-10", "Day/Night, theme Sáng / Tự động", [], "P1", "05", "Cài đặt › Hiển thị"],
+  ["Tích hợp xe", "SAFE", "Tạm dừng khi có cuộc gọi, nhắc nghỉ ngơi", [], "P1", "05", "Cài đặt › Lái xe & An toàn"],
+  ["Tích hợp xe", "CAR-11/12", "Widget, tích hợp MCU riêng", [], "P2", "—", ""],
+  ["Hệ thống", "DIAG", "Chẩn đoán: export log, codec, ABI, storage", [], "P0", "00", "Cài đặt › Thông tin"],
+  ["Hệ thống", "I18N", "Tiếng Việt + English, theme Dark mặc định", [], "P0", "00", "Cài đặt › Ngôn ngữ"],
+  ["Hệ thống", "SCR", "Screen saver / màn hình đen (mặc định tắt)", [], "P1", "05", "Cài đặt › Hiển thị"],
+  ["Hệ thống", "BAK", "Sao lưu / khôi phục dữ liệu app", ["Không gồm media hay cache; quyền SAF phải cấp lại"], "P1", "06", "Cài đặt"],
+  ["Hệ thống", "SET", "Màn Settings: Chung, Phát media, Hiển thị, Lái xe & An toàn, Ngôn ngữ, Thông tin", [], "P1", "06", "Cài đặt"],
+];
+
+const SCREENS = [
+  ["Dashboard.png", "Trang chủ", "Hero, 5 lối tắt, Phát gần đây, mini player.", "\"Xem tất cả\" mở màn Lịch sử."],
+  ["Thu_Vien.png", "Thư viện", "Tabs có số lượng, tìm kiếm, bộ lọc, grid/list.", ""],
+  ["audio.png", "Audio (Split)", "Art, metadata, controls; panel Hàng đợi / Thông tin.", "Visualizer chỉ là animation trang trí."],
+  ["Video.png", "Video (Split)", "Video live, controls; panel danh sách video.", "Nút ⛶ mở fullscreen, overlay tự ẩn sau 5s."],
+  ["yeu_thich.png", "Yêu thích", "Tabs Tất cả / Audio / Video, tìm kiếm, grid.", ""],
+  ["playlist.png", "Playlist", "Grid playlist + panel chi tiết, Phát tất cả / Xáo trộn.", "Card Yêu thích là playlist ảo."],
+  ["Folder Browser.png", "Thư mục", "Cây nguồn, breadcrumb, bảng file, Phát tất cả.", ""],
+  ["File Manager.png", "Quản lý tệp", "Copy / Move / Đổi tên / Xóa / Thư mục mới, dung lượng volume.", "Icon Yêu thích dùng ♥ thay cho ☆."],
+  ["Settings_dashboard.png", "Cài đặt › Chung", "Màn khởi động, resume, theme.", "Auto-play khi khởi động mặc định tắt."],
+  ["Settings_Playback.png", "Cài đặt › Phát media", "Chế độ phát mặc định, tự phát bài tiếp, nhớ vị trí xem.", "Bỏ lời bài hát và chất lượng phát."],
+  ["Settings_Display.png", "Cài đặt › Hiển thị", "Theme, cỡ chữ.", "Độ sáng chỉ trong app; bỏ hình nền và tỉ lệ khung."],
+  ["Settings_Driving & Safety.png", "Cài đặt › Lái xe & An toàn", "Duck chỉ đường, tạm dừng khi gọi, nhắc nghỉ.", "Bỏ ngưỡng tốc độ và mức duck %."],
+  ["Settings_language.png", "Cài đặt › Ngôn ngữ", "Chọn ngôn ngữ.", "Chỉ Tiếng Việt và English."],
+  ["Settings_Interface.png", "Cài đặt › Thông tin", "Phiên bản, thiết bị, dung lượng.", "Bỏ Kiểm tra cập nhật."],
+  ["Settings_Audio.png", "Cài đặt › Âm thanh", "EQ, Bass, Surround, Balance.", "Không làm ở V1.0 (D1).", true],
+];
+
+const state = { prio: new Set(), phase: new Set(), q: "" };
+const fold = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d");
+// "—" → Backlog, "02–03" → range, "01 / 05" → list
+const phasesOf = f => {
+  const s = f[5];
+  if (s === "—") return ["Backlog"];
+  const m = s.match(/^(\d+)–(\d+)$/);
+  if (m) { const out = []; for (let n = +m[1]; n <= +m[2]; n++) out.push(String(n).padStart(2, "0")); return out; }
+  return s.split("/").map(x => x.trim());
+};
+
+function chips(el, values, set) {
+  values.forEach(v => {
+    const b = document.createElement("button");
+    b.className = "chip"; b.textContent = v; b.setAttribute("aria-pressed", "false");
+    b.onclick = () => { set.has(v) ? set.delete(v) : set.add(v); b.setAttribute("aria-pressed", set.has(v)); render(); };
+    el.appendChild(b);
+  });
+}
+
+function render() {
+  const list = document.getElementById("list");
+  const q = fold(state.q.trim());
+  const rows = F.filter(f => (!state.prio.size || state.prio.has(f[4]))
+    && (!state.phase.size || phasesOf(f).some(p => state.phase.has(p === "Backlog" ? p : "Phase " + p)))
+    && (!q || fold([f[0], f[1], f[2], f[3].join(" "), f[6]].join(" ")).includes(q)));
+  document.getElementById("count").textContent = rows.length + " / " + F.length + " mục";
+  list.innerHTML = "";
+  if (!rows.length) { list.innerHTML = '<div class="empty">Không có tính năng khớp bộ lọc.</div>'; return; }
+  let mod = "";
+  rows.forEach(f => {
+    if (f[0] !== mod) {
+      mod = f[0];
+      const h = document.createElement("div"); h.className = "module";
+      h.innerHTML = mod + " <small>" + rows.filter(r => r[0] === mod).length + " mục</small>";
+      list.appendChild(h);
+    }
+    const d = document.createElement("div"); d.className = "feat";
+    d.innerHTML = '<div class="id">' + f[1] + '</div><div><div class="name">' + f[2] + '</div>' +
+      (f[3].length ? "<ul>" + f[3].map(x => "<li>" + x + "</li>").join("") + "</ul>" : "") + '</div>' +
+      '<div class="meta"><span class="p ' + f[4].toLowerCase() + '">' + f[4] + '</span><span class="ph">' +
+      (f[5] === "—" ? "Backlog" : "Phase " + f[5]) + '</span></div>' +
+      (f[6] ? '<div class="scr">Màn hình: ' + f[6] + '</div>' : "");
+    list.appendChild(d);
+  });
+}
+
+function stats() {
+  const c = p => F.filter(f => f[4] === p).length;
+  const items = [[F.length, "Mục tính năng"], [c("P0"), "P0 · bắt buộc"], [c("P1"), "P1 · trước release"], [c("P2"), "P2 · backlog"], [SCREENS.length - 1, "Màn hình thiết kế dùng"]];
+  document.getElementById("stats").innerHTML = items.map(i => '<div class="stat"><div class="n">' + i[0] + '</div><div class="l">' + i[1] + '</div></div>').join("");
+}
+
+function gallery() {
+  const g = document.getElementById("gallery"), dlg = document.getElementById("zoom");
+  SCREENS.forEach(s => {
+    const src = "../../design_UI/" + encodeURIComponent(s[0]);
+    const el = document.createElement("div"); el.className = "shot" + (s[4] ? " dropped" : "");
+    el.innerHTML = '<img loading="lazy" alt="' + s[1] + '" src="' + src + '"><div class="t">' + s[1] + '</div><div class="d">' + s[2] +
+      (s[3] ? '<br><b>Khác mockup:</b> ' + s[3] : "") + '</div>';
+    el.querySelector("img").onclick = () => { dlg.querySelector("img").src = src; dlg.showModal(); };
+    g.appendChild(el);
+  });
+  dlg.onclick = () => dlg.close();
+}
+
+chips(document.getElementById("fPrio"), ["P0", "P1", "P2"], state.prio);
+chips(document.getElementById("fPhase"), ["Phase 00", "Phase 01", "Phase 02", "Phase 03", "Phase 04", "Phase 05", "Phase 06", "Backlog"], state.phase);
+document.getElementById("q").oninput = e => { state.q = e.target.value; render(); };
+stats(); render(); gallery();
+</script>
+</body>
+</html>

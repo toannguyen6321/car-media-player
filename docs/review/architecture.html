@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kiến trúc hệ thống</title>
+<style>
+  :root {
+    --bg: #10141C; --surface: #1B2330; --surface2: #222C3B; --text: #F3F6FC; --muted: #98A5B8;
+    --primary: #397FF0; --accent: #6EB6FF; --fav: #F16C83; --ok: #4FC08D; --warn: #F1B46C;
+    --border: #2E3A4D; --code: #0B0F16;
+  }
+  @media (prefers-color-scheme: light) {
+    :root { --bg: #F5F7FB; --surface: #FFFFFF; --surface2: #EEF2F8; --text: #142033; --muted: #5A6779;
+      --primary: #2463D6; --accent: #1F5FC4; --fav: #C8385A; --ok: #1E8A5A; --warn: #A15C00;
+      --border: #D5DCE7; --code: #EEF2F8; }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.6 "Segoe UI", Roboto, system-ui, sans-serif; }
+  header.top { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 90%, transparent);
+    backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); }
+  header.top nav { max-width: 1100px; margin: 0 auto; padding: 10px 16px; display: flex; gap: 6px;
+    overflow-x: auto; white-space: nowrap; }
+  header.top a { color: var(--muted); text-decoration: none; font-size: 14px; padding: 4px 10px; border-radius: 999px; }
+  header.top a:hover { color: var(--text); background: var(--surface); }
+  main { max-width: 1100px; margin: 0 auto; padding: 28px 16px 80px; }
+  h1 { font-size: 30px; margin: 0; }
+  .sub { color: var(--muted); margin: 4px 0 24px; }
+  h2 { font-size: 22px; margin: 44px 0 14px; scroll-margin-top: 60px; }
+  h3 { font-size: 17px; margin: 18px 0 8px; }
+  p { margin: 8px 0; }
+  .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+  .card .k { color: var(--muted); font-size: 13px; }
+  .card .v { font-size: 17px; font-weight: 600; }
+  .diagram { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 12px; overflow-x: auto; }
+  .diagram svg { display: block; min-width: 760px; width: 100%; height: auto; }
+  svg .box rect { fill: var(--surface2); stroke: var(--border); stroke-width: 1.5; }
+  svg .box.hl rect { stroke: var(--primary); stroke-width: 2; }
+  svg .box.db rect { stroke: var(--ok); }
+  svg text { fill: var(--text); font: 14px "Segoe UI", Roboto, sans-serif; }
+  svg text.small { fill: var(--muted); font-size: 12px; }
+  svg .arrow { stroke: var(--muted); stroke-width: 1.6; fill: none; marker-end: url(#ah); }
+  svg .arrow.dash { stroke-dasharray: 5 4; stroke: var(--ok); marker-end: url(#ah2); }
+  svg #ah path { fill: var(--muted); }
+  svg #ah2 path { fill: var(--ok); }
+  table { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; overflow: hidden; font-size: 15px; }
+  .tw { overflow-x: auto; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { background: var(--surface2); font-size: 13px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .03em; }
+  tr:last-child td { border-bottom: 0; }
+  code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 14px; background: var(--code); padding: 1px 6px; border-radius: 5px; }
+  pre { background: var(--code); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px;
+    overflow-x: auto; font: 14px/1.55 Consolas, monospace; margin: 0; }
+  .runtime { display: grid; gap: 12px; grid-template-columns: 1fr auto 1fr auto 1fr; align-items: stretch; }
+  .lane { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+  .lane h4 { margin: 0 0 8px; font-size: 15px; }
+  .lane .tag { font-size: 12px; color: var(--muted); }
+  .lane ul { margin: 6px 0 0; padding-left: 18px; font-size: 14px; }
+  .conn { display: grid; place-items: center; color: var(--muted); font-size: 22px; }
+  @media (max-width: 860px) { .runtime { grid-template-columns: 1fr; } .conn { transform: rotate(90deg); } }
+  ol.flow { counter-reset: s; list-style: none; padding: 0; margin: 0; }
+  ol.flow li { counter-increment: s; position: relative; padding: 8px 0 8px 40px; border-left: 2px solid var(--border); margin-left: 13px; }
+  ol.flow li::before { content: counter(s); position: absolute; left: -14px; top: 7px; width: 26px; height: 26px; border-radius: 50%;
+    background: var(--primary); color: #fff; font-size: 13px; display: grid; place-items: center; }
+  ol.flow li:last-child { border-left-color: transparent; }
+  .flows { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+  .states { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0; }
+  .st { padding: 6px 12px; border-radius: 999px; border: 1.5px solid var(--border); background: var(--surface2); font-size: 14px; }
+  .st.ok { border-color: var(--ok); } .st.bad { border-color: var(--fav); } .st.mid { border-color: var(--warn); }
+  .rules { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+  .rule { background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--primary); border-radius: 10px; padding: 12px 14px; }
+  .rule b { display: block; margin-bottom: 4px; }
+  .rule span { color: var(--muted); font-size: 14px; }
+  .pill { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); }
+  .pill.d { border-color: var(--primary); color: var(--accent); }
+  .pill.a { border-color: var(--warn); color: var(--warn); }
+  .er { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
+  .tbl { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; font-size: 14px; }
+  .tbl .h { background: var(--surface2); padding: 7px 12px; font-weight: 600; font-family: Consolas, monospace; }
+  .tbl .b { padding: 8px 12px; color: var(--muted); }
+  footer { color: var(--muted); font-size: 13px; margin-top: 48px; }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<header class="top"><nav>
+  <a href="#overview">Tổng quan</a><a href="#layers">Tầng</a><a href="#runtime">Runtime</a>
+  <a href="#rules">Quy tắc bất biến</a><a href="#flows">Luồng chính</a><a href="#storage">Storage</a>
+  <a href="#db">Database</a><a href="#packages">Package</a><a href="#perf">Hiệu năng</a><a href="#decisions">Quyết định</a>
+  <a href="#risks">Rủi ro</a>
+</nav></header>
+<main>
+  <h1>Car Media Player — Kiến trúc hệ thống</h1>
+  <p class="sub">Baseline V1.0 · tổng hợp từ docs/03, 04, 08 · cập nhật 2026-12-05 · chưa có source code</p>
+
+  <h2 id="overview">1. Tổng quan &amp; ràng buộc</h2>
+  <div class="grid">
+    <div class="card"><div class="k">Thiết bị</div><div class="v">Android head unit, Android 9+ (minSdk 28)</div></div>
+    <div class="card"><div class="k">Màn hình</div><div class="v">Landscape 1920×1080 (kiểm tra cả 1024×600)</div></div>
+    <div class="card"><div class="k">Tài nguyên</div><div class="v">RAM tham chiếu 4GB</div></div>
+    <div class="card"><div class="k">Mạng</div><div class="v">Offline hoàn toàn, không INTERNET permission</div></div>
+    <div class="card"><div class="k">Phân phối</div><div class="v">APK cá nhân, không backend/đăng nhập/quảng cáo</div></div>
+    <div class="card"><div class="k">Ngôn ngữ</div><div class="v">Tiếng Việt + English</div></div>
+  </div>
+  <h3>Tech stack</h3>
+  <div class="tw"><table>
+    <tr><th>Mảng</th><th>Lựa chọn</th><th>Ghi chú</th></tr>
+    <tr><td>Ngôn ngữ / UI</td><td>Kotlin, Jetpack Compose</td><td>Single activity, Material icons, Roboto</td></tr>
+    <tr><td>Phát media</td><td>Media3 ExoPlayer + MediaSessionService</td><td>LibVLC chỉ cân nhắc nếu spike codec thất bại</td></tr>
+    <tr><td>Lưu trữ</td><td>Room (SQLite), DataStore</td><td>Room: thư viện, queue, playlist… · DataStore: settings UI</td></tr>
+    <tr><td>Bất đồng bộ</td><td>Coroutines / Flow</td><td>Thu state theo lifecycle</td></tr>
+    <tr><td>Ảnh</td><td>Coil + video frame decoder</td><td>Disk LRU 256MB, downsample</td></tr>
+    <tr><td>DI</td><td>Hilt</td><td></td></tr>
+    <tr><td>Build</td><td>Gradle Kotlin DSL + version catalog</td><td>Một module <code>app</code>, package <code>com.carmedia.player</code>; version khóa ở Phase 00</td></tr>
+  </table></div>
+
+  <h2 id="layers">2. Kiến trúc phân tầng</h2>
+  <div class="diagram">
+    <svg viewBox="0 0 900 420" role="img" aria-label="Sơ đồ phân tầng">
+      <defs>
+        <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker>
+        <marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker>
+      </defs>
+      <g class="box hl"><rect x="300" y="10" width="300" height="50" rx="10"/><text x="450" y="33" text-anchor="middle">UI — Jetpack Compose</text><text class="small" x="450" y="50" text-anchor="middle">screens, components, theme</text></g>
+      <g class="box"><rect x="300" y="90" width="300" height="50" rx="10"/><text x="450" y="113" text-anchor="middle">ViewModel</text><text class="small" x="450" y="130" text-anchor="middle">StateFlow cho từng màn</text></g>
+      <g class="box"><rect x="300" y="170" width="300" height="50" rx="10"/><text x="450" y="193" text-anchor="middle">Use cases (domain)</text><text class="small" x="450" y="210" text-anchor="middle">PlaySelection, ToggleFavorite, CopyFiles…</text></g>
+      <path class="arrow" d="M450 60 V88"/><path class="arrow" d="M450 140 V168"/>
+      <path class="arrow" d="M450 220 V240 H112 V258"/><path class="arrow" d="M450 220 V240 H337 V258"/>
+      <path class="arrow" d="M450 240 H562 V258"/><path class="arrow" d="M450 240 H787 V258"/>
+
+      <g class="box hl"><rect x="10" y="260" width="205" height="50" rx="10"/><text x="112" y="283" text-anchor="middle">MediaController</text><text class="small" x="112" y="300" text-anchor="middle">PlaybackStateHolder</text></g>
+      <g class="box"><rect x="235" y="260" width="205" height="50" rx="10"/><text x="337" y="283" text-anchor="middle">Repository</text><text class="small" x="337" y="300" text-anchor="middle">library, playlist, history</text></g>
+      <g class="box"><rect x="460" y="260" width="205" height="50" rx="10"/><text x="562" y="283" text-anchor="middle">Storage adapters</text><text class="small" x="562" y="300" text-anchor="middle">capabilities read/write</text></g>
+      <g class="box"><rect x="685" y="260" width="205" height="50" rx="10"/><text x="787" y="283" text-anchor="middle">Scanner / Metadata</text><text class="small" x="787" y="300" text-anchor="middle">batch, cancel, generation</text></g>
+      <path class="arrow" d="M112 310 V338"/><path class="arrow" d="M337 310 V338"/><path class="arrow" d="M562 310 V338"/><path class="arrow" d="M787 310 V338"/>
+
+      <g class="box hl"><rect x="10" y="340" width="205" height="60" rx="10"/><text x="112" y="365" text-anchor="middle">PlaybackService</text><text class="small" x="112" y="384" text-anchor="middle">MediaSession · ExoPlayer · Queue</text></g>
+      <g class="box db"><rect x="235" y="340" width="205" height="60" rx="10"/><text x="337" y="365" text-anchor="middle">Room · DataStore</text><text class="small" x="337" y="384" text-anchor="middle">SQLite FK on · prefs</text></g>
+      <g class="box"><rect x="460" y="340" width="205" height="60" rx="10"/><text x="562" y="365" text-anchor="middle">MediaStore · SAF · File</text><text class="small" x="562" y="384" text-anchor="middle">theo API level</text></g>
+      <g class="box"><rect x="685" y="340" width="205" height="60" rx="10"/><text x="787" y="365" text-anchor="middle">Thumbnail cache</text><text class="small" x="787" y="384" text-anchor="middle">disk LRU 256MB</text></g>
+      <path class="arrow dash" d="M215 370 H233"/>
+      <text class="small" x="225" y="414" text-anchor="middle">checkpoint queue/state</text>
+    </svg>
+  </div>
+  <p>Mọi màn hình chỉ đọc trạng thái phát qua <code>PlaybackStateHolder</code> (Flow từ MediaController). Không màn nào giữ player riêng. Service tự ghi checkpoint xuống Room (đường nét đứt).</p>
+
+  <h2 id="runtime">3. Thành phần runtime</h2>
+  <div class="runtime">
+    <div class="lane">
+      <h4>MainActivity</h4><div class="tag">Single activity · Compose</div>
+      <ul>
+        <li>TopBar: nguồn USB1/USB2/Nội bộ, tìm kiếm, đồng hồ</li>
+        <li>NavRail 9 mục</li>
+        <li>NavHost: các màn</li>
+        <li>MiniPlayerBar toàn cục</li>
+        <li><b>PlayerSurfaceHost</b>: 1 surface duy nhất, gắn vào Split / Mini / Fullscreen</li>
+      </ul>
+    </div>
+    <div class="conn">⇄</div>
+    <div class="lane">
+      <h4>PlaybackStateHolder</h4><div class="tag">MediaController, kết nối async</div>
+      <ul>
+        <li>StateFlow: item, position, isPlaying, repeat, shuffle, queue</li>
+        <li>Gửi lệnh: play, seek, next, setQueue…</li>
+        <li>Lifecycle-aware, không release khi điều hướng</li>
+      </ul>
+    </div>
+    <div class="conn">⇄</div>
+    <div class="lane">
+      <h4>PlaybackService</h4><div class="tag">MediaSessionService · foreground</div>
+      <ul>
+        <li>ExoPlayer <b>duy nhất</b></li>
+        <li>QueueManager (snapshot, shuffle permutation)</li>
+        <li>Checkpointer 5s → Room</li>
+        <li>Audio focus (1 nơi duy nhất)</li>
+        <li>Notification, phím media / vô lăng</li>
+      </ul>
+    </div>
+  </div>
+  <p>Ngoài ra: <code>VolumeMonitor</code> (mount/unmount), <code>BootReceiver</code> (opt-in, mặc định tắt), <code>FileOperationWorker</code> (copy/move có tiến trình + journal).</p>
+
+  <h2 id="rules">4. Quy tắc bất biến</h2>
+  <p>Đây là các ràng buộc xuyên suốt nhiều module. Vi phạm một quy tắc sẽ làm hỏng nhiều yêu cầu cùng lúc.</p>
+  <div class="rules">
+    <div class="rule"><b>Một player, một surface</b><span>Service sở hữu duy nhất player, queue và playback state. Đổi layout hay điều hướng không tạo lại player, không reset vị trí (T10).</span></div>
+    <div class="rule"><b>Queue là snapshot</b><span>Chọn bài từ Thư viện/Yêu thích/Playlist thì chụp toàn bộ kết quả đang lọc và sắp xếp. Duyệt, lọc, quét hay đánh dấu yêu thích không làm đổi queue (T06–T07).</span></div>
+    <div class="rule"><b>Shuffle / repeat</b><span>Lưu permutation + cursor. Repeat-one chỉ áp dụng khi bài tự kết thúc, Next thủ công vẫn chuyển bài. Previous đi theo thứ tự phát (T08).</span></div>
+    <div class="rule"><b>Lỗi phát có giới hạn</b><span>Gặp file lỗi thì bỏ qua. Nếu tất cả đều lỗi thì dừng sau một lượt thử hữu hạn và báo lỗi, không lặp vô hạn (T09).</span></div>
+    <div class="rule"><b>Resume an toàn</b><span>Queue và state ghi trong cùng transaction. Checkpoint 5s chỉ ghi state. Không tự phát nếu người dùng đã pause hoặc mất focus vĩnh viễn (T12–T13).</span></div>
+    <div class="rule"><b>Không mất liên kết</b><span>Rút USB chỉ đánh dấu unavailable. Đánh dấu "missing" chỉ sau khi một lượt quét hoàn chỉnh thành công. Yêu thích, playlist và lịch sử được giữ nguyên (T14–T15).</span></div>
+    <div class="rule"><b>Thao tác file có journal</b><span>Không ghi đè mặc định, không động vào file đang phát. Move khác volume chỉ xóa nguồn sau khi xác minh đích. Thao tác lỗi không được cập nhật DB như đã thành công (T17–T19).</span></div>
+    <div class="rule"><b>Audio focus một nơi</b><span>Do Media3 hoặc một coordinator duy nhất xử lý. Có chỉ đường thì duck; có cuộc gọi hoặc mất focus thì pause.</span></div>
+  </div>
+
+  <h2 id="flows">5. Luồng chính</h2>
+  <div class="flows">
+    <div class="card">
+      <h3>A. Chọn bài trong Thư viện</h3>
+      <ol class="flow">
+        <li>UI gọi <code>PlaySelection(filter, sort, mediaId)</code></li>
+        <li>Repository lấy toàn bộ ID khả dụng theo filter/search/sort</li>
+        <li>QueueManager tạo entry mới (entry ID riêng), cursor đặt tại bài được chọn</li>
+        <li>Lưu queue + state trong 1 transaction, tăng <code>queue_revision</code></li>
+        <li>Service set media items → phát; UI cập nhật qua StateFlow</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h3>B. Checkpoint &amp; khôi phục</h3>
+      <ol class="flow">
+        <li>Mỗi 5s và khi pause/stop/đổi bài: ghi <code>position_ms</code>, <code>play_when_ready</code></li>
+        <li>Khi mở app hoặc máy thức dậy: đọc state và queue từ Room</li>
+        <li>Nguồn chưa mount: hiện "Đang chờ nguồn", chờ tối đa 30s</li>
+        <li>Nguồn xuất hiện: seek tới vị trí đã lưu, chỉ play nếu trước đó đang play</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h3>C. Cắm / rút USB</h3>
+      <ol class="flow">
+        <li>VolumeMonitor nhận mount event → upsert <code>storage_devices</code> theo stable key</li>
+        <li>Scanner duyệt theo lô với <code>scan_generation</code> mới; metadata và thumbnail tải lazy</li>
+        <li>Quét xong thành công → file không thấy lại được đánh dấu missing</li>
+        <li>Rút USB: đánh dấu unavailable; nếu bài đang phát nằm trên USB đó thì chuyển sang bài khả dụng tiếp theo, hết bài thì pause</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h3>D. Thao tác file (journal)</h3>
+      <div class="states">
+        <span class="st mid">pending</span>→<span class="st">thực hiện + verify</span>→<span class="st ok">committed</span>
+      </div>
+      <div class="states"><span class="st">lỗi / hủy</span>→<span class="st bad">failed</span><span class="pill">DB không đổi</span></div>
+      <p>Khi app khởi động lại sau crash: các entry còn <code>pending</code> được reconcile bằng cách kiểm tra file thật và báo đúng trạng thái. Rename/move giữ media ID; copy tạo ID mới.</p>
+    </div>
+  </div>
+
+  <h2 id="storage">6. Truy cập storage theo API level</h2>
+  <div class="tw"><table>
+    <tr><th>Android</th><th>Quyền / API</th><th>Ghi chú</th></tr>
+    <tr><td>9 (API 28)</td><td>READ/WRITE_EXTERNAL_STORAGE runtime; File API theo path</td><td>Mục tiêu chính của head unit</td></tr>
+    <tr><td>10–12 (API 29–32)</td><td>Scoped storage: MediaStore + SAF tree URI (persisted grant)</td><td>Ghi/xóa qua MediaStore cần consent theo phiên bản</td></tr>
+    <tr><td>13+ (API 33+)</td><td>READ_MEDIA_AUDIO / READ_MEDIA_VIDEO</td><td>Mockup "Thông tin" hiển thị Android 13</td></tr>
+  </table></div>
+  <p>Không xin <code>MANAGE_EXTERNAL_STORAGE</code> mặc định. USB của một số OEM có thể không hiện thành volume, nên luôn cho chọn thư mục thủ công qua SAF. Không dùng USB raw protocol.</p>
+
+  <h2 id="db">7. Database (Room)</h2>
+  <p>FK bật, không dùng destructive migration, mỗi migration có test, timestamp tính bằng epoch ms, không lưu binary media.</p>
+  <div class="er">
+    <div class="tbl"><div class="h">storage_devices</div><div class="b">stable_key UNIQUE, volume_uuid, label, mount_path, available, last_seen</div></div>
+    <div class="tbl"><div class="h">scan_directories / excluded_directories</div><div class="b">storage_id → storage_devices, tree_uri, relative_path, enabled</div></div>
+    <div class="tbl"><div class="h">media_items</div><div class="b">storage_id, relative_path, content_uri, metadata (title/artist/album/genre/duration…), is_available, missing_reason, search_text, scan_generation</div></div>
+    <div class="tbl"><div class="h">favorites</div><div class="b">media_id PK → media_items, added_at</div></div>
+    <div class="tbl"><div class="h">playlists / playlist_items</div><div class="b">N:M media qua entries có position; xóa playlist cascade entries, không cascade media</div></div>
+    <div class="tbl"><div class="h">playback_queue</div><div class="b">entry id, media_id, position, shuffle_order (unique)</div></div>
+    <div class="tbl"><div class="h">playback_state</div><div class="b">singleton id=1: current_entry_id, position_ms, play_when_ready, repeat_mode, shuffle_enabled, queue_revision</div></div>
+    <div class="tbl"><div class="h">play_history</div><div class="b">media_id, played_at, listened_ms (ghi khi ≥30s hoặc hết bài)</div></div>
+    <div class="tbl"><div class="h">video_bookmarks</div><div class="b">media_id PK, position_ms</div></div>
+    <div class="tbl"><div class="h">file_operation_journal</div><div class="b">operation, source_uri, destination_uri, media_id, state, error</div></div>
+  </div>
+  <p><b>Index:</b> media_type/is_available, storage_id/is_available, artist, album, title, created_at, playlist_items(playlist_id, position), play_history(media_id, played_at).
+     <b>Tìm kiếm:</b> <code>search_text</code> đã bỏ dấu (kể cả đ) và dùng LIKE escaped. Chỉ chuyển sang FTS nếu benchmark 10k/50k không đạt.</p>
+
+  <h2 id="packages">8. Cấu trúc package</h2>
+<pre>com.carmedia.player
+├─ core/          model, util
+├─ data/          database, repository, scanner, storage, metadata
+├─ domain/        usecase
+├─ playback/      engine, service, queue, session
+├─ ui/            home, player, library, folder, filemanager, favorites,
+│                 playlist, history, settings, components, theme
+├─ receiver/      boot, media button
+└─ di/            Hilt modules
+res/values (EN) · res/values-vi · test/ · androidTest/</pre>
+
+  <h2 id="perf">9. Mục tiêu hiệu năng <span class="pill">chưa benchmark</span></h2>
+  <div class="grid">
+    <div class="card"><div class="k">Khởi động (cache lạnh)</div><div class="v">&lt; 2s</div></div>
+    <div class="card"><div class="k">Chuyển màn</div><div class="v">&lt; 200ms</div></div>
+    <div class="card"><div class="k">Tìm kiếm có index</div><div class="v">&lt; 300ms</div></div>
+    <div class="card"><div class="k">Bắt đầu phát file local</div><div class="v">&lt; 1s</div></div>
+    <div class="card"><div class="k">Quy mô thư viện</div><div class="v">10k bắt buộc · 50k stress</div></div>
+    <div class="card"><div class="k">Bộ nhớ (PSS)</div><div class="v">Audio &lt; 150MB · Video 1080p &lt; 300MB</div></div>
+    <div class="card"><div class="k">Độ bền</div><div class="v">Soak 24h</div></div>
+  </div>
+
+  <h2 id="decisions">10. Quyết định kiến trúc</h2>
+  <div class="tw"><table>
+    <tr><th>#</th><th>Chủ đề</th><th>Quyết định</th></tr>
+    <tr><td><span class="pill d">D1</span></td><td>Settings › Âm thanh</td><td>Bỏ cả màn ở V1.0; âm lượng và hiệu ứng do cài đặt thiết bị.</td></tr>
+    <tr><td><span class="pill d">D2</span></td><td>Tốc độ xe</td><td>Không dùng tín hiệu tốc độ. Driving Mode bật thủ công hoặc tự bật khi mở app.</td></tr>
+    <tr><td><span class="pill d">D3</span></td><td>Ngôn ngữ</td><td>Chỉ VI + EN.</td></tr>
+    <tr><td><span class="pill d">D4</span></td><td>Rail</td><td>Theo thiết kế, 9 mục. Lịch sử mở từ Trang chủ.</td></tr>
+    <tr><td><span class="pill a">A1</span></td><td>Layout player</td><td>Split = player ~65% + danh sách ~35%. Mini = thanh dưới, hiện video live khi đang phát video.</td></tr>
+    <tr><td><span class="pill a">A2</span></td><td>Visualizer</td><td>Chỉ là animation trang trí, không xin quyền RECORD_AUDIO.</td></tr>
+    <tr><td><span class="pill a">A3</span></td><td>Cập nhật online</td><td>Bỏ; các trang thông tin là tĩnh.</td></tr>
+    <tr><td><span class="pill a">A4</span></td><td>Hiển thị</td><td>Độ sáng chỉ trong app; hình nền và tỉ lệ 16:10/4:3 để P2.</td></tr>
+    <tr><td><span class="pill a">A5</span></td><td>Phát media</td><td>Bỏ lời bài hát và chất lượng phát.</td></tr>
+    <tr><td><span class="pill a">A7</span></td><td>Khởi động</td><td>Auto-play mặc định tắt; chỉ phát tiếp nếu lần trước đang phát.</td></tr>
+    <tr><td><span class="pill a">A8</span></td><td>Yêu thích</td><td>Playlist ảo; icon ♥ thống nhất.</td></tr>
+    <tr><td><span class="pill a">A9</span></td><td>DI / version</td><td>Hilt; version chốt ở Phase 00.</td></tr>
+  </table></div>
+  <p><span class="pill d">D</span> = đã được bạn xác nhận · <span class="pill a">A</span> = mặc định do architect đề xuất, có thể đổi.</p>
+
+  <h2 id="risks">11. Rủi ro &amp; cần kiểm chứng (Phase 00)</h2>
+  <div class="tw"><table>
+    <tr><th>Rủi ro</th><th>Ảnh hưởng</th><th>Cách xử lý</th></tr>
+    <tr><td>USB không hiện thành volume / không ghi được</td><td>Không quét hoặc không quản lý file được</td><td>Spike P00-07; dự phòng chọn thư mục qua SAF; chỉ đọc nếu không có quyền ghi</td></tr>
+    <tr><td>Codec phần cứng thiếu (HEVC, FLAC…)</td><td>Một số file không phát</td><td>Spike P00-08; cân nhắc LibVLC (P2)</td></tr>
+    <tr><td>ACC off kill process</td><td>Mất vị trí phát</td><td>Checkpoint 5s; kiểm tra ở P00-09</td></tr>
+    <tr><td>Phím vô lăng không qua MediaSession</td><td>Không điều khiển được bằng vô lăng</td><td>Log KeyEvent; MCU riêng nằm ngoài scope</td></tr>
+    <tr><td>Firmware OEM chặn audio focus / ducking</td><td>Duck chỉ đường sai</td><td>Test T12 trên xe, ghi rõ giới hạn của OEM</td></tr>
+  </table></div>
+
+  <footer>Nguồn: docs/03-TECHNICAL-ARCHITECTURE.md, docs/04-DATABASE-DESIGN.md, docs/08-IMPLEMENTATION-PLAN.md. Khi các file md thay đổi, trang này cần cập nhật theo.</footer>
+</main>
+</body>
+</html>

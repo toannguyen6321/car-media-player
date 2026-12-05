@@ -10,6 +10,7 @@
 - [Test plan](docs/06-TEST-PLAN.md)
 - [Changelog](docs/07-CHANGELOG.md)
 - [Implementation plan](docs/08-IMPLEMENTATION-PLAN.md)
+- Bản review dạng HTML (mở bằng trình duyệt): [Kiến trúc](docs/review/architecture.html) · [Tính năng](docs/review/features.html)
 
 ## Chuẩn bị Phase 00 trên Windows
 Cài Android Studio, SDK Platform 28 để test emulator và compile SDK tương thích AGP đã chọn, SDK Platform Tools, Build Tools. Dùng JDK tương thích AGP (ưu tiên embedded JDK). Tạo Empty Activity Compose Kotlin, minSdk 28, package tạm com.carmedia.player, Git repo local. Chọn bộ version Kotlin/AGP/Compose/Media3/Room tương thích và khóa trong version catalog; chưa chốt version ở tài liệu này.
