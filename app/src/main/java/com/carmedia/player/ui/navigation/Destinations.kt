@@ -22,7 +22,7 @@ enum class RailDestination(
     val phase: String,
 ) {
     HOME("home", R.string.nav_home, Icons.Outlined.Home, "03"),
-    LIBRARY("library", R.string.nav_library, Icons.Outlined.LibraryMusic, "02–03"),
+    LIBRARY("library", R.string.nav_library, Icons.Outlined.LibraryMusic, "03"),
     VIDEO("video", R.string.nav_video, Icons.Outlined.Movie, "03"),
     AUDIO("audio", R.string.nav_audio, Icons.Outlined.MusicNote, "03"),
     FAVORITES("favorites", R.string.nav_favorites, Icons.Outlined.FavoriteBorder, "04"),
@@ -43,4 +43,5 @@ enum class RailDestination(
 object Routes {
     const val HISTORY = "history"
     const val DIAGNOSTICS = "diagnostics"
+    const val STORAGE_SETTINGS = "settings/storage"
 }

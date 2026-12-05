@@ -108,17 +108,57 @@
     <string name="cd_seek">Vị trí phát</string>
 
     <!-- P01-09 màn thử tạm thời -->
-    <string name="lib_test_title">Thư viện (thử Phase 01)</string>
-    <string name="lib_test_desc">Danh sách tạm lấy từ chỉ mục media của Android. Thư viện thật có ở Phase 02.</string>
-    <string name="lib_test_load">Tải media</string>
-    <string name="lib_test_play_all">Phát tất cả</string>
-    <string name="lib_test_media">Media (%1$d)</string>
-    <string name="lib_test_queue">Hàng đợi (%1$d)</string>
-    <string name="lib_test_queue_empty">Hàng đợi trống. Chạm vào một mục media để phát.</string>
-    <string name="lib_test_empty">Không tìm thấy media. Chép file audio/video vào thiết bị rồi bấm Tải media.</string>
-    <string name="lib_test_permission">Ứng dụng cần quyền truy cập file audio và video.</string>
-    <string name="lib_test_grant">Cấp quyền</string>
-    <string name="lib_test_load_failed">Không đọc được chỉ mục media</string>
     <string name="video_test_empty">Chưa phát video nào. Hãy phát một video từ Thư viện.</string>
     <string name="video_test_audio">Đang phát audio. Video sẽ hiện ở đây khi mục đang phát là video.</string>
+    <!-- Library (P02-06) -->
+    <string name="lib_search_hint">Tìm bài hát, video, nghệ sĩ, album…</string>
+    <string name="lib_search_clear">Xóa tìm kiếm</string>
+    <string name="lib_tab_all">Tất cả</string>
+    <string name="lib_tab_video">Video</string>
+    <string name="lib_tab_audio">Âm thanh</string>
+    <string name="lib_tab_album">Album</string>
+    <string name="lib_tab_artist">Nghệ sĩ</string>
+    <string name="lib_filter">Lọc:</string>
+    <string name="lib_filter_all_formats">Tất cả định dạng</string>
+    <string name="lib_filter_all_sources">Tất cả nguồn</string>
+    <string name="lib_time_all">Mọi thời gian</string>
+    <string name="lib_time_7">7 ngày qua</string>
+    <string name="lib_time_30">30 ngày qua</string>
+    <string name="lib_time_365">1 năm qua</string>
+    <string name="lib_sort_name">Tên</string>
+    <string name="lib_sort_date">Ngày thêm</string>
+    <string name="lib_sort_duration">Thời lượng</string>
+    <string name="lib_sort_artist">Nghệ sĩ</string>
+    <string name="lib_sort_size">Dung lượng</string>
+    <string name="lib_play_all">Phát tất cả</string>
+    <string name="lib_unknown">Không rõ</string>
+    <string name="lib_scanning">Đang quét %1$s… %2$s tệp</string>
+    <string name="lib_empty">Chưa có media. Hãy cắm USB hoặc thêm thư mục.</string>
+    <string name="lib_empty_scanning">Đang quét media…</string>
+    <string name="lib_empty_filtered">Không có mục nào khớp tìm kiếm hoặc bộ lọc.</string>
+    <string name="lib_rescan">Quét lại</string>
+    <string name="lib_open_storage">Cài đặt lưu trữ</string>
+    <string name="lib_permission">Ứng dụng cần quyền đọc tệp âm thanh và video.</string>
+    <string name="lib_grant">Cấp quyền</string>
+    <plurals name="lib_items">
+        <item quantity="other">%1$s mục</item>
+    </plurals>
+    <plurals name="lib_songs">
+        <item quantity="other">%1$d bài</item>
+    </plurals>
+    <!-- Settings › Storage (P02-07) -->
+    <string name="settings_storage">Lưu trữ</string>
+    <string name="storage_sources">Nguồn</string>
+    <string name="storage_connected">Đã kết nối</string>
+    <string name="storage_disconnected">Đã ngắt</string>
+    <string name="storage_last_scan">quét %1$s</string>
+    <string name="storage_stop_scan">Dừng quét</string>
+    <string name="storage_scan_failed">Quét chưa hoàn tất: %1$s. Không đánh dấu tệp nào bị thiếu.</string>
+    <string name="storage_folders">Thư mục đã thêm</string>
+    <string name="storage_folders_hint">Dùng khi USB không hiện thành nguồn: chọn thư mục của USB bằng tay.</string>
+    <string name="storage_add_folder">Thêm thư mục</string>
+    <string name="storage_excluded">Thư mục loại trừ</string>
+    <string name="storage_excluded_hint">Media trong các thư mục này bị ẩn khỏi thư viện.</string>
+    <string name="storage_add_excluded">Loại trừ thư mục</string>
+    <string name="action_remove">Xóa</string>
 </resources>

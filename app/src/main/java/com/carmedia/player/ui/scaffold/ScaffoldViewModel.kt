@@ -1,18 +1,35 @@
 package com.carmedia.player.ui.scaffold
 
 import androidx.lifecycle.ViewModel
-import com.carmedia.player.data.storage.VolumeInfo
-import com.carmedia.player.data.storage.VolumeMonitor
+import androidx.lifecycle.viewModelScope
+import com.carmedia.player.data.scanner.MediaScanner
+import com.carmedia.player.data.scanner.ScanProgress
+import com.carmedia.player.data.settings.LibraryPrefs
+import com.carmedia.player.data.storage.StorageRegistry
+import com.carmedia.player.data.storage.StorageSource
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
 class ScaffoldViewModel @Inject constructor(
-    private val volumeMonitor: VolumeMonitor,
+    private val registry: StorageRegistry,
+    scanner: MediaScanner,
+    private val libraryPrefs: LibraryPrefs,
 ) : ViewModel() {
-    val volumes: StateFlow<List<VolumeInfo>> = volumeMonitor.volumes
+    val sources: StateFlow<List<StorageSource>> = registry.sources
+    val scan: StateFlow<ScanProgress> = scanner.progress
+    val sourceFilter: StateFlow<Long?> = libraryPrefs.state.map { it.storageId }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /** Re-check on foreground: some OEMs mount USB without a broadcast we can see. */
-    fun onForeground() = volumeMonitor.refresh()
+    fun onForeground() = registry.refresh()
+
+    fun toggleSource(id: Long) {
+        viewModelScope.launch { libraryPrefs.update { it.copy(storageId = if (it.storageId == id) null else id) } }
+    }
 }

@@ -5,7 +5,10 @@ import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 import com.carmedia.player.data.database.dao.FavoriteDao
 import com.carmedia.player.data.database.dao.MediaItemDao
+import com.carmedia.player.data.database.dao.LibraryDao
 import com.carmedia.player.data.database.dao.PlaybackDao
+import com.carmedia.player.data.database.dao.ScanDao
+import com.carmedia.player.data.database.dao.StorageDao
 import com.carmedia.player.data.database.dao.StorageDeviceDao
 import com.carmedia.player.data.database.entity.ExcludedDirectoryEntity
 import com.carmedia.player.data.database.entity.FavoriteEntity
@@ -25,7 +28,7 @@ import com.carmedia.player.data.database.entity.VideoBookmarkEntity
  * every version bump needs a Migration plus a MigrationTestHelper test (docs/04).
  */
 @Database(
-    version = 1,
+    version = 2,
     exportSchema = true,
     entities = [
         StorageDeviceEntity::class,
@@ -48,6 +51,9 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun mediaItemDao(): MediaItemDao
     abstract fun favoriteDao(): FavoriteDao
     abstract fun playbackDao(): PlaybackDao
+    abstract fun scanDao(): ScanDao
+    abstract fun storageDao(): StorageDao
+    abstract fun libraryDao(): LibraryDao
 
     companion object {
         const val NAME = "car_media.db"

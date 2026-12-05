@@ -50,6 +50,8 @@ class PlaybackCoordinator(
     private val settings: StateFlow<AppSettings>,
     private val availability: SourceAvailability,
     private val scope: CoroutineScope,
+    /** IDs of mounted/readable storages (P02-02). */
+    private val availableStorages: StateFlow<Set<Long>>,
 ) {
     private val queue = PlaybackQueue()
     private val media = HashMap<Long, QueueMedia>()
@@ -85,6 +87,14 @@ class PlaybackCoordinator(
 
     init {
         exo.addListener(listener)
+        scope.launch {
+            var previous: Set<Long>? = null
+            availableStorages.collect { now ->
+                val lost = previous?.minus(now).orEmpty()
+                previous = now
+                if (lost.isNotEmpty()) onStoragesLost(lost)
+            }
+        }
         scope.launch {
             while (isActive) {
                 delay(CHECKPOINT_MS)
@@ -241,6 +251,26 @@ class PlaybackCoordinator(
     }
 
     // ---- transitions ----
+
+    /**
+     * The current item's USB/SD was removed (ST, T14): continue with the next item whose source is
+     * still there, or pause. Nothing auto-resumes when the stick comes back.
+     */
+    private fun onStoragesLost(lost: Set<Long>) {
+        val entry = queue.current ?: return
+        val item = media[entry.mediaId] ?: return
+        if (item.storageId !in lost || exo.currentMediaItem == null) return
+        val available = availableStorages.value
+        val next = queue.nextMatching { e -> media[e.mediaId]?.storageId?.let { it in available } == true }
+        AppLog.i(TAG, "Source of '${item.title}' removed; next available: ${next?.let { media[it.mediaId]?.title }}")
+        if (next != null && exo.playWhenReady) {
+            queue.select(next.entryId)
+            load(next, 0, playWhenReady = true)
+        } else {
+            exo.pause()
+            sessionState.publishStatus(PlaybackStatus.WaitingForSource(item.title, timedOut = true))
+        }
+    }
 
     private fun onCompletion() {
         if (exo.currentMediaItem == null) return // ENDED because the player was emptied

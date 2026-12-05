@@ -71,8 +71,8 @@ Gate: cài trên Android 9 + head unit; có device report. **Dừng lại review
 Trạng thái 2026-12-05: P01-01..09 đã có source (0.1.0-phase01); unit + instrumentation + emulator API 28 đạt (xem 07-CHANGELOG). Thiết kế đã chốt khi làm:
 - ExoPlayer chỉ giữ **bài hiện tại**; `PlaybackQueue` (thuần Kotlin, có test) quyết định next/previous/repeat/shuffle. `QueuePlayer` (ForwardingPlayer) đưa next/prev/repeat/shuffle của queue ra MediaSession, nên notification/phím vô lăng/UI đi cùng một luật; queue lớn (10k–50k) không phải đồng bộ vào timeline của player.
 - Controller không được `setMediaItems`; UI đổi queue qua custom command `PLAY_SNAPSHOT` / `PLAY_ENTRY`. UI đọc danh sách queue từ `PlaybackSessionState` (cùng process).
-- Màn Thư viện / Video hiện là màn thử tạm (P01-09), nạp media từ MediaStore (`MediaStoreQuickImport`) — thay bằng scanner/adapter thật ở Phase 02.
-**Còn thiếu:** thử trên head unit (phím vô lăng thật, ACC); rút USB đang phát hiện xử lý qua lỗi phát → bỏ qua (chưa theo dõi unmount chủ động — làm cùng P02-02).
+- Màn Thư viện tạm của P01-09 đã được thay ở Phase 02; màn Video tạm còn tới Phase 03.
+**Còn thiếu:** thử trên head unit (phím vô lăng thật, ACC). Theo dõi unmount chủ động đã làm cùng P02-02.
 
 ### Phase 02 — Storage & Library
 | ID | Task | Ref | Done khi |
@@ -85,6 +85,12 @@ Trạng thái 2026-12-05: P01-01..09 đã có source (0.1.0-phase01); unit + ins
 | P02-06 | Library repository: filter type/source/time, group album/artist/folder, search, sort + tie-break ID, paging | ML-01..10 | T04 |
 | P02-07 | Chọn thư mục thủ công (SAF) khi OEM không expose USB; thư mục loại trừ | ST-08, ST-10 | Manual |
 | P02-08 | SourceChips ở TopBar: trạng thái thật, chạm để lọc theo nguồn; scan progress | ST | — |
+
+Trạng thái 2026-12-05: P02-01..08 đã có source (0.2.0-phase02); unit + instrumentation + emulator API 28 đạt (xem 07-CHANGELOG). Thiết kế đã chốt khi làm:
+- Mỗi volume chỉ quét bằng **một** root: cả volume qua File API (API ≤29) hoặc MediaStore (API 30+) nếu có quyền và volume hiện ra; nếu không thì dùng các thư mục SAF đã chọn của volume đó. Thư mục SAF trên provider OEM có khóa riêng `saf:<authority>:<docId>`.
+- Missing chỉ được đặt sau khi liệt kê trọn root (`scan_generation`); unmount chỉ đổi `storage_devices.available`. Thư viện lọc `m.is_available AND s.available`.
+- Library dùng `@RawQuery` observable (Room) do `LibraryQueries` (thuần Kotlin, có test) sinh ra; chưa paging.
+**Còn thiếu:** đo 10k file + paging; chạy trên head unit (USB thật, MediaStore adapter ở API 30+).
 
 ### Phase 03 — Player & screens UI (theo mockup)
 | ID | Task | Màn mockup | Ref |

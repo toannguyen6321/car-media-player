@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStoreFile
 import androidx.room.Room
 import com.carmedia.player.data.database.AppDatabase
+import com.carmedia.player.data.database.Migrations
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -21,12 +22,17 @@ object DataModule {
     @Provides
     @Singleton
     fun database(@ApplicationContext context: Context): AppDatabase =
-        Room.databaseBuilder(context, AppDatabase::class.java, AppDatabase.NAME).build()
+        Room.databaseBuilder(context, AppDatabase::class.java, AppDatabase.NAME)
+            .addMigrations(*Migrations.ALL)
+            .build()
 
     @Provides fun storageDeviceDao(db: AppDatabase) = db.storageDeviceDao()
     @Provides fun mediaItemDao(db: AppDatabase) = db.mediaItemDao()
     @Provides fun favoriteDao(db: AppDatabase) = db.favoriteDao()
     @Provides fun playbackDao(db: AppDatabase) = db.playbackDao()
+    @Provides fun scanDao(db: AppDatabase) = db.scanDao()
+    @Provides fun storageDao(db: AppDatabase) = db.storageDao()
+    @Provides fun libraryDao(db: AppDatabase) = db.libraryDao()
 
     @Provides
     @Singleton

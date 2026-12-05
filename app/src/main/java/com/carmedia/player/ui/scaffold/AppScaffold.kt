@@ -9,7 +9,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -34,7 +36,9 @@ import com.carmedia.player.ui.theme.Dimens
 fun AppScaffold(viewModel: ScaffoldViewModel = hiltViewModel()) {
     val nav = rememberNavController()
     val backStack by nav.currentBackStackEntryAsState()
-    val volumes by viewModel.volumes.collectAsStateWithLifecycle()
+    val sources by viewModel.sources.collectAsStateWithLifecycle()
+    val scan by viewModel.scan.collectAsStateWithLifecycle()
+    val sourceFilter by viewModel.sourceFilter.collectAsStateWithLifecycle()
     val compact = LocalConfiguration.current.screenWidthDp < Dimens.COMPACT_WIDTH_DP
     val activity = LocalContext.current as? Activity
 
@@ -49,11 +53,19 @@ fun AppScaffold(viewModel: ScaffoldViewModel = hiltViewModel()) {
         Modifier
             .fillMaxSize()
             .background(CarColors.Background)
-            .windowInsetsPadding(WindowInsets.safeDrawing),
+            // Not the IME: the keyboard overlays the bottom instead of squeezing rail and content.
+            .windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout)),
     ) {
         TopBar(
-            volumes = volumes,
+            sources = sources,
+            selectedSource = sourceFilter,
+            scanning = scan.running,
             compact = compact,
+            onSource = { id ->
+                // P02-08: a chip filters the library by that source; tapping it again clears the filter.
+                viewModel.toggleSource(id)
+                nav.navigateToRail(RailDestination.LIBRARY)
+            },
             onSearch = { nav.navigateToRail(RailDestination.LIBRARY) },
             onSettings = { nav.navigateToRail(RailDestination.SETTINGS) },
         )
@@ -61,7 +73,7 @@ fun AppScaffold(viewModel: ScaffoldViewModel = hiltViewModel()) {
             NavRail(
                 selected = backStack?.destination?.route.let { route ->
                     when (route) {
-                        Routes.DIAGNOSTICS -> RailDestination.SETTINGS
+                        Routes.DIAGNOSTICS, Routes.STORAGE_SETTINGS -> RailDestination.SETTINGS
                         Routes.HISTORY -> RailDestination.HOME
                         else -> RailDestination.fromRoute(route)
                     }

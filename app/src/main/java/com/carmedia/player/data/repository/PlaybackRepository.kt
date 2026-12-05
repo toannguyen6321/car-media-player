@@ -27,6 +27,7 @@ data class QueueMedia(
     val album: String?,
     val type: MediaType,
     val durationMs: Long?,
+    val storageId: Long,
 )
 
 fun MediaItemEntity.toQueueMedia() = QueueMedia(
@@ -37,6 +38,7 @@ fun MediaItemEntity.toQueueMedia() = QueueMedia(
     album = album,
     type = mediaType,
     durationMs = durationMs,
+    storageId = storageId,
 )
 
 data class SavedState(

@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project status
 
-Offline Android media player (audio + video) for a standalone car head unit. Phase 00 (foundation + device spike) and Phase 01 (playback core) are implemented in `app/`; Phase 02+ not started. Neither has been verified on the real head unit yet. The user communicates in Vietnamese; docs are in Vietnamese.
+Offline Android media player (audio + video) for a standalone car head unit. Phase 00 (foundation + device spike), Phase 01 (playback core) and Phase 02 (storage + library) are implemented in `app/`; Phase 03+ not started. None has been verified on the real head unit yet. The user communicates in Vietnamese; docs are in Vietnamese.
 
 - `docs/09-DEVICE-REPORT.md` — results of the on-car spike (storage/SAF/codec/keys/ACC). Phase 01+ design choices (storage adapter, LibVLC or not, boot handling) depend on it; check it before starting those phases.
 
@@ -38,8 +38,8 @@ If the head unit has no ADB, the APK is copied via USB and side-loaded. Never co
 - `ui/scaffold/` holds the persistent chrome (TopBar with source chips + clock, NavRail, MiniPlayerBar); `ui/navigation/` the rail destinations and NavHost. Back at the root moves the task to background instead of finishing (never stop playback).
 - `diagnostics/` + `ui/diagnostics/` is the Phase 00 spike (device/storage/SAF/codec/playback/keys/ACC probes, Markdown report). `PlaybackTester` there owns a throwaway ExoPlayer + MediaSession — it is NOT the production player; Phase 01 builds `PlaybackService`.
 - Playback (Phase 01): `playback/service/PlaybackService` owns the one ExoPlayer, which only ever holds the **current item**. `playback/queue/PlaybackQueue` (pure Kotlin, unit-tested) decides next/previous/repeat/shuffle; `playback/engine/PlaybackCoordinator` drives ExoPlayer from it (error skip, restore/wait-for-source, persistence); `QueuePlayer` (ForwardingPlayer) exposes queue navigation + repeat/shuffle to the MediaSession and blocks controllers' `setMediaItems`. The UI uses `playback/session/PlaybackStateHolder` (MediaController) plus custom commands `PLAY_SNAPSHOT`/`PLAY_ENTRY`, and reads the queue list from `PlaybackSessionState`. Keep queue rules in `PlaybackQueue`, not in ExoPlayer's playlist/repeat/shuffle.
-- `ui/library/TestLibraryScreen`, `ui/player/VideoTestScreen` and `data/scanner/MediaStoreQuickImport` are temporary P01-09 acceptance harnesses; replace them in Phase 02–03.
-- `data/storage/VolumeMonitor` is the seed of P02-02 (volumes + mount broadcasts). DB entities for all docs/04 tables exist in `data/database/entity/Entities.kt`; references to `media_items` use `RESTRICT` so referenced media can't be hard-deleted.
+- `ui/player/VideoTestScreen` is a temporary P01-09 harness; replace it in Phase 03.
+- Storage/library (Phase 02): `data/storage/StorageRegistry` keeps `storage_devices` in step with `VolumeMonitor` and picks one scan root per volume (File API on API ≤29, MediaStore on 30+, else the user's SAF folders); `StorageKeys` gives one stable key per volume across adapters. `data/scanner/MediaScanner` upserts by (storage, relative path) and marks missing only after a complete root listing; `MetadataExtractor` fills tags lazily; `data/metadata/Thumbnails` is the Coil fetcher. Library SQL lives in the pure `data/repository/LibraryQueries` (unit-tested) and runs through `LibraryDao` `@RawQuery`; filter prefs are in `data/settings/LibraryPrefs` (DataStore). `PlaybackCoordinator` watches available storages and skips/pauses when the current item's volume disappears. DB entities for all docs/04 tables exist in `data/database/entity/Entities.kt`; references to `media_items` use `RESTRICT` so referenced media can't be hard-deleted.
 
 ## Target and stack constraints
 

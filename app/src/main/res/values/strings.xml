@@ -118,17 +118,59 @@
     <string name="cd_seek">Playback position</string>
 
     <!-- P01-09 temporary test screens -->
-    <string name="lib_test_title">Library (Phase 01 test)</string>
-    <string name="lib_test_desc">Temporary list from the Android media index. The real library arrives in Phase 02.</string>
-    <string name="lib_test_load">Load media</string>
-    <string name="lib_test_play_all">Play all</string>
-    <string name="lib_test_media">Media (%1$d)</string>
-    <string name="lib_test_queue">Queue (%1$d)</string>
-    <string name="lib_test_queue_empty">The queue is empty. Tap a media item to play it.</string>
-    <string name="lib_test_empty">No media found. Copy audio/video files to the device, then tap Load media.</string>
-    <string name="lib_test_permission">The app needs access to audio and video files.</string>
-    <string name="lib_test_grant">Grant access</string>
-    <string name="lib_test_load_failed">Could not read the media index</string>
     <string name="video_test_empty">No video is playing. Start a video from the Library.</string>
     <string name="video_test_audio">Now playing audio. Video appears here when the current item is a video.</string>
+    <!-- Library (P02-06) -->
+    <string name="lib_search_hint">Search songs, videos, artists, albums…</string>
+    <string name="lib_search_clear">Clear search</string>
+    <string name="lib_tab_all">All</string>
+    <string name="lib_tab_video">Video</string>
+    <string name="lib_tab_audio">Audio</string>
+    <string name="lib_tab_album">Albums</string>
+    <string name="lib_tab_artist">Artists</string>
+    <string name="lib_filter">Filter:</string>
+    <string name="lib_filter_all_formats">All formats</string>
+    <string name="lib_filter_all_sources">All sources</string>
+    <string name="lib_time_all">Any time</string>
+    <string name="lib_time_7">Last 7 days</string>
+    <string name="lib_time_30">Last 30 days</string>
+    <string name="lib_time_365">Last year</string>
+    <string name="lib_sort_name">Name</string>
+    <string name="lib_sort_date">Date added</string>
+    <string name="lib_sort_duration">Duration</string>
+    <string name="lib_sort_artist">Artist</string>
+    <string name="lib_sort_size">Size</string>
+    <string name="lib_play_all">Play all</string>
+    <string name="lib_unknown">Unknown</string>
+    <string name="lib_scanning">Scanning %1$s… %2$s files</string>
+    <string name="lib_empty">No media found. Connect a USB drive or add a folder.</string>
+    <string name="lib_empty_scanning">Scanning for media…</string>
+    <string name="lib_empty_filtered">Nothing matches the current search or filters.</string>
+    <string name="lib_rescan">Rescan</string>
+    <string name="lib_open_storage">Storage settings</string>
+    <string name="lib_permission">The app needs permission to read audio and video files.</string>
+    <string name="lib_grant">Grant permission</string>
+    <plurals name="lib_items">
+        <item quantity="one">%1$s item</item>
+        <item quantity="other">%1$s items</item>
+    </plurals>
+    <plurals name="lib_songs">
+        <item quantity="one">%1$d song</item>
+        <item quantity="other">%1$d songs</item>
+    </plurals>
+    <!-- Settings › Storage (P02-07) -->
+    <string name="settings_storage">Storage</string>
+    <string name="storage_sources">Sources</string>
+    <string name="storage_connected">Connected</string>
+    <string name="storage_disconnected">Disconnected</string>
+    <string name="storage_last_scan">scanned %1$s</string>
+    <string name="storage_stop_scan">Stop scan</string>
+    <string name="storage_scan_failed">Scan incomplete for: %1$s. Nothing was marked missing.</string>
+    <string name="storage_folders">Added folders</string>
+    <string name="storage_folders_hint">Use this when a USB drive does not appear as a source: pick its folder manually.</string>
+    <string name="storage_add_folder">Add folder</string>
+    <string name="storage_excluded">Excluded folders</string>
+    <string name="storage_excluded_hint">Media in these folders are hidden from the library.</string>
+    <string name="storage_add_excluded">Exclude folder</string>
+    <string name="action_remove">Remove</string>
 </resources>

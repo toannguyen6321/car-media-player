@@ -27,6 +27,8 @@ data class StorageDeviceEntity(
     @ColumnInfo(name = "mount_path") val mountPath: String?,
     val available: Boolean,
     @ColumnInfo(name = "last_seen") val lastSeen: Long,
+    /** End of the last complete, successful scan of this storage (v2). */
+    @ColumnInfo(name = "last_scan_at") val lastScanAt: Long? = null,
 )
 
 @Entity(
@@ -70,6 +72,7 @@ data class ExcludedDirectoryEntity(
         Index("album"),
         Index("title"),
         Index("created_at"),
+        Index(value = ["storage_id", "folder_path"]),
     ],
 )
 data class MediaItemEntity(
@@ -103,7 +106,17 @@ data class MediaItemEntity(
     @ColumnInfo(name = "scan_generation") val scanGeneration: Long,
     @ColumnInfo(name = "created_at") val createdAt: Long,
     @ColumnInfo(name = "updated_at") val updatedAt: Long,
+    /** Parent directory of [relativePath] ("" at the volume root), for folder grouping (v2). */
+    @ColumnInfo(name = "folder_path", defaultValue = "''") val folderPath: String = "",
+    /** [MetadataState] value: tags/size/rotation are read lazily after the scan (P02-04, v2). */
+    @ColumnInfo(name = "metadata_state", defaultValue = "0") val metadataState: Int = MetadataState.PENDING,
 )
+
+object MetadataState {
+    const val PENDING = 0
+    const val DONE = 1
+    const val FAILED = 2
+}
 
 @Entity(
     tableName = "favorites",

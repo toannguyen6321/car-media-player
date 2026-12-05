@@ -3,6 +3,7 @@ package com.carmedia.player.ui.scaffold
 import android.text.format.DateFormat
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,13 +14,16 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.PhoneAndroid
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Usb
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -35,12 +39,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.carmedia.player.BuildConfig
 import com.carmedia.player.R
-import com.carmedia.player.data.storage.VolumeInfo
+import com.carmedia.player.data.storage.SourceKind
+import com.carmedia.player.data.storage.StorageSource
 import com.carmedia.player.ui.components.CarIconButton
 import com.carmedia.player.ui.theme.CarColors
 import com.carmedia.player.ui.theme.Dimens
@@ -50,8 +56,11 @@ import java.time.format.DateTimeFormatter
 
 @Composable
 fun TopBar(
-    volumes: List<VolumeInfo>,
+    sources: List<StorageSource>,
+    selectedSource: Long?,
+    scanning: Boolean,
     compact: Boolean,
+    onSource: (Long) -> Unit,
     onSearch: () -> Unit,
     onSettings: () -> Unit,
     modifier: Modifier = Modifier,
@@ -76,7 +85,7 @@ fun TopBar(
             }
         }
         Spacer(Modifier.weight(1f))
-        SourceChips(volumes)
+        SourceChips(sources, selectedSource, scanning, onSource)
         Spacer(Modifier.width(16.dp))
         CarIconButton(Icons.Outlined.Search, stringResource(R.string.top_search), onSearch, iconSize = 34.dp)
         CarIconButton(Icons.Outlined.Settings, stringResource(R.string.top_settings), onSettings, iconSize = 34.dp)
@@ -98,42 +107,72 @@ fun AppLogo(modifier: Modifier = Modifier) {
     }
 }
 
-/** Mounted sources like the mockup's "USB 1 · USB 2 · Nội bộ" pill. Real filtering arrives in P02-08. */
+/**
+ * Available sources like the mockup's "USB 1 · USB 2 · Nội bộ" pill (P02-08). Tapping one filters
+ * the library by that source; the highlighted chip is the active filter. A spinner shows a scan.
+ */
 @Composable
-private fun SourceChips(volumes: List<VolumeInfo>) {
-    val mounted = volumes.filter { it.isMounted }
+private fun SourceChips(sources: List<StorageSource>, selected: Long?, scanning: Boolean, onSource: (Long) -> Unit) {
+    val shown = sources.filter { it.available }
     Surface(
         shape = RoundedCornerShape(28.dp),
         color = CarColors.Surface,
         border = BorderStroke(1.dp, CarColors.Border),
     ) {
         Row(
-            Modifier.height(52.dp).padding(horizontal = 18.dp),
+            Modifier.height(52.dp).padding(horizontal = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(20.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            if (mounted.isEmpty()) {
-                Text(stringResource(R.string.sources_none), color = CarColors.TextSecondary, style = MaterialTheme.typography.labelMedium)
+            if (shown.isEmpty()) {
+                Text(
+                    stringResource(R.string.sources_none),
+                    color = CarColors.TextSecondary,
+                    style = MaterialTheme.typography.labelMedium,
+                    modifier = Modifier.padding(horizontal = 10.dp),
+                )
             }
             var usbIndex = 0
-            // Removable first (USB 1, USB 2…), internal last, as in the mockups.
-            mounted.sortedBy { it.isPrimary }.forEach { v ->
-                val label = if (v.isPrimary || !v.isRemovable) {
-                    stringResource(R.string.source_internal)
-                } else {
-                    usbIndex++
-                    stringResource(R.string.source_usb, usbIndex)
+            // Removable first (USB 1, USB 2…), picked folders, internal last, as in the mockups.
+            shown.sortedBy { if (it.kind == SourceKind.INTERNAL) 2 else if (it.kind == SourceKind.FOLDER) 1 else 0 }.forEach { s ->
+                val label = when (s.kind) {
+                    SourceKind.INTERNAL -> stringResource(R.string.source_internal)
+                    SourceKind.REMOVABLE -> stringResource(R.string.source_usb, ++usbIndex)
+                    SourceKind.FOLDER -> s.label
                 }
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                val active = s.id == selected
+                Row(
+                    Modifier
+                        .height(44.dp)
+                        .clip(RoundedCornerShape(22.dp))
+                        .background(if (active) CarColors.Primary else Color.Transparent)
+                        .clickable(role = Role.Button) { onSource(s.id) }
+                        .padding(horizontal = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     Icon(
-                        if (v.isRemovable) Icons.Outlined.Usb else Icons.Outlined.PhoneAndroid,
+                        when (s.kind) {
+                            SourceKind.INTERNAL -> Icons.Outlined.PhoneAndroid
+                            SourceKind.REMOVABLE -> Icons.Outlined.Usb
+                            SourceKind.FOLDER -> Icons.Outlined.Folder
+                        },
                         null,
                         tint = CarColors.Text,
                         modifier = Modifier.size(26.dp),
                     )
                     Spacer(Modifier.width(8.dp))
-                    Text(label, style = MaterialTheme.typography.labelMedium, color = CarColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(
+                        label,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = CarColors.Text,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.widthIn(max = 160.dp),
+                    )
                 }
+            }
+            if (scanning) {
+                CircularProgressIndicator(Modifier.padding(horizontal = 8.dp).size(20.dp), color = CarColors.Active, strokeWidth = 2.dp)
             }
         }
     }

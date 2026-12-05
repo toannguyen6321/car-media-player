@@ -26,6 +26,7 @@ import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.MonitorHeart
 import androidx.compose.material.icons.outlined.PlayCircleOutline
+import androidx.compose.material.icons.outlined.SdStorage
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.Tv
@@ -58,8 +59,9 @@ import com.carmedia.player.ui.theme.CarColors
 import com.carmedia.player.ui.theme.Dimens
 
 /** Settings categories (P06-01). No "Âm thanh" category in V1.0 (decision D1). */
-private enum class SettingsSection(@StringRes val title: Int, val icon: ImageVector, val ready: Boolean) {
+enum class SettingsSection(@StringRes val title: Int, val icon: ImageVector, val ready: Boolean) {
     GENERAL(R.string.settings_general, Icons.Outlined.Tune, false),
+    STORAGE(R.string.settings_storage, Icons.Outlined.SdStorage, true),
     PLAYBACK(R.string.settings_playback, Icons.Outlined.PlayCircleOutline, false),
     DISPLAY(R.string.settings_display, Icons.Outlined.Tv, false),
     DRIVING(R.string.settings_driving, Icons.Outlined.DirectionsCar, false),
@@ -68,8 +70,8 @@ private enum class SettingsSection(@StringRes val title: Int, val icon: ImageVec
 }
 
 @Composable
-fun SettingsScreen(onOpenDiagnostics: () -> Unit) {
-    var section by rememberSaveable { mutableStateOf(SettingsSection.LANGUAGE) }
+fun SettingsScreen(onOpenDiagnostics: () -> Unit, initialSection: SettingsSection = SettingsSection.STORAGE) {
+    var section by rememberSaveable { mutableStateOf(initialSection) }
     CarPanel(Modifier.fillMaxSize()) {
         ScreenHeader(stringResource(R.string.nav_settings), Icons.Outlined.Settings)
         Spacer(Modifier.height(Dimens.Gutter))
@@ -91,6 +93,7 @@ fun SettingsScreen(onOpenDiagnostics: () -> Unit) {
                     .padding(Dimens.GutterLarge),
             ) {
                 when (section) {
+                    SettingsSection.STORAGE -> StoragePane()
                     SettingsSection.LANGUAGE -> LanguagePane()
                     SettingsSection.ABOUT -> AboutPane(onOpenDiagnostics)
                     else -> Text(

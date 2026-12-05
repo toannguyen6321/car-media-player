@@ -157,6 +157,22 @@ class PlaybackQueue(private val random: Random = Random.Default) {
     fun onCompletion(): QueueEntry? =
         if (repeatMode == RepeatMode.ONE) current else skipToNext()
 
+    /**
+     * The first entry after the current one in play order that satisfies [accept] (wrapping only
+     * with repeat-all); the current entry itself is never returned. Used when a source disappears.
+     */
+    fun nextMatching(accept: (QueueEntry) -> Boolean): QueueEntry? {
+        val order = playOrder()
+        if (order.isEmpty()) return null
+        val i = cursor(order)
+        val candidates = if (repeatMode == RepeatMode.ALL) {
+            (1 until order.size).map { order[(i + it).mod(order.size)] }
+        } else {
+            order.drop(i + 1)
+        }
+        return candidates.firstNotNullOfOrNull { id -> byId[id]?.takeIf(accept) }
+    }
+
     /** First entry in play order (where playback restarts after the queue ended). */
     fun first(): QueueEntry? = playOrder().firstOrNull()?.let(byId::get)
 

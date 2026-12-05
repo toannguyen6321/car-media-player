@@ -1,4 +1,20 @@
 # Changelog
+## 2026-12-05 — Phase 02 Storage & Library (0.2.0-phase02, chưa nghiệm thu trên xe)
+- DB v2 (migration 1→2, có test): `media_items.folder_path` + `metadata_state`, `storage_devices.last_scan_at`, index (storage_id, folder_path). Bản import tạm của Phase 01 (`mediastore:external`) bị tắt, không xóa dòng (favorite/queue giữ nguyên).
+- P02-01: `StorageAdapter` + capabilities; FileApi (API 28–29, bỏ thư mục ẩn/`Android`/`.nomedia`, chống vòng symlink), MediaStore (API 30+), SAF tree (thư mục chọn tay). `StorageKeys`: một volume = một khóa ổn định (`primary`, `uuid:XXXX-XXXX`, `saf:…`) dù đọc bằng adapter nào (ST-12).
+- P02-02: `StorageRegistry` đồng bộ `storage_devices` với volume đang mount (broadcast + kiểm lại khi app lên foreground); rút USB chỉ đặt `available=0`, giữ nguyên media/favorite/playlist (ST-04, T14).
+- P02-03: `MediaScanner` quét nền theo lô 200, upsert theo (storage, đường dẫn) nên ID media không đổi giữa các lần quét; chỉ đánh dấu thiếu sau khi liệt kê **trọn vẹn** một root (quét lỗi/hủy thì không đánh dấu gì); tự quét khi mở app, khi cắm nguồn, khi cấp quyền; nút Quét lại / Dừng quét (ST-05..09, T03).
+- P02-04: `MetadataExtractor` đọc tag sau khi quét, 2 luồng song song; kích thước video đã tính rotation (PB-20); `search_text` không dấu gồm tên, tên file, nghệ sĩ, album, tên thư mục.
+- P02-05: thumbnail video (frame ở giây thứ 3) và ảnh bìa nhúng của audio qua Coil, thu nhỏ ≤480px, cache đĩa LRU 256MB, tối đa 2 lần giải mã cùng lúc.
+- P02-06: màn Thư viện theo `Thu_Vien.png`: tab Tất cả/Video/Âm thanh/Album/Nghệ sĩ có số đếm, tìm kiếm (từng từ, không dấu, escape LIKE), lọc định dạng/nguồn/thời gian, sắp xếp (bấm lại để đảo chiều, luôn tie-break theo ID), lưới/danh sách; bộ lọc được nhớ (DataStore), ô tìm kiếm thì không. Chọn một mục = snapshot toàn bộ danh sách đang hiển thị (T07). Đổi bộ lọc/sắp xếp thì danh sách về đầu.
+- P02-07: Cài đặt › Lưu trữ: các nguồn (đã kết nối/đã ngắt, số mục, lần quét cuối), Quét lại kèm tiến độ, thêm thư mục bằng SAF khi USB không hiện thành nguồn (ST-08), thư mục loại trừ — ẩn ngay, bỏ loại trừ thì quét lại để hiện lại (ST-10).
+- P02-08: chip nguồn trên TopBar lấy trạng thái thật; chạm để lọc Thư viện theo nguồn (chạm lại để bỏ lọc); vòng xoay khi đang quét.
+- P01-08 (bổ sung): rút USB khi đang phát → chuyển sang bài kế tiếp còn nguồn theo thứ tự phát, không còn bài nào thì dừng + "chờ nguồn"; cắm lại không tự phát.
+- Bàn phím ảo phủ lên giao diện (`adjustPan`) thay vì bóp nhỏ toàn màn hình.
+- Bỏ màn thử tạm Thư viện + `MediaStoreQuickImport` của Phase 01 (màn Video tạm vẫn giữ tới Phase 03).
+- Test: 51 unit test (thêm StorageKeys/định dạng/quy tắc thư mục 6, LibraryQueries 6, metadata 2, queue 1), 8 instrumentation test (thêm migration 1→2). Emulator API 28: cấp quyền từ màn Thư viện → quét 13 file trong ~0.1s, đọc tag, thumbnail video; tìm "tone", tab Album → nhóm "Không rõ", phát bài thứ 2 → queue đúng 5 mục theo thứ tự hiển thị; xóa 1 file + thêm 1 file → quét lại: file mất giữ ID và ẩn, file mới có ID mới; trả file lại → cùng ID hiện lại; thẻ ảo (virtual disk) mount/unmount → chip USB 1 xuất hiện/biến mất, media USB ẩn/hiện với cùng ID; rút "USB" khi đang phát bài trên USB → tự chuyển sang bài trong máy; loại trừ thư mục qua SAF picker → ẩn ngay, bỏ loại trừ → hiện lại. Lint 0 lỗi.
+- **Chưa làm/chưa đo:** chưa thử 10k file (T03 hiệu năng) và chưa có paging (danh sách nạp cả vào bộ nhớ); nhóm theo thư mục để cho màn Thư mục (Phase 04); ảnh bìa cho thẻ Album/Nghệ sĩ còn là icon; chưa thử MediaStore adapter (API 30+) và USB thật trên head unit.
+
 ## 2026-12-05 — Phase 01 Playback core (0.1.0-phase01, chưa nghiệm thu trên xe)
 - P01-01: `PlaybackService` (MediaSessionService) sở hữu ExoPlayer duy nhất; foreground notification; audio focus chỉ do ExoPlayer xử lý (`handleAudioFocus=true`), pause khi rút tai nghe/BT (becoming noisy).
 - P01-02: `PlaybackStateHolder` kết nối MediaController async, expose StateFlow; MiniPlayerBar chạy thật (play/pause, prev/next, shuffle, repeat OFF→ALL→ONE, seek kéo thả, trạng thái khôi phục / chờ nguồn / lỗi).

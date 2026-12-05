@@ -21,6 +21,7 @@ import com.carmedia.player.core.util.AppLog
 import com.carmedia.player.data.repository.PlaybackRepository
 import com.carmedia.player.data.settings.AppSettings
 import com.carmedia.player.data.settings.SettingsRepository
+import com.carmedia.player.data.storage.StorageRegistry
 import com.carmedia.player.playback.engine.PlaybackCoordinator
 import com.carmedia.player.playback.engine.QueuePlayer
 import com.carmedia.player.playback.engine.SourceAvailability
@@ -34,6 +35,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 
@@ -51,6 +53,7 @@ class PlaybackService : MediaSessionService() {
     @Inject lateinit var sessionState: PlaybackSessionState
     @Inject lateinit var settingsRepository: SettingsRepository
     @Inject lateinit var availability: SourceAvailability
+    @Inject lateinit var storageRegistry: StorageRegistry
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private lateinit var exo: ExoPlayer
@@ -76,7 +79,10 @@ class PlaybackService : MediaSessionService() {
             .build()
 
         val settings = settingsRepository.settings.stateIn(scope, SharingStarted.Eagerly, AppSettings())
-        coordinator = PlaybackCoordinator(exo, repository, sessionState, settings, availability, scope)
+        val availableStorages = storageRegistry.sources
+            .map { list -> list.filter { it.available }.map { it.id }.toSet() }
+            .stateIn(scope, SharingStarted.Eagerly, emptySet())
+        coordinator = PlaybackCoordinator(exo, repository, sessionState, settings, availability, scope, availableStorages)
         player = QueuePlayer(exo, coordinator)
         coordinator.modesListener = { repeat, shuffle -> player.notifyModesChanged(repeat, shuffle) }
 

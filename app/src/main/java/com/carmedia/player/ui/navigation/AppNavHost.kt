@@ -12,9 +12,10 @@ import androidx.navigation.compose.composable
 import com.carmedia.player.R
 import com.carmedia.player.ui.components.PlaceholderScreen
 import com.carmedia.player.ui.diagnostics.DiagnosticsScreen
-import com.carmedia.player.ui.library.TestLibraryScreen
+import com.carmedia.player.ui.library.LibraryScreen
 import com.carmedia.player.ui.player.VideoTestScreen
 import com.carmedia.player.ui.settings.SettingsScreen
+import com.carmedia.player.ui.settings.SettingsSection
 
 @Composable
 fun AppNavHost(nav: NavHostController) {
@@ -25,8 +26,10 @@ fun AppNavHost(nav: NavHostController) {
         enterTransition = { EnterTransition.None },
         exitTransition = { ExitTransition.None },
     ) {
-        // P01-09: temporary Library / Video screens to accept Phase 01 (replaced in Phase 02–03).
-        composable(RailDestination.LIBRARY.route) { TestLibraryScreen() }
+        composable(RailDestination.LIBRARY.route) {
+            LibraryScreen(onOpenStorageSettings = { nav.navigate(Routes.STORAGE_SETTINGS) })
+        }
+        // P01-09: temporary Video screen (replaced in Phase 03).
         composable(RailDestination.VIDEO.route) { VideoTestScreen() }
         val placeholders = RailDestination.entries - setOf(RailDestination.SETTINGS, RailDestination.LIBRARY, RailDestination.VIDEO)
         placeholders.forEach { dest ->
@@ -36,6 +39,9 @@ fun AppNavHost(nav: NavHostController) {
         }
         composable(RailDestination.SETTINGS.route) {
             SettingsScreen(onOpenDiagnostics = { nav.navigate(Routes.DIAGNOSTICS) })
+        }
+        composable(Routes.STORAGE_SETTINGS) {
+            SettingsScreen(onOpenDiagnostics = { nav.navigate(Routes.DIAGNOSTICS) }, initialSection = SettingsSection.STORAGE)
         }
         composable(Routes.HISTORY) {
             PlaceholderScreen(stringResource(R.string.nav_history), Icons.Outlined.History, "04")

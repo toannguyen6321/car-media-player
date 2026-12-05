@@ -202,4 +202,14 @@ class PlaybackQueueTest {
         assertNull(q.skipToNext())
         assertTrue(q.isEmpty)
     }
+
+    @Test
+    fun nextMatchingSkipsUnavailableAndRespectsRepeat() {
+        val q = queue(1, 2, 3, 4, start = 1) // current = media 2
+        assertEquals(4L, q.nextMatching { it.mediaId == 4L || it.mediaId == 1L }?.mediaId)
+        assertNull(q.nextMatching { it.mediaId == 1L }) // no wrap without repeat-all
+        q.repeatMode = RepeatMode.ALL
+        assertEquals(1L, q.nextMatching { it.mediaId == 1L }?.mediaId)
+        assertNull(q.nextMatching { it.mediaId == 2L }) // never the current entry
+    }
 }

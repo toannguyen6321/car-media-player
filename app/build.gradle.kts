@@ -15,8 +15,8 @@ android {
         applicationId = "com.carmedia.player"
         minSdk = 28
         targetSdk = 35
-        versionCode = 2
-        versionName = "0.1.0-phase01"
+        versionCode = 3
+        versionName = "0.2.0-phase02"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Only ship the languages the app supports (D3: VI + EN).
         resourceConfigurations += listOf("en", "vi")
@@ -41,6 +41,8 @@ android {
         compose = true
         buildConfig = true
     }
+    // MigrationTestHelper reads the exported schemas (docs/04: every migration has a test).
+    sourceSets.getByName("androidTest").assets.srcDir("$projectDir/schemas")
     packaging {
         resources.excludes += "/META-INF/{AL2.0,LGPL2.1}"
     }
