@@ -2,6 +2,8 @@
 
 Snapshot of Claude Code conversation transcripts (`sessions/*.jsonl`) and project memory (`memory/`) so work can continue on another machine (home ↔ office).
 
+Bản hướng dẫn dạng trang web: mở [HUONG-DAN.html](HUONG-DAN.html) bằng trình duyệt.
+
 ## Trên máy khác (sau `git pull`)
 ```powershell
 powershell -ExecutionPolicy Bypass -File .claude-session\restore-session.ps1

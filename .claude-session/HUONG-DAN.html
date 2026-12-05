@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đồng bộ phiên Claude</title>
+<style>
+  :root {
+    --bg: #10141C; --surface: #1B2330; --text: #F3F6FC; --muted: #98A5B8;
+    --primary: #397FF0; --accent: #6EB6FF; --warn: #F1B46C; --border: #2A3546; --code: #0B0F16;
+  }
+  @media (prefers-color-scheme: light) {
+    :root { --bg: #F5F7FB; --surface: #FFFFFF; --text: #142033; --muted: #5A6779;
+      --primary: #2463D6; --accent: #1F5FC4; --warn: #A15C00; --border: #DCE2EC; --code: #EEF2F8; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.6 "Segoe UI", Roboto, system-ui, sans-serif; }
+  main { max-width: 820px; margin: 0 auto; padding: 32px 16px 64px; }
+  h1 { font-size: 28px; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 28px; }
+  section { background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    padding: 20px; margin-bottom: 18px; }
+  h2 { font-size: 19px; margin: 0 0 12px; display: flex; gap: 10px; align-items: center; }
+  .num { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--primary);
+    color: #fff; font-size: 14px; display: grid; place-items: center; }
+  p { margin: 8px 0; }
+  .cmd { position: relative; margin: 12px 0; }
+  pre { margin: 0; background: var(--code); border: 1px solid var(--border); border-radius: 10px;
+    padding: 14px 16px; overflow-x: auto; font: 14px/1.55 Consolas, "Cascadia Mono", monospace; }
+  .c { color: var(--muted); }
+  button.copy { position: absolute; top: 8px; right: 8px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--text); border-radius: 8px; padding: 4px 10px;
+    font-size: 13px; cursor: pointer; }
+  button.copy:hover { border-color: var(--accent); }
+  code { font-family: Consolas, monospace; background: var(--code); padding: 1px 6px; border-radius: 5px; }
+  ul { padding-left: 20px; margin: 8px 0; }
+  li { margin: 6px 0; }
+  .warn { border-left: 4px solid var(--warn); }
+  .warn h2 { color: var(--warn); }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Đồng bộ phiên Claude Code giữa 2 máy</h1>
+  <p class="sub">Car Media Player · làm ở nhà và ở công ty qua repo
+    <a href="https://github.com/toannguyen6321/car-media-player">toannguyen6321/car-media-player</a></p>
+
+  <section>
+    <h2><span class="num">1</span>Lần đầu trên máy công ty</h2>
+    <div class="cmd"><button class="copy">Copy</button><pre>git clone https://github.com/toannguyen6321/car-media-player.git
+cd car-media-player
+powershell -ExecutionPolicy Bypass -File .claude-session\restore-session.ps1
+claude        <span class="c"># rồi gõ /resume để chọn phiên cũ</span></pre></div>
+    <p>Script tự tính đường dẫn theo nơi bạn clone, nên clone vào ổ hay thư mục khác vẫn được.</p>
+    <p>Nếu <code>/resume</code> không mở được phiên cũ (ví dụ máy kia khác phiên bản Claude Code), cứ mở phiên mới.
+      <code>CLAUDE.md</code> và <code>docs/08-IMPLEMENTATION-PLAN.md</code> đã chứa đủ các quyết định để làm tiếp.</p>
+  </section>
+
+  <section>
+    <h2><span class="num">2</span>Khi bắt đầu làm việc (các lần sau)</h2>
+    <div class="cmd"><button class="copy">Copy</button><pre>git pull
+powershell -ExecutionPolicy Bypass -File .claude-session\restore-session.ps1
+claude</pre></div>
+  </section>
+
+  <section>
+    <h2><span class="num">3</span>Trước khi rời máy</h2>
+    <p>Chạy <code>save-session.ps1</code>, rồi commit và push:</p>
+    <div class="cmd"><button class="copy">Copy</button><pre>powershell -ExecutionPolicy Bypass -File .claude-session\save-session.ps1
+git add -A
+git commit -m "Sync session"
+git push</pre></div>
+    <p>Bản chép chỉ có hội thoại tới lúc chạy script. Nên thoát Claude Code (hoặc chạy script sau tin nhắn cuối) rồi mới save.</p>
+  </section>
+
+  <section class="warn">
+    <h2>Lưu ý</h2>
+    <ul>
+      <li><strong>Nên để repo ở chế độ Private.</strong> File session chứa toàn bộ nội dung trao đổi, gồm cả email tài khoản và các ảnh thiết kế.</li>
+      <li>Không làm song song trên 2 máy cùng lúc: luôn <em>pull + restore</em> trước, <em>save + push</em> sau.</li>
+      <li>Tên tác giả trong commit lấy từ cấu hình git của từng máy. Muốn đổi:
+        <code>git config --global user.name "Tên bạn"</code></li>
+    </ul>
+  </section>
+</main>
+<script>
+  document.querySelectorAll('button.copy').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var text = btn.nextElementSibling.innerText.replace(/\s+#.*$/gm, '');
+      navigator.clipboard.writeText(text).then(function () {
+        btn.textContent = 'Đã copy';
+        setTimeout(function () { btn.textContent = 'Copy'; }, 1500);
+      });
+    });
+  });
+</script>
+</body>
+</html>
