@@ -1,4 +1,12 @@
 # Changelog
+## 2026-12-05 — Phase 00 Foundation (source, chưa nghiệm thu trên xe)
+- Gradle wrapper 8.11.1, version catalog khóa bộ AGP 8.7.3 / Kotlin 2.0.21 / Compose BOM 2024.12.01 / Media3 1.5.1 / Room 2.6.1 / Hilt 2.53.1; minSdk 28, target/compile 35; không INTERNET permission.
+- P00-02/03: theme Dark theo docs/02, component cơ bản, AppScaffold (TopBar nguồn + đồng hồ, NavRail 9 mục co giãn theo chiều cao, MiniPlayerBar tĩnh), Back ở gốc đưa app xuống nền.
+- P00-04: Room đủ 12 bảng docs/04 (có rotation_degrees), schema v1 export; DataStore settings với default docs/02 (videoScale FIT).
+- P00-05: VI/EN, đổi ngôn ngữ trong app (AppCompat per-app locale), Settings 2 cột (Ngôn ngữ, Thông tin; các mục khác chờ Phase 06).
+- P00-06..09: màn Chẩn đoán (thiết bị, quyền + đọc/ghi volume, SAF, mount events, decoder, phát thử ExoPlayer + MediaSession, log phím, boot/ACC tracker), xuất báo cáo Markdown; `tools/make-test-media.ps1`.
+- Test: 10 unit test, 4 instrumentation test (emulator API 28) đạt; emulator: 6/6 định dạng bắt buộc PASS, PB-20 video dọc hiển thị đúng. Chưa chạy trên head unit thật → Phase 00 gate chưa đạt.
+
 ## 2026-12-05 — Video aspect ratio (documentation only)
 - Thêm PB-20 (P0): video luôn giữ tỷ lệ gốc, Fit mặc định (video dọc full height, trống 2 bên), chỉ thêm Zoom không méo; áp dụng Split/Mini/fullscreen; xét rotation + pixel aspect ratio.
 - Cập nhật 02, 03, 04 (cột rotation_degrees), 06 (T27), 08 (D5; bỏ ô tỷ lệ 16:10/4:3 của Settings › Hiển thị).

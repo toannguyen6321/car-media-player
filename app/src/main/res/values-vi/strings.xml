@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nav_home">Trang chủ</string>
+    <string name="nav_library">Thư viện</string>
+    <string name="nav_video">Video</string>
+    <string name="nav_audio">Audio</string>
+    <string name="nav_favorites">Yêu thích</string>
+    <string name="nav_playlists">Playlist</string>
+    <string name="nav_folders">Thư mục</string>
+    <string name="nav_files">Quản lý tệp</string>
+    <string name="nav_settings">Cài đặt</string>
+    <string name="nav_history">Lịch sử</string>
+    <string name="nav_diagnostics">Chẩn đoán</string>
+
+    <string name="top_search">Tìm kiếm</string>
+    <string name="top_settings">Cài đặt</string>
+    <string name="version_format">V%1$s</string>
+    <string name="source_internal">Nội bộ</string>
+    <string name="source_usb">USB %1$d</string>
+    <string name="source_unmounted">%1$s (chưa gắn)</string>
+    <string name="sources_none">Chưa có nguồn</string>
+
+    <string name="mini_nothing_playing">Chưa phát</string>
+    <string name="mini_hint">Chọn bài hát hoặc video trong Thư viện</string>
+    <string name="cd_play">Phát</string>
+    <string name="cd_pause">Tạm dừng</string>
+    <string name="cd_next">Bài tiếp</string>
+    <string name="cd_previous">Bài trước</string>
+    <string name="cd_shuffle">Ngẫu nhiên</string>
+    <string name="cd_repeat">Lặp lại</string>
+    <string name="cd_queue">Hàng đợi</string>
+    <string name="cd_expand">Mở rộng trình phát</string>
+    <string name="cd_back">Quay lại</string>
+
+    <string name="placeholder_phase">Sẽ triển khai ở Phase %1$s</string>
+    <string name="placeholder_body">Màn hình này là khung tạm của Phase 00.</string>
+
+    <string name="settings_general">Chung</string>
+    <string name="settings_playback">Phát media</string>
+    <string name="settings_display">Hiển thị</string>
+    <string name="settings_driving">Lái xe &amp; An toàn</string>
+    <string name="settings_language">Ngôn ngữ</string>
+    <string name="language_system">Theo hệ thống</string>
+    <string name="settings_about">Thông tin</string>
+    <string name="settings_version">Phiên bản ứng dụng</string>
+    <string name="settings_diagnostics_desc">Kiểm tra thiết bị, bộ nhớ, codec, phát thử và phím bấm</string>
+    <string name="action_open">Mở</string>
+
+    <string name="diag_title">Chẩn đoán</string>
+    <string name="diag_tab_device">Thiết bị</string>
+    <string name="diag_tab_storage">Bộ nhớ</string>
+    <string name="diag_tab_codecs">Codec</string>
+    <string name="diag_tab_playback">Phát thử</string>
+    <string name="diag_tab_keys">Phím &amp; nguồn</string>
+    <string name="diag_export">Xuất báo cáo</string>
+    <string name="diag_save_copy">Lưu bản sao vào…</string>
+    <string name="diag_export_done">Đã lưu báo cáo: %1$s</string>
+    <string name="diag_export_failed">Xuất báo cáo lỗi: %1$s</string>
+    <string name="diag_refresh">Làm mới</string>
+
+    <string name="diag_device_model">Model</string>
+    <string name="diag_android">Android</string>
+    <string name="diag_abi">ABI</string>
+    <string name="diag_ram">RAM</string>
+    <string name="diag_display">Màn hình</string>
+    <string name="diag_build">Firmware</string>
+    <string name="diag_app_heap">Giới hạn heap của app</string>
+
+    <string name="diag_perm_title">Quyền bộ nhớ</string>
+    <string name="diag_perm_granted">Đã cấp</string>
+    <string name="diag_perm_denied">Chưa cấp</string>
+    <string name="diag_perm_request">Cấp quyền</string>
+    <string name="diag_volumes">Các vùng lưu trữ</string>
+    <string name="diag_test_rw">Thử đọc / ghi</string>
+    <string name="diag_saf_pick">Chọn thư mục (SAF) và thử</string>
+    <string name="diag_saf_title">Kiểm tra thư mục qua SAF</string>
+    <string name="diag_saf_empty">Chưa thử thư mục SAF nào. Hãy chọn thư mục gốc của USB để kiểm tra đọc/ghi qua SAF.</string>
+    <string name="diag_mount_events">Sự kiện cắm/rút</string>
+    <string name="diag_none_yet">Chưa có</string>
+
+    <string name="diag_codecs_summary">Bộ giải mã cho các định dạng chính</string>
+    <string name="diag_codec_missing">Không có bộ giải mã</string>
+    <string name="diag_codecs_all">Tất cả bộ giải mã (%1$d)</string>
+
+    <string name="diag_required_set">Bộ test bắt buộc: MP3, MP4 (H.264/AAC), M4A, FLAC, WAV, OGG. Chọn mỗi loại một file trên USB.</string>
+    <string name="diag_pick_files">Chọn file media</string>
+    <string name="diag_autofind">Tự tìm file mẫu trên USB</string>
+    <string name="diag_no_picker">Thiết bị không có trình chọn file (DocumentsUI). Hãy dùng "Tự tìm file mẫu trên USB".</string>
+    <string name="diag_test_all">Thử tất cả</string>
+    <string name="diag_stop">Dừng</string>
+    <string name="diag_clear">Xóa</string>
+    <string name="diag_result_pass">Đạt</string>
+    <string name="diag_result_fail">Lỗi</string>
+    <string name="diag_result_pending">Chưa thử</string>
+    <string name="diag_result_running">Đang thử…</string>
+
+    <string name="diag_keys_hint">Bấm các phím trên vô lăng và phím media. Sự kiện đến app khi app đang ở màn hình chính, và qua media session khi đang phát thử.</string>
+    <string name="diag_keys_events">Sự kiện phím</string>
+    <string name="diag_power_events">Sự kiện nguồn &amp; vòng đời</string>
+</resources>

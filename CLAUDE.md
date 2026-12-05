@@ -4,7 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project status
 
-Offline Android media player (audio + video) for a standalone car head unit. The repo is currently **documentation + UI mockups only** — no Gradle project, source, or APK exists yet. The user communicates in Vietnamese; docs are in Vietnamese.
+Offline Android media player (audio + video) for a standalone car head unit. Phase 00 (foundation + device spike) is implemented in `app/`; later phases are not started. The user communicates in Vietnamese; docs are in Vietnamese.
+
+- `docs/09-DEVICE-REPORT.md` — results of the on-car spike (storage/SAF/codec/keys/ACC). Phase 01+ design choices (storage adapter, LibVLC or not, boot handling) depend on it; check it before starting those phases.
 
 - `docs/01..07-*.md` — the V1.0 baseline: functional spec (requirement IDs ST/ML/PB/PQ/FV/PL/FM/AR/CAR with P0/P1/P2 priority), UI/UX, architecture, DB schema, roadmap (Phase 00–06), test plan (T01–T26), changelog.
 - `docs/08-IMPLEMENTATION-PLAN.md` — task breakdown per phase (`Pxx-yy` IDs) and the **resolved mockup-vs-spec decisions** (D1–D4 confirmed by user, A1–A9 architect defaults). Read section 1–2 before building any screen.
@@ -14,18 +16,28 @@ The user works from two machines (home/office) synced via git. `.claude-session/
 
 Requirement IDs (e.g. `PB-07`, `FM-04`) and test IDs (`T08`) from the docs should be referenced in code comments/commits/changelog when implementing them. Per the roadmap, a phase is not "done" without source, a test APK, a changelog entry and recorded test results; update `docs/07-CHANGELOG.md` as phases land.
 
-## Commands (once Phase 00 creates the Gradle wrapper)
+## Commands
 
-Windows host, use the wrapper batch file:
+Windows host, JDK 17, use the wrapper batch file (`local.properties` with `sdk.dir` is git-ignored; create it per machine):
 ```
 .\gradlew.bat assembleDebug
 .\gradlew.bat testDebugUnitTest
-.\gradlew.bat testDebugUnitTest --tests "com.carmedia.player.playback.queue.QueueManagerTest"
-.\gradlew.bat connectedDebugAndroidTest      # Room/migration/UI instrumentation
+.\gradlew.bat testDebugUnitTest --tests "com.carmedia.player.diagnostics.ReportBuilderTest"
+.\gradlew.bat connectedDebugAndroidTest      # Room constraints/migrations/UI, needs device or emulator
 .\gradlew.bat lintDebug
 adb install -r app\build\outputs\apk\debug\app-debug.apk
 ```
+`gradle.properties` compiles Kotlin in-process with a 2g heap because the dev PC ran out of commit memory with a separate Kotlin daemon; keep it unless builds get slow. Local emulator: AVD `cmp_api28` (Android 9, 1920×1080 landscape, 240dpi). Room schema JSON is exported to `app/schemas/` and must be committed with every DB version change.
+
 If the head unit has no ADB, the APK is copied via USB and side-loaded. Never commit keystores/passwords; release builds must keep the same signing key so updates install over the existing DB.
+
+## Code layout notes
+
+- Library versions are locked in `gradle/libs.versions.toml` (AGP 8.7.3, Kotlin 2.0.21 + KSP, Compose BOM 2024.12.01, Media3 1.5.1, Room 2.6.1, Hilt 2.53.1). Bump only as a checked set.
+- `MainActivity` is an `AppCompatActivity` on purpose: per-app language (VI/EN) via `AppCompatDelegate.setApplicationLocales` needs it on Android 9–12.
+- `ui/scaffold/` holds the persistent chrome (TopBar with source chips + clock, NavRail, MiniPlayerBar); `ui/navigation/` the rail destinations and NavHost. Back at the root moves the task to background instead of finishing (never stop playback).
+- `diagnostics/` + `ui/diagnostics/` is the Phase 00 spike (device/storage/SAF/codec/playback/keys/ACC probes, Markdown report). `PlaybackTester` there owns a throwaway ExoPlayer + MediaSession — it is NOT the production player; Phase 01 builds `PlaybackService`.
+- `data/storage/VolumeMonitor` is the seed of P02-02 (volumes + mount broadcasts). DB entities for all docs/04 tables exist in `data/database/entity/Entities.kt`; references to `media_items` use `RESTRICT` so referenced media can't be hard-deleted.
 
 ## Target and stack constraints
 

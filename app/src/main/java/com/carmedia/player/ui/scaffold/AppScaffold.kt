@@ -1,0 +1,86 @@
+package com.carmedia.player.ui.scaffold
+
+import android.app.Activity
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import com.carmedia.player.ui.navigation.AppNavHost
+import com.carmedia.player.ui.navigation.RailDestination
+import com.carmedia.player.ui.navigation.Routes
+import com.carmedia.player.ui.theme.CarColors
+import com.carmedia.player.ui.theme.Dimens
+
+/** Top bar + rail + content + global mini player, as in every mockup. */
+@Composable
+fun AppScaffold(viewModel: ScaffoldViewModel = hiltViewModel()) {
+    val nav = rememberNavController()
+    val backStack by nav.currentBackStackEntryAsState()
+    val volumes by viewModel.volumes.collectAsStateWithLifecycle()
+    val compact = LocalConfiguration.current.screenWidthDp < Dimens.COMPACT_WIDTH_DP
+    val activity = LocalContext.current as? Activity
+
+    LifecycleEventEffect(Lifecycle.Event.ON_START) { viewModel.onForeground() }
+
+    // Back never stops playback: at the root, send the task to the background instead of finishing.
+    BackHandler(enabled = backStack != null && nav.previousBackStackEntry == null) {
+        activity?.moveTaskToBack(true)
+    }
+
+    Column(
+        Modifier
+            .fillMaxSize()
+            .background(CarColors.Background)
+            .windowInsetsPadding(WindowInsets.safeDrawing),
+    ) {
+        TopBar(
+            volumes = volumes,
+            compact = compact,
+            onSearch = { nav.navigateToRail(RailDestination.LIBRARY) },
+            onSettings = { nav.navigateToRail(RailDestination.SETTINGS) },
+        )
+        Row(Modifier.weight(1f)) {
+            NavRail(
+                selected = backStack?.destination?.route.let { route ->
+                    when (route) {
+                        Routes.DIAGNOSTICS -> RailDestination.SETTINGS
+                        Routes.HISTORY -> RailDestination.HOME
+                        else -> RailDestination.fromRoute(route)
+                    }
+                },
+                compact = compact,
+                onSelect = { nav.navigateToRail(it) },
+            )
+            Box(Modifier.weight(1f).padding(end = Dimens.GutterLarge, bottom = Dimens.Gutter)) {
+                AppNavHost(nav)
+            }
+        }
+        MiniPlayerBar(compact = compact)
+    }
+}
+
+fun NavHostController.navigateToRail(dest: RailDestination) {
+    navigate(dest.route) {
+        popUpTo(graph.startDestinationId) { saveState = true }
+        launchSingleTop = true
+        restoreState = true
+    }
+}

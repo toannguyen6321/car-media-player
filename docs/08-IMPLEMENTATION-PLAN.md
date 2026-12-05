@@ -51,6 +51,8 @@ Mục tiêu: chứng minh trên head unit thật trước khi đầu tư UI.
 | P00-08 | **Codec spike**: phát 6 file bộ test bắt buộc (MP3, MP4 H264/AAC, M4A, FLAC, WAV, OGG) bằng ExoPlayer đơn giản | T05 | Bảng pass/fail theo thiết bị |
 | P00-09 | Kiểm tra phím vô lăng (log KeyEvent/media button), hành vi ACC off/on (process bị kill hay sleep) | CAR, T25 | Ghi vào device report |
 
+Trạng thái 2026-12-05: P00-01..09 đã có source; build, unit test, instrumentation test và emulator API 28 đạt (xem 07-CHANGELOG, 09-DEVICE-REPORT). **Còn thiếu:** chạy trên head unit thật và điền 09-DEVICE-REPORT.
+
 Gate: cài trên Android 9 + head unit; có device report. **Dừng lại review với bạn** trước Phase 01 nếu spike phát hiện USB không truy cập được hoặc codec thiếu (cân nhắc LibVLC).
 
 ### Phase 01 — Playback core

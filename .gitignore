@@ -26,3 +26,10 @@ desktop.ini
 
 # Claude Code local-only settings
 .claude/settings.local.json
+
+# JVM crash dumps
+hs_err_pid*.log
+replay_pid*.log
+
+# Local sample media (large, not ours to publish)
+sample_data/
