@@ -15,8 +15,8 @@ android {
         applicationId = "com.carmedia.player"
         minSdk = 28
         targetSdk = 35
-        versionCode = 4
-        versionName = "0.3.0-phase03"
+        versionCode = 5
+        versionName = "0.4.0-phase04"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Only ship the languages the app supports (D3: VI + EN).
         resourceConfigurations += listOf("en", "vi")

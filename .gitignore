@@ -33,3 +33,6 @@ replay_pid*.log
 
 # Local sample media (large, not ours to publish)
 sample_data/
+
+# Claude transcript snapshots: too large for GitHub (50MB+), kept local only for now
+.claude-session/sessions/

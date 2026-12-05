@@ -34,6 +34,9 @@ object DataModule {
     @Provides fun storageDao(db: AppDatabase) = db.storageDao()
     @Provides fun libraryDao(db: AppDatabase) = db.libraryDao()
     @Provides fun historyDao(db: AppDatabase) = db.historyDao()
+    @Provides fun playlistDao(db: AppDatabase) = db.playlistDao()
+    @Provides fun bookmarkDao(db: AppDatabase) = db.bookmarkDao()
+    @Provides fun fileOpsDao(db: AppDatabase) = db.fileOpsDao()
 
     @Provides
     @Singleton

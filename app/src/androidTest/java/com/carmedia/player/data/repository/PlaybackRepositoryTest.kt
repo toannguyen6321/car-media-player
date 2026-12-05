@@ -32,7 +32,7 @@ class PlaybackRepositoryTest {
     @Before fun setUp() {
         db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext(), AppDatabase::class.java).build()
         scope = CoroutineScope(SupervisorJob())
-        repo = PlaybackRepository(db.playbackDao(), db.mediaItemDao(), db.historyDao(), scope)
+        repo = PlaybackRepository(db.playbackDao(), db.mediaItemDao(), db.historyDao(), db.bookmarkDao(), scope)
     }
 
     @After fun tearDown() {

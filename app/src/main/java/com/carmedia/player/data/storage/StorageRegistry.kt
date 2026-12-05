@@ -191,6 +191,29 @@ class StorageRegistry @Inject constructor(
         }
     }
 
+    /** A storage as the file manager sees it (P04-07). */
+    data class FileRoots(val storage: StorageDeviceEntity, val mountPath: String?, val whole: ScanRoot?, val trees: List<ScanRoot>)
+
+    /**
+     * Like [resolveRoots] but every way in: the whole volume (if any) AND the picked SAF folders.
+     * On Android 4.4+ removable volumes are read-only through java.io, so a picked folder is
+     * often the only writable root of a USB stick (FM, T20).
+     */
+    suspend fun fileRoots(): List<FileRoots> = withContext(Dispatchers.IO) {
+        val permission = StoragePermissions.granted(context).values.all { it }
+        val volumes = volumeMonitor.volumes.value.filter { it.isMounted }
+        val msVolumes = mediaStore.volumeNames()
+        val trees = dao.scanDirectories().groupBy { it.storageId }
+        dao.all().filter { it.available && it.stableKey != LEGACY_KEY }.mapNotNull { storage ->
+            val volume = volumes.firstOrNull { StorageKeys.forVolume(it.isPrimary, it.uuid, it.path) == storage.stableKey }
+            val whole = if (permission && volume != null) wholeVolumeRoot(storage.stableKey, volume, msVolumes) else null
+            val saf = trees[storage.id].orEmpty().mapNotNull { dir ->
+                dir.treeUri?.let { ScanRoot(storage.stableKey, AdapterKind.SAF_TREE, it, dir.relativePath) }
+            }
+            if (whole == null && saf.isEmpty()) null else FileRoots(storage, volume?.path ?: storage.mountPath, whole, saf)
+        }
+    }
+
     private fun wholeVolumeRoot(key: String, volume: VolumeInfo, msVolumes: Set<String>): ScanRoot? {
         val path = volume.path
         if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.Q && path != null && File(path).canRead()) {

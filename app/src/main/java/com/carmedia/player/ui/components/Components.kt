@@ -211,3 +211,12 @@ fun formatDuration(ms: Long): String {
     val s = total % 60
     return if (h > 0) String.format(Locale.ROOT, "%d:%02d:%02d", h, m, s) else String.format(Locale.ROOT, "%02d:%02d", m, s)
 }
+
+/** Total length of a list: "1 h 05 min" / "12 min" (playlist header). */
+fun formatLongDuration(ms: Long): String {
+    if (ms < 60_000) return formatDuration(ms)
+    val minutes = (ms.coerceAtLeast(0) + 30_000) / 60_000
+    val h = minutes / 60
+    val m = minutes % 60
+    return if (h > 0) String.format(Locale.ROOT, "%d h %02d min", h, m) else "$m min"
+}

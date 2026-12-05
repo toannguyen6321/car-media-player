@@ -102,6 +102,13 @@ class PlaybackStateHolder @Inject constructor(
         it.sendCustomCommand(PlaybackCommands.playSnapshot, PlaybackCommands.snapshotArgs(mediaIds.toLongArray(), startIndex))
     }
 
+    /** "Shuffle" buttons (PL): shuffle on first, so the snapshot is permuted from a random start. */
+    fun playShuffled(mediaIds: List<Long>) {
+        if (mediaIds.isEmpty()) return
+        withController { it.shuffleModeEnabled = true }
+        playSnapshot(mediaIds, mediaIds.indices.random())
+    }
+
     fun playEntry(entryId: Long) = withController {
         it.sendCustomCommand(PlaybackCommands.playEntry, PlaybackCommands.entryArgs(entryId))
     }
@@ -116,6 +123,10 @@ class PlaybackStateHolder @Inject constructor(
 
     fun removeEntry(entryId: Long) = withController {
         it.sendCustomCommand(PlaybackCommands.removeEntry, PlaybackCommands.entryArgs(entryId))
+    }
+
+    fun moveEntry(entryId: Long, toIndex: Int) = withController {
+        it.sendCustomCommand(PlaybackCommands.moveEntry, PlaybackCommands.moveArgs(entryId, toIndex))
     }
 
     fun clearQueue() = withController { it.sendCustomCommand(PlaybackCommands.clearQueue, android.os.Bundle.EMPTY) }

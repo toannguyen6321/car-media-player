@@ -47,7 +47,7 @@ object LibraryQueries {
         }
         return SqlQuery(
             "SELECT m.id, m.storage_id, m.content_uri, m.file_name, m.media_type, m.extension, m.title, m.artist, m.album, " +
-                "m.duration_ms, m.file_size, m.folder_path, m.created_at, m.width, m.height $FROM WHERE $where ORDER BY $order, m.id ASC",
+                "m.duration_ms, m.file_size, m.folder_path, m.created_at, m.width, m.height, 1 AS available $FROM WHERE $where ORDER BY $order, m.id ASC",
             args,
         )
     }

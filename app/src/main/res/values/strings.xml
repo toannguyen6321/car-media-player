@@ -95,7 +95,7 @@
     <string name="diag_required_set">Required set: MP3, MP4 (H.264/AAC), M4A, FLAC, WAV, OGG. Pick one file of each from USB.</string>
     <string name="diag_pick_files">Pick media files</string>
     <string name="diag_autofind">Find samples on USB</string>
-    <string name="diag_no_picker">This device has no document picker (DocumentsUI). Use "Find samples on USB" instead.</string>
+    <string name="diag_no_picker">This device has no document picker (DocumentsUI). Use \"Find samples on USB\" instead.</string>
     <string name="diag_test_all">Test all</string>
     <string name="diag_stop">Stop</string>
     <string name="diag_clear">Clear</string>
@@ -216,4 +216,184 @@
     <string name="action_cancel">Cancel</string>
     <string name="action_close">Close</string>
     <string name="home_just_now">Just now</string>
+    <plurals name="toast_play_next">
+        <item quantity="one">%1$d item will play next</item>
+        <item quantity="other">%1$d items will play next</item>
+    </plurals>
+    <plurals name="toast_added_queue">
+        <item quantity="one">Added %1$d item to the queue</item>
+        <item quantity="other">Added %1$d items to the queue</item>
+    </plurals>
+    <plurals name="toast_added_playlist">
+        <item quantity="one">Added %1$d item to %2$s</item>
+        <item quantity="other">Added %1$d items to %2$s</item>
+    </plurals>
+    <string name="toast_playlist_created">Playlist \"%1$s\" created</string>
+    <string name="media_unavailable_toast">This file\'s source is not connected</string>
+    <string name="media_unavailable">Not connected</string>
+    <string name="menu_add_to_playlist">Add to playlist</string>
+    <string name="playlist_new">New playlist</string>
+    <string name="action_create">Create</string>
+    <plurals name="fav_summary">
+        <item quantity="one">%1$d item (%2$d Audio • %3$d Video)</item>
+        <item quantity="other">%1$d items (%2$d Audio • %3$d Video)</item>
+    </plurals>
+    <string name="fav_search_hint">Search favorites…</string>
+    <string name="fav_empty">No favorites yet</string>
+    <string name="fav_empty_detail">Use ♥ in the player or \"Add to favorites\" in any ⋮ menu.</string>
+    <string name="playlist_rename">Rename playlist</string>
+    <string name="action_save">Save</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_select">Select</string>
+    <string name="action_move_up">Move up</string>
+    <string name="action_move_down">Move down</string>
+    <string name="action_add">Add</string>
+    <string name="playlist_delete_title">Delete playlist</string>
+    <string name="playlist_delete_text">Delete playlist \"%1$s\"? The media files are not deleted.</string>
+    <plurals name="playlist_summary">
+        <item quantity="one">%1$d playlist</item>
+        <item quantity="other">%1$d playlists</item>
+    </plurals>
+    <string name="playlist_create">Create playlist</string>
+    <string name="playlist_empty_short">Empty</string>
+    <plurals name="playlist_count_audio">
+        <item quantity="one">%1$d song</item>
+        <item quantity="other">%1$d songs</item>
+    </plurals>
+    <plurals name="playlist_count_video">
+        <item quantity="one">%1$d video</item>
+        <item quantity="other">%1$d videos</item>
+    </plurals>
+    <plurals name="playlist_count_mixed">
+        <item quantity="one">%1$d item (%2$d audio, %3$d video)</item>
+        <item quantity="other">%1$d items (%2$d audio, %3$d video)</item>
+    </plurals>
+    <string name="playlist_remove_title">Remove from playlist</string>
+    <plurals name="playlist_remove_text">
+        <item quantity="one">Remove %1$d item from \"%2$s\"? The files stay on the device.</item>
+        <item quantity="other">Remove %1$d items from \"%2$s\"? The files stay on the device.</item>
+    </plurals>
+    <plurals name="playlist_unfavorite_text">
+        <item quantity="one">Remove %1$d item from favorites?</item>
+        <item quantity="other">Remove %1$d items from favorites?</item>
+    </plurals>
+    <plurals name="selected_count">
+        <item quantity="one">%1$d selected</item>
+        <item quantity="other">%1$d selected</item>
+    </plurals>
+    <string name="playlist_shuffle">Shuffle</string>
+    <string name="playlist_add_items">Add items</string>
+    <string name="playlist_empty">This playlist is empty</string>
+    <string name="playlist_empty_detail">Tap \"Add items\", or use \"Add to playlist\" in any ⋮ menu.</string>
+    <string name="playlist_add_search">Search the library…</string>
+    <string name="player_queue_save">Save queue as playlist</string>
+    <string name="history_clear">Clear history</string>
+    <string name="history_clear_confirm">Clear the whole play history? Favorites and playlists are kept.</string>
+    <string name="history_recent">Recent</string>
+    <string name="history_most_played">Most played</string>
+    <string name="history_empty">No play history yet</string>
+    <string name="history_empty_detail">A song or video counts after 30 seconds of playback.</string>
+    <plurals name="history_plays">
+        <item quantity="one">%1$d play</item>
+        <item quantity="other">%1$d plays</item>
+    </plurals>
+    <string name="folder_no_source">No source connected</string>
+    <string name="folder_no_source_detail">Plug in a USB drive or add a folder in Settings › Storage.</string>
+    <string name="folder_empty">No media in this folder</string>
+    <string name="folder_up">Up one level</string>
+    <string name="folder_col_name">Name</string>
+    <string name="folder_col_type">Type</string>
+    <string name="folder_col_size">Size</string>
+    <string name="folder_col_duration">Duration</string>
+    <string name="files_subtitle">Manage files on USB and device storage</string>
+    <string name="files_no_media">No playable media in the selection</string>
+    <string name="files_not_in_library">This file is not in the library yet (scan pending or folder excluded)</string>
+    <string name="files_error_playing">The file that is playing can\'t be changed. Stop or switch tracks first.</string>
+    <string name="files_error_read_only">This location is read-only</string>
+    <string name="files_error_space">Not enough free space at the destination</string>
+    <string name="files_error_exists">A file or folder with this name already exists</string>
+    <string name="files_error_into_itself">A folder can\'t be moved or copied into itself</string>
+    <string name="files_cancelled">Operation cancelled. Partly copied files were removed.</string>
+    <plurals name="files_failed">
+        <item quantity="one">%1$d item failed</item>
+        <item quantity="other">%1$d items failed</item>
+    </plurals>
+    <string name="files_done_rename">Renamed</string>
+    <string name="files_done_mkdir">Folder created</string>
+    <plurals name="files_done_delete">
+        <item quantity="one">Deleted %1$d item</item>
+        <item quantity="other">Deleted %1$d items</item>
+    </plurals>
+    <plurals name="files_done_copy">
+        <item quantity="one">Copied %1$d item</item>
+        <item quantity="other">Copied %1$d items</item>
+    </plurals>
+    <plurals name="files_done_move">
+        <item quantity="one">Moved %1$d item</item>
+        <item quantity="other">Moved %1$d items</item>
+    </plurals>
+    <plurals name="files_skipped">
+        <item quantity="one">(%1$d skipped)</item>
+        <item quantity="other">(%1$d skipped)</item>
+    </plurals>
+    <string name="files_busy">Another file operation is running</string>
+    <string name="files_usage">Used: %1$s / %2$s (%3$d%%)</string>
+    <string name="files_refresh">Refresh</string>
+    <string name="files_copy">Copy</string>
+    <string name="files_move">Move</string>
+    <string name="files_rename">Rename</string>
+    <string name="files_new_folder">New folder</string>
+    <string name="files_ro_mediastore">This storage is read-only here. To manage its files, pick the folder in Settings › Storage.</string>
+    <string name="files_ro_volume">Android only allows changing this USB through a picked folder. Pick it in Settings › Storage.</string>
+    <string name="files_ro_grant">Write access to this folder was not granted or was revoked. Pick the folder again.</string>
+    <string name="files_ro_action">Storage settings</string>
+    <string name="files_cannot_list">This folder can\'t be read</string>
+    <string name="files_empty_folder">This folder is empty</string>
+    <string name="files_col_modified">Modified</string>
+    <plurals name="files_selected">
+        <item quantity="one">Selected: %1$d item (%2$s)</item>
+        <item quantity="other">Selected: %1$d items (%2$s)</item>
+    </plurals>
+    <string name="files_progress_copy">Copying</string>
+    <string name="files_progress_move">Moving</string>
+    <string name="files_progress_delete">Deleting</string>
+    <string name="files_progress_other">Working</string>
+    <string name="files_name_chars">Names can\'t contain / \\ : * ? \" &lt; > |</string>
+    <string name="files_name_long">Name is too long</string>
+    <string name="files_name_reserved">Invalid name</string>
+    <string name="files_delete_title">Delete permanently?</string>
+    <string name="files_delete_text">%1$s will be deleted from the storage. This can\'t be undone.</string>
+    <plurals name="files_n_files">
+        <item quantity="one">%1$d file</item>
+        <item quantity="other">%1$d files</item>
+    </plurals>
+    <plurals name="files_n_folders">
+        <item quantity="one">%1$d folder</item>
+        <item quantity="other">%1$d folders</item>
+    </plurals>
+    <plurals name="files_delete_media">
+        <item quantity="one">Includes %1$d media item from the library.</item>
+        <item quantity="other">Includes %1$d media items from the library.</item>
+    </plurals>
+    <string name="files_delete_refs">They will also leave %1$d favorite(s) and %2$d playlist(s).</string>
+    <string name="files_delete_hint">To only take songs out of a playlist, use \"Remove from playlist\" in Playlists instead.</string>
+    <string name="files_delete_confirm">Delete</string>
+    <string name="files_conflict_title">Name already exists</string>
+    <plurals name="files_conflict_text">
+        <item quantity="one">%1$d item already exists at the destination. Nothing is ever overwritten:</item>
+        <item quantity="other">%1$d items already exist at the destination. Nothing is ever overwritten:</item>
+    </plurals>
+    <string name="files_conflict_skip">Skip</string>
+    <string name="files_conflict_keep">Keep both</string>
+    <plurals name="files_move_to">
+        <item quantity="one">Move %1$d item to…</item>
+        <item quantity="other">Move %1$d items to…</item>
+    </plurals>
+    <plurals name="files_copy_to">
+        <item quantity="one">Copy %1$d item to…</item>
+        <item quantity="other">Copy %1$d items to…</item>
+    </plurals>
+    <string name="files_pick_location">Choose a storage</string>
+    <string name="files_move_here">Move here</string>
+    <string name="files_copy_here">Copy here</string>
 </resources>

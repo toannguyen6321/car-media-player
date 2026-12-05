@@ -72,6 +72,7 @@ class NowPlayingViewModel @Inject constructor(
     fun setSpeed(speed: Float) = holder.setSpeed(speed)
     fun playEntry(entryId: Long) = holder.playEntry(entryId)
     fun removeEntry(entryId: Long) = holder.removeEntry(entryId)
+    fun moveEntry(entryId: Long, toIndex: Int) = holder.moveEntry(entryId, toIndex)
     fun clearQueue() = holder.clearQueue()
 
     /** Favorites survive USB removal (media rows are never deleted while referenced). */

@@ -42,6 +42,8 @@ data class LibraryRow(
     @ColumnInfo(name = "created_at") val createdAt: Long,
     val width: Int?,
     val height: Int?,
+    /** Media and its storage are present now; favorites/playlists/history also list missing media. */
+    val available: Boolean,
 )
 
 data class GroupRow(
@@ -183,8 +185,22 @@ interface StorageDao {
     fun observeMediaCounts(): Flow<List<StorageMediaCount>>
 }
 
+data class FolderCount(val storageId: Long, val path: String, val count: Int)
+
 @Dao
 interface LibraryDao {
+    /** P04-05: media count per folder of the mounted storages (the Folders tree is built from it). */
+    @Query("SELECT m.storage_id AS storageId, m.folder_path AS path, COUNT(*) AS count FROM media_items m $STORAGE_JOIN WHERE m.is_available = 1 AND s.available = 1 GROUP BY m.storage_id, m.folder_path")
+    fun observeFolderCounts(): Flow<List<FolderCount>>
+
+    /** P04-05: the media directly in one folder. */
+    @Query("SELECT $ROW_COLUMNS FROM media_items m $STORAGE_JOIN WHERE m.storage_id = :storageId AND m.folder_path = :path AND m.is_available = 1 AND s.available = 1 ORDER BY m.file_name COLLATE NOCASE, m.id")
+    fun observeFolder(storageId: Long, path: String): Flow<List<LibraryRow>>
+
+    /** Picker for "Add songs" (P04-02): everything playable now, by title. */
+    @Query("SELECT $ROW_COLUMNS FROM media_items m $STORAGE_JOIN WHERE m.is_available = 1 AND s.available = 1 ORDER BY COALESCE(m.title, m.file_name) COLLATE NOCASE, m.id")
+    fun observeAvailableRows(): Flow<List<LibraryRow>>
+
     @RawQuery(observedEntities = [MediaItemEntity::class, StorageDeviceEntity::class])
     fun observeRows(query: SupportSQLiteQuery): Flow<List<LibraryRow>>
 

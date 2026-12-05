@@ -1,6 +1,7 @@
 package com.carmedia.player.data.database.dao
 
 import androidx.room.ColumnInfo
+import androidx.room.Embedded
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
@@ -20,6 +21,13 @@ data class RecentRow(
     @ColumnInfo(name = "duration_ms") val durationMs: Long?,
     @ColumnInfo(name = "file_size") val fileSize: Long,
     @ColumnInfo(name = "last_played") val lastPlayed: Long,
+)
+
+/** P04-04: one line per media in the History screen. */
+data class HistoryRow(
+    @Embedded val media: LibraryRow,
+    @ColumnInfo(name = "last_played") val lastPlayed: Long,
+    val plays: Int,
 )
 
 @Dao
@@ -44,4 +52,15 @@ interface HistoryDao {
 
     @Query("SELECT * FROM media_items WHERE id = :id")
     fun observeMedia(id: Long): Flow<MediaItemEntity?>
+
+    /** Recent (by last play) or most played (by count); missing media stay listed, greyed. */
+    @Query(
+        "SELECT $ROW_COLUMNS, h.last_played, h.plays FROM " +
+            "(SELECT media_id, MAX(played_at) AS last_played, COUNT(*) AS plays FROM play_history GROUP BY media_id) h " +
+            "JOIN media_items m ON m.id = h.media_id $STORAGE_JOIN " +
+            "ORDER BY CASE WHEN :byPlays THEN h.plays ELSE 0 END DESC, h.last_played DESC, m.id DESC LIMIT :limit",
+    )
+    fun observeHistory(byPlays: Boolean, limit: Int): Flow<List<HistoryRow>>
+
+    @Query("DELETE FROM play_history") suspend fun clear()
 }

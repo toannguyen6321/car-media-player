@@ -85,7 +85,7 @@
     <string name="diag_required_set">Bộ test bắt buộc: MP3, MP4 (H.264/AAC), M4A, FLAC, WAV, OGG. Chọn mỗi loại một file trên USB.</string>
     <string name="diag_pick_files">Chọn file media</string>
     <string name="diag_autofind">Tự tìm file mẫu trên USB</string>
-    <string name="diag_no_picker">Thiết bị không có trình chọn file (DocumentsUI). Hãy dùng "Tự tìm file mẫu trên USB".</string>
+    <string name="diag_no_picker">Thiết bị không có trình chọn file (DocumentsUI). Hãy dùng \"Tự tìm file mẫu trên USB\".</string>
     <string name="diag_test_all">Thử tất cả</string>
     <string name="diag_stop">Dừng</string>
     <string name="diag_clear">Xóa</string>
@@ -204,4 +204,160 @@
     <string name="action_cancel">Hủy</string>
     <string name="action_close">Đóng</string>
     <string name="home_just_now">Vừa xong</string>
+    <plurals name="toast_play_next">
+        <item quantity="other">%1$d mục sẽ phát tiếp theo</item>
+    </plurals>
+    <plurals name="toast_added_queue">
+        <item quantity="other">Đã thêm %1$d mục vào hàng đợi</item>
+    </plurals>
+    <plurals name="toast_added_playlist">
+        <item quantity="other">Đã thêm %1$d mục vào %2$s</item>
+    </plurals>
+    <string name="toast_playlist_created">Đã tạo playlist \"%1$s\"</string>
+    <string name="media_unavailable_toast">Nguồn của tệp này chưa được kết nối</string>
+    <string name="media_unavailable">Chưa kết nối</string>
+    <string name="menu_add_to_playlist">Thêm vào playlist</string>
+    <string name="playlist_new">Tạo playlist mới</string>
+    <string name="action_create">Tạo</string>
+    <plurals name="fav_summary">
+        <item quantity="other">%1$d mục (%2$d Audio • %3$d Video)</item>
+    </plurals>
+    <string name="fav_search_hint">Tìm trong yêu thích…</string>
+    <string name="fav_empty">Chưa có mục yêu thích</string>
+    <string name="fav_empty_detail">Bấm ♥ trong trình phát hoặc \"Thêm vào yêu thích\" trong menu ⋮.</string>
+    <string name="playlist_rename">Đổi tên playlist</string>
+    <string name="action_save">Lưu</string>
+    <string name="action_delete">Xóa</string>
+    <string name="action_select">Chọn</string>
+    <string name="action_move_up">Chuyển lên</string>
+    <string name="action_move_down">Chuyển xuống</string>
+    <string name="action_add">Thêm</string>
+    <string name="playlist_delete_title">Xóa playlist</string>
+    <string name="playlist_delete_text">Xóa playlist \"%1$s\"? Các tệp media không bị xóa.</string>
+    <plurals name="playlist_summary">
+        <item quantity="other">%1$d playlist</item>
+    </plurals>
+    <string name="playlist_create">Tạo Playlist</string>
+    <string name="playlist_empty_short">Trống</string>
+    <plurals name="playlist_count_audio">
+        <item quantity="other">%1$d bài hát</item>
+    </plurals>
+    <plurals name="playlist_count_video">
+        <item quantity="other">%1$d video</item>
+    </plurals>
+    <plurals name="playlist_count_mixed">
+        <item quantity="other">%1$d mục (%2$d audio, %3$d video)</item>
+    </plurals>
+    <string name="playlist_remove_title">Xóa khỏi playlist</string>
+    <plurals name="playlist_remove_text">
+        <item quantity="other">Xóa %1$d mục khỏi \"%2$s\"? Tệp vẫn giữ nguyên trên thiết bị.</item>
+    </plurals>
+    <plurals name="playlist_unfavorite_text">
+        <item quantity="other">Bỏ %1$d mục khỏi yêu thích?</item>
+    </plurals>
+    <plurals name="selected_count">
+        <item quantity="other">Đã chọn %1$d</item>
+    </plurals>
+    <string name="playlist_shuffle">Xáo trộn</string>
+    <string name="playlist_add_items">Thêm bài</string>
+    <string name="playlist_empty">Playlist này đang trống</string>
+    <string name="playlist_empty_detail">Bấm \"Thêm bài\", hoặc dùng \"Thêm vào playlist\" trong menu ⋮.</string>
+    <string name="playlist_add_search">Tìm trong thư viện…</string>
+    <string name="player_queue_save">Lưu hàng đợi thành playlist</string>
+    <string name="history_clear">Xóa lịch sử</string>
+    <string name="history_clear_confirm">Xóa toàn bộ lịch sử phát? Yêu thích và playlist được giữ nguyên.</string>
+    <string name="history_recent">Gần đây</string>
+    <string name="history_most_played">Phát nhiều</string>
+    <string name="history_empty">Chưa có lịch sử phát</string>
+    <string name="history_empty_detail">Bài hát/video được ghi sau 30 giây phát.</string>
+    <plurals name="history_plays">
+        <item quantity="other">%1$d lượt</item>
+    </plurals>
+    <string name="folder_no_source">Chưa có nguồn nào được kết nối</string>
+    <string name="folder_no_source_detail">Cắm USB hoặc thêm thư mục trong Cài đặt › Lưu trữ.</string>
+    <string name="folder_empty">Thư mục này không có media</string>
+    <string name="folder_up">Lên một cấp</string>
+    <string name="folder_col_name">Tên</string>
+    <string name="folder_col_type">Loại</string>
+    <string name="folder_col_size">Kích thước</string>
+    <string name="folder_col_duration">Thời lượng</string>
+    <string name="files_subtitle">Quản lý file trên USB và bộ nhớ thiết bị</string>
+    <string name="files_no_media">Không có media phát được trong mục đã chọn</string>
+    <string name="files_not_in_library">Tệp này chưa có trong thư viện (chưa quét hoặc thư mục bị loại trừ)</string>
+    <string name="files_error_playing">Không thể thay đổi tệp đang phát. Hãy dừng hoặc chuyển bài trước.</string>
+    <string name="files_error_read_only">Vị trí này chỉ đọc</string>
+    <string name="files_error_space">Không đủ dung lượng trống ở nơi đến</string>
+    <string name="files_error_exists">Đã có tệp hoặc thư mục trùng tên</string>
+    <string name="files_error_into_itself">Không thể chép/di chuyển thư mục vào chính nó</string>
+    <string name="files_cancelled">Đã hủy thao tác. Các tệp chép dở đã được xóa.</string>
+    <plurals name="files_failed">
+        <item quantity="other">%1$d mục bị lỗi</item>
+    </plurals>
+    <string name="files_done_rename">Đã đổi tên</string>
+    <string name="files_done_mkdir">Đã tạo thư mục</string>
+    <plurals name="files_done_delete">
+        <item quantity="other">Đã xóa %1$d mục</item>
+    </plurals>
+    <plurals name="files_done_copy">
+        <item quantity="other">Đã sao chép %1$d mục</item>
+    </plurals>
+    <plurals name="files_done_move">
+        <item quantity="other">Đã di chuyển %1$d mục</item>
+    </plurals>
+    <plurals name="files_skipped">
+        <item quantity="other">(bỏ qua %1$d)</item>
+    </plurals>
+    <string name="files_busy">Đang có thao tác tệp khác</string>
+    <string name="files_usage">Đã dùng: %1$s / %2$s (%3$d%%)</string>
+    <string name="files_refresh">Làm mới</string>
+    <string name="files_copy">Sao chép</string>
+    <string name="files_move">Di chuyển</string>
+    <string name="files_rename">Đổi tên</string>
+    <string name="files_new_folder">Thư mục mới</string>
+    <string name="files_ro_mediastore">Bộ nhớ này chỉ đọc. Để quản lý tệp, hãy chọn thư mục trong Cài đặt › Lưu trữ.</string>
+    <string name="files_ro_volume">Android chỉ cho phép sửa USB này qua thư mục được chọn. Hãy chọn thư mục trong Cài đặt › Lưu trữ.</string>
+    <string name="files_ro_grant">Chưa cấp hoặc đã thu hồi quyền ghi thư mục này. Hãy chọn lại thư mục.</string>
+    <string name="files_ro_action">Cài đặt lưu trữ</string>
+    <string name="files_cannot_list">Không đọc được thư mục này</string>
+    <string name="files_empty_folder">Thư mục trống</string>
+    <string name="files_col_modified">Ngày sửa</string>
+    <plurals name="files_selected">
+        <item quantity="other">Đã chọn: %1$d mục (%2$s)</item>
+    </plurals>
+    <string name="files_progress_copy">Đang sao chép</string>
+    <string name="files_progress_move">Đang di chuyển</string>
+    <string name="files_progress_delete">Đang xóa</string>
+    <string name="files_progress_other">Đang xử lý</string>
+    <string name="files_name_chars">Tên không được chứa / \\ : * ? \" &lt; > |</string>
+    <string name="files_name_long">Tên quá dài</string>
+    <string name="files_name_reserved">Tên không hợp lệ</string>
+    <string name="files_delete_title">Xóa vĩnh viễn?</string>
+    <string name="files_delete_text">%1$s sẽ bị xóa khỏi bộ nhớ. Không thể hoàn tác.</string>
+    <plurals name="files_n_files">
+        <item quantity="other">%1$d tệp</item>
+    </plurals>
+    <plurals name="files_n_folders">
+        <item quantity="other">%1$d thư mục</item>
+    </plurals>
+    <plurals name="files_delete_media">
+        <item quantity="other">Bao gồm %1$d media trong thư viện.</item>
+    </plurals>
+    <string name="files_delete_refs">Chúng cũng sẽ bị bỏ khỏi %1$d mục yêu thích và %2$d playlist.</string>
+    <string name="files_delete_hint">Nếu chỉ muốn bỏ bài khỏi playlist, hãy dùng \"Xóa khỏi playlist\" trong màn Playlist.</string>
+    <string name="files_delete_confirm">Xóa</string>
+    <string name="files_conflict_title">Trùng tên</string>
+    <plurals name="files_conflict_text">
+        <item quantity="other">%1$d mục đã tồn tại ở nơi đến. Không bao giờ ghi đè:</item>
+    </plurals>
+    <string name="files_conflict_skip">Bỏ qua</string>
+    <string name="files_conflict_keep">Giữ cả hai</string>
+    <plurals name="files_move_to">
+        <item quantity="other">Di chuyển %1$d mục tới…</item>
+    </plurals>
+    <plurals name="files_copy_to">
+        <item quantity="other">Sao chép %1$d mục tới…</item>
+    </plurals>
+    <string name="files_pick_location">Chọn bộ nhớ</string>
+    <string name="files_move_here">Di chuyển tới đây</string>
+    <string name="files_copy_here">Sao chép tới đây</string>
 </resources>

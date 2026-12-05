@@ -57,7 +57,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.saveable.rememberSaveable
-import com.carmedia.player.ui.player.MediaInfoDialog
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -94,6 +93,13 @@ import com.carmedia.player.data.settings.ViewMode
 import com.carmedia.player.data.storage.MediaFormats
 import com.carmedia.player.diagnostics.StoragePermissions
 import com.carmedia.player.ui.components.CarButton
+import com.carmedia.player.ui.components.FilterDropdown
+import com.carmedia.player.ui.components.MediaActionsDialogs
+import com.carmedia.player.ui.components.MediaGrid
+import com.carmedia.player.ui.components.MediaList
+import com.carmedia.player.ui.components.SearchField
+import com.carmedia.player.ui.components.Segmented
+import com.carmedia.player.ui.components.rememberMediaActions
 import com.carmedia.player.ui.components.CarIconButton
 import com.carmedia.player.ui.components.CarPanel
 import com.carmedia.player.ui.components.formatDuration
@@ -137,7 +143,7 @@ private fun Header(ui: LibraryUi, vm: LibraryViewModel) {
         Spacer(Modifier.width(14.dp))
         Text(stringResource(R.string.nav_library), style = MaterialTheme.typography.headlineMedium, color = CarColors.Text)
         Spacer(Modifier.weight(1f))
-        SearchField(ui.search, vm::setSearch, Modifier.width(420.dp))
+        SearchField(ui.search, vm::setSearch, stringResource(R.string.lib_search_hint), Modifier.width(420.dp))
         Spacer(Modifier.width(16.dp))
         Segmented(
             listOf(
@@ -145,60 +151,6 @@ private fun Header(ui: LibraryUi, vm: LibraryViewModel) {
                 Triple(Icons.AutoMirrored.Outlined.ViewList, ui.prefs.viewMode == ViewMode.LIST) { vm.setViewMode(ViewMode.LIST) },
             ),
         )
-    }
-}
-
-@Composable
-private fun SearchField(text: String, onChange: (String) -> Unit, modifier: Modifier = Modifier) {
-    val focus = LocalFocusManager.current
-    val shape = RoundedCornerShape(Dimens.CornerSmall)
-    Row(
-        modifier
-            .height(Dimens.TouchMin)
-            .clip(shape)
-            .background(CarColors.Background)
-            .border(1.dp, CarColors.Border, shape)
-            .padding(horizontal = 14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(Icons.Outlined.Search, null, tint = CarColors.TextSecondary, modifier = Modifier.size(26.dp))
-        Spacer(Modifier.width(10.dp))
-        Box(Modifier.weight(1f)) {
-            if (text.isEmpty()) {
-                Text(stringResource(R.string.lib_search_hint), style = MaterialTheme.typography.bodyLarge, color = CarColors.TextSecondary, maxLines = 1)
-            }
-            BasicTextField(
-                value = text,
-                onValueChange = onChange,
-                singleLine = true,
-                textStyle = MaterialTheme.typography.bodyLarge.copy(color = CarColors.Text),
-                cursorBrush = SolidColor(CarColors.Active),
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                keyboardActions = KeyboardActions(onSearch = { focus.clearFocus() }),
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
-        if (text.isNotEmpty()) {
-            CarIconButton(Icons.Outlined.Close, stringResource(R.string.lib_search_clear), { onChange("") }, size = 44.dp, iconSize = 22.dp)
-        }
-    }
-}
-
-@Composable
-private fun Segmented(items: List<Triple<ImageVector, Boolean, () -> Unit>>) {
-    val shape = RoundedCornerShape(Dimens.CornerSmall)
-    Row(Modifier.clip(shape).border(1.dp, CarColors.Border, shape).background(CarColors.SurfaceHigh)) {
-        items.forEach { (icon, selected, onClick) ->
-            Box(
-                Modifier
-                    .size(width = 64.dp, height = Dimens.TouchMin)
-                    .background(if (selected) CarColors.Primary else Color.Transparent)
-                    .clickable(role = Role.Tab, onClick = onClick),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(icon, null, tint = CarColors.Text, modifier = Modifier.size(26.dp))
-            }
-        }
     }
 }
 
@@ -260,7 +212,7 @@ private fun Filters(ui: LibraryUi, vm: LibraryViewModel) {
         LazyRow(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
             item { Text(stringResource(R.string.lib_filter), style = MaterialTheme.typography.bodyMedium, color = CarColors.TextSecondary) }
             item {
-                Dropdown(
+                FilterDropdown(
                     label = p.extension?.uppercase() ?: stringResource(R.string.lib_filter_all_formats),
                     active = p.extension != null,
                     options = listOf(stringResource(R.string.lib_filter_all_formats) to { vm.setExtension(null) }) +
@@ -268,7 +220,7 @@ private fun Filters(ui: LibraryUi, vm: LibraryViewModel) {
                 )
             }
             item {
-                Dropdown(
+                FilterDropdown(
                     label = sourceLabel,
                     active = p.storageId != null,
                     options = listOf(allSources to { vm.setStorage(null) }) +
@@ -276,14 +228,14 @@ private fun Filters(ui: LibraryUi, vm: LibraryViewModel) {
                 )
             }
             item {
-                Dropdown(
+                FilterDropdown(
                     label = timeLabels.getValue(p.timeRange),
                     active = p.timeRange != TimeRange.ALL,
                     options = TimeRange.entries.map { r -> timeLabels.getValue(r) to { vm.setTimeRange(r) } },
                 )
             }
             item {
-                Dropdown(
+                FilterDropdown(
                     label = sortLabels.getValue(p.sortField) + if (p.ascending) " ↑" else " ↓",
                     active = false,
                     icon = Icons.Outlined.Sort,
@@ -305,38 +257,6 @@ private fun Filters(ui: LibraryUi, vm: LibraryViewModel) {
 }
 
 @Composable
-private fun Dropdown(label: String, active: Boolean, options: List<Pair<String, () -> Unit>>, icon: ImageVector? = null) {
-    var open by remember { mutableStateOf(false) }
-    Box {
-        Surface(
-            shape = RoundedCornerShape(24.dp),
-            color = CarColors.Surface,
-            border = BorderStroke(1.dp, if (active) CarColors.Active else CarColors.Border),
-            modifier = Modifier.clip(RoundedCornerShape(24.dp)).clickable(role = Role.DropdownList) { open = true },
-        ) {
-            Row(Modifier.heightIn(min = 48.dp).padding(horizontal = 18.dp), verticalAlignment = Alignment.CenterVertically) {
-                if (icon != null) {
-                    Icon(icon, null, tint = CarColors.Text, modifier = Modifier.size(22.dp))
-                    Spacer(Modifier.width(8.dp))
-                }
-                Text(label, style = MaterialTheme.typography.labelLarge, color = CarColors.Text, maxLines = 1)
-                Spacer(Modifier.width(6.dp))
-                Icon(Icons.Outlined.KeyboardArrowDown, null, tint = CarColors.Text, modifier = Modifier.size(22.dp))
-            }
-        }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }, containerColor = CarColors.SurfaceHigh) {
-            options.forEach { (text, action) ->
-                DropdownMenuItem(
-                    text = { Text(text, style = MaterialTheme.typography.bodyLarge, color = CarColors.Text) },
-                    onClick = { open = false; action() },
-                    modifier = Modifier.heightIn(min = Dimens.TouchMin),
-                )
-            }
-        }
-    }
-}
-
-@Composable
 private fun ScanBanner(ui: LibraryUi) {
     Column(Modifier.padding(top = 10.dp)) {
         LinearProgressIndicator(Modifier.fillMaxWidth().height(3.dp), color = CarColors.Active, trackColor = CarColors.Border)
@@ -352,19 +272,10 @@ private fun ScanBanner(ui: LibraryUi) {
 @Composable
 private fun Content(ui: LibraryUi, vm: LibraryViewModel, onOpenStorageSettings: () -> Unit) {
     val content = ui.content
-    var infoId by rememberSaveable { mutableStateOf<Long?>(null) }
-    val menu = { index: Int, r: LibraryRow ->
-        MediaMenuActions(
-            play = { vm.play(index) },
-            playNext = { vm.playNext(r.id) },
-            addToQueue = { vm.addToQueue(r.id) },
-            info = { infoId = r.id },
-        )
-    }
-    infoId?.let { id ->
-        val media by remember(id) { vm.media(id) }.collectAsStateWithLifecycle(null)
-        MediaInfoDialog(media, ui.sources.firstOrNull { it.id == media?.storageId }?.label) { infoId = null }
-    }
+    val actions = rememberMediaActions()
+    val favorites by actions.vm.favoriteIds.collectAsStateWithLifecycle()
+    val menu = @Composable { index: Int, r: LibraryRow -> actions.menu(r, play = { vm.play(index) }, favorites = favorites) }
+    MediaActionsDialogs(actions)
     Column(Modifier.fillMaxSize()) {
         ui.group?.let { g ->
             Row(Modifier.padding(bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -381,8 +292,8 @@ private fun Content(ui: LibraryUi, vm: LibraryViewModel, onOpenStorageSettings: 
             is LibraryContent.Items -> key(ui.prefs, ui.search, ui.group) {
                 when {
                     content.rows.isEmpty() -> EmptyLibrary(ui, vm, onOpenStorageSettings)
-                    ui.prefs.viewMode == ViewMode.GRID -> ItemGrid(content.rows, vm::play, menu)
-                    else -> ItemList(content.rows, vm::play, menu)
+                    ui.prefs.viewMode == ViewMode.GRID -> MediaGrid(content.rows, vm::play, menu, favorites)
+                    else -> MediaList(content.rows, vm::play, menu, favorites)
                 }
             }
         }
@@ -412,64 +323,6 @@ private fun Empty(text: String, action: Pair<String, () -> Unit>? = null, second
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 action?.let { (t, a) -> CarButton(t, a, icon = Icons.Outlined.Refresh, primary = true) }
                 secondary?.let { (t, a) -> CarButton(t, a, icon = Icons.Outlined.Folder) }
-            }
-        }
-    }
-}
-
-@Composable
-private fun ItemGrid(rows: List<LibraryRow>, onPlay: (Int) -> Unit, menu: (Int, LibraryRow) -> MediaMenuActions) {
-    LazyVerticalGrid(
-        columns = GridCells.Adaptive(210.dp),
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-        contentPadding = PaddingValues(bottom = 8.dp),
-    ) {
-        itemsIndexed(rows, key = { _, r -> r.id }) { index, r ->
-            Column(Modifier.clip(RoundedCornerShape(Dimens.CornerSmall)).clickable { onPlay(index) }) {
-                Thumb(r, Modifier.fillMaxWidth().aspectRatio(16f / 9f), showBadges = true)
-                Spacer(Modifier.height(8.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text(displayTitle(r), style = MaterialTheme.typography.titleSmall, color = CarColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(subtitle(r), style = MaterialTheme.typography.bodySmall, color = CarColors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    }
-                    MediaMenuButton(menu(index, r))
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun ItemList(rows: List<LibraryRow>, onPlay: (Int) -> Unit, menu: (Int, LibraryRow) -> MediaMenuActions) {
-    LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp), contentPadding = PaddingValues(bottom = 8.dp)) {
-        itemsIndexed(rows, key = { _, r -> r.id }) { index, r ->
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(Dimens.CornerSmall))
-                    .clickable { onPlay(index) }
-                    .padding(vertical = 4.dp, horizontal = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Thumb(r, Modifier.size(width = 112.dp, height = 63.dp), showBadges = false)
-                Spacer(Modifier.width(16.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(displayTitle(r), style = MaterialTheme.typography.titleSmall, color = CarColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(
-                        listOfNotNull(subtitle(r), r.artist, r.album).joinToString(" • "),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = CarColors.TextSecondary,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-                r.durationMs?.takeIf { it > 0 }?.let {
-                    Text(formatDuration(it), style = MaterialTheme.typography.labelMedium, color = CarColors.TextSecondary)
-                }
-                Spacer(Modifier.width(4.dp))
-                MediaMenuButton(menu(index, r))
             }
         }
     }
@@ -507,54 +360,3 @@ private fun GroupArt(g: GroupRow, tab: LibraryTab) {
     }
 }
 
-@Composable
-private fun Thumb(r: LibraryRow, modifier: Modifier, showBadges: Boolean) {
-    val isVideo = r.mediaType == MediaType.VIDEO
-    Box(modifier.clip(RoundedCornerShape(Dimens.CornerSmall)).background(CarColors.SurfaceHigh)) {
-        SubcomposeAsyncImage(
-            model = MediaThumb(r.contentUri, r.mediaType, r.fileSize),
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier.fillMaxSize(),
-            loading = { ThumbPlaceholder(isVideo) },
-            error = { ThumbPlaceholder(isVideo) },
-        )
-        if (showBadges) {
-            Box(
-                Modifier.align(Alignment.BottomStart).padding(8.dp).size(36.dp).clip(CircleShape).background(Color(0x99000000)),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(if (isVideo) Icons.Rounded.PlayArrow else Icons.Outlined.MusicNote, null, tint = Color.White, modifier = Modifier.size(22.dp))
-            }
-            r.durationMs?.takeIf { it > 0 }?.let {
-                Text(
-                    formatDuration(it),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = Color.White,
-                    modifier = Modifier
-                        .align(Alignment.BottomEnd)
-                        .padding(8.dp)
-                        .clip(RoundedCornerShape(6.dp))
-                        .background(Color(0x99000000))
-                        .padding(horizontal = 8.dp, vertical = 2.dp),
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun ThumbPlaceholder(isVideo: Boolean) {
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Icon(if (isVideo) Icons.Outlined.Movie else Icons.Outlined.MusicNote, null, tint = CarColors.Border, modifier = Modifier.size(40.dp))
-    }
-}
-
-/** Title tag, else the file name (ML: fallback filename). */
-private fun displayTitle(r: LibraryRow) = r.title?.takeIf { it.isNotBlank() } ?: r.fileName
-
-@Composable
-private fun subtitle(r: LibraryRow): String {
-    val type = stringResource(if (r.mediaType == MediaType.VIDEO) R.string.lib_tab_video else R.string.lib_tab_audio)
-    return "$type • ${Formatter.formatShortFileSize(LocalContext.current, r.fileSize)}"
-}

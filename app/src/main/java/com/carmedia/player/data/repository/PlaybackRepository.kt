@@ -2,7 +2,11 @@ package com.carmedia.player.data.repository
 
 import com.carmedia.player.core.model.MediaType
 import com.carmedia.player.core.util.AppLog
+import com.carmedia.player.data.database.dao.BookmarkDao
 import com.carmedia.player.data.database.dao.HistoryDao
+import com.carmedia.player.data.database.entity.VideoBookmarkEntity
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import com.carmedia.player.data.database.dao.MediaItemDao
 import com.carmedia.player.data.database.entity.PlayHistoryEntity
 import com.carmedia.player.data.database.dao.PlaybackDao
@@ -68,6 +72,7 @@ class PlaybackRepository @Inject constructor(
     private val playbackDao: PlaybackDao,
     private val mediaDao: MediaItemDao,
     private val historyDao: HistoryDao,
+    private val bookmarkDao: BookmarkDao,
     @ApplicationScope appScope: CoroutineScope,
 ) {
     private val writes = Channel<suspend () -> Unit>(Channel.UNLIMITED)
@@ -106,7 +111,20 @@ class PlaybackRepository @Inject constructor(
         }
     }
 
-    /** A media started playing (Home › Recent, History). */
+    /** PB-19: per-video resume positions (small table, kept in memory by the coordinator). */
+    fun observeBookmarks(): Flow<Map<Long, Long>> =
+        bookmarkDao.observeAll().map { rows -> rows.associate { it.mediaId to it.positionMs } }
+
+    fun saveBookmark(mediaId: Long, positionMs: Long) {
+        val now = System.currentTimeMillis()
+        writes.trySend { bookmarkDao.save(VideoBookmarkEntity(mediaId, positionMs, now)) }
+    }
+
+    fun clearBookmark(mediaId: Long) {
+        writes.trySend { bookmarkDao.delete(mediaId) }
+    }
+
+    /** P04-04: one play of a media (listened ≥30s or finished); Home › Recent, History. */
     fun recordPlay(mediaId: Long) {
         val now = System.currentTimeMillis()
         writes.trySend { historyDao.insert(PlayHistoryEntity(mediaId = mediaId, playedAt = now, listenedMs = 0)) }

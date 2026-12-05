@@ -2,16 +2,18 @@ package com.carmedia.player.ui.navigation
 
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.History
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import com.carmedia.player.R
 import com.carmedia.player.ui.components.PlaceholderScreen
 import com.carmedia.player.ui.diagnostics.DiagnosticsScreen
+import com.carmedia.player.ui.favorites.FavoritesScreen
+import com.carmedia.player.ui.files.FileManagerScreen
+import com.carmedia.player.ui.folder.FolderScreen
+import com.carmedia.player.ui.history.HistoryScreen
+import com.carmedia.player.ui.playlist.PlaylistsScreen
 import com.carmedia.player.ui.library.LibraryScreen
 import com.carmedia.player.ui.home.HomeNav
 import com.carmedia.player.ui.home.HomeScreen
@@ -52,7 +54,14 @@ fun AppNavHost(nav: NavHostController) {
         }
         composable(RailDestination.AUDIO.route) { AudioPlayerScreen(playerNav) }
         composable(RailDestination.VIDEO.route) { VideoPlayerScreen(playerNav) }
-        val built = setOf(RailDestination.SETTINGS, RailDestination.LIBRARY, RailDestination.HOME, RailDestination.AUDIO, RailDestination.VIDEO)
+        composable(RailDestination.FAVORITES.route) { FavoritesScreen() }
+        composable(RailDestination.PLAYLISTS.route) { PlaylistsScreen() }
+        composable(RailDestination.FOLDERS.route) { FolderScreen() }
+        composable(RailDestination.FILES.route) { FileManagerScreen(onOpenStorageSettings = { nav.navigate(Routes.STORAGE_SETTINGS) }) }
+        val built = setOf(
+            RailDestination.SETTINGS, RailDestination.LIBRARY, RailDestination.HOME, RailDestination.AUDIO, RailDestination.VIDEO,
+            RailDestination.FAVORITES, RailDestination.PLAYLISTS, RailDestination.FOLDERS, RailDestination.FILES,
+        )
         val placeholders = RailDestination.entries - built
         placeholders.forEach { dest ->
             composable(dest.route) {
@@ -66,7 +75,7 @@ fun AppNavHost(nav: NavHostController) {
             SettingsScreen(onOpenDiagnostics = { nav.navigate(Routes.DIAGNOSTICS) }, initialSection = SettingsSection.STORAGE)
         }
         composable(Routes.HISTORY) {
-            PlaceholderScreen(stringResource(R.string.nav_history), Icons.Outlined.History, "04")
+            HistoryScreen(onBack = { if (!nav.popBackStack()) nav.navigateToRail(RailDestination.HOME) })
         }
         composable(Routes.DIAGNOSTICS) {
             DiagnosticsScreen(onBack = { nav.popBackStack() })

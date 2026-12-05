@@ -27,6 +27,7 @@ import com.carmedia.player.playback.session.QueueItemUi
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -52,6 +53,8 @@ class PlaybackCoordinator(
     private val scope: CoroutineScope,
     /** IDs of mounted/readable storages (P02-02). */
     private val availableStorages: StateFlow<Set<Long>>,
+    /** Media rows changed by file operations (P04-06). */
+    private val mediaChanged: Flow<Set<Long>>,
 ) {
     private val queue = PlaybackQueue()
     private val media = HashMap<Long, QueueMedia>()
@@ -59,8 +62,14 @@ class PlaybackCoordinator(
     private var restoreJob: Job? = null
     private var publishedRevision = -1L
 
-    /** Entry whose play was last written to play_history (one row per start of an entry). */
-    private var historyEntryId: Long? = null
+    /**
+     * P04-04: the current play of the current entry was already written to play_history. Reset on
+     * every load / repeat-one restart; a play counts after 30s or when a short item finishes.
+     */
+    private var historyRecorded = false
+
+    /** PB-19: video resume positions by media ID. */
+    private val bookmarks = HashMap<Long, Long>()
 
     /** Set by the service once the session player exists (repeat/shuffle events). */
     var modesListener: ((repeatChanged: Boolean, shuffleChanged: Boolean) -> Unit)? = null
@@ -82,7 +91,7 @@ class PlaybackCoordinator(
         override fun onPlayerError(error: PlaybackException) = onError(error)
 
         override fun onIsPlayingChanged(isPlaying: Boolean) {
-            if (isPlaying) recordHistory() else saveState()
+            if (!isPlaying) saveState()
         }
 
         override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) = saveState()
@@ -97,6 +106,12 @@ class PlaybackCoordinator(
                 previous = now
                 if (lost.isNotEmpty()) onStoragesLost(lost)
             }
+        }
+        scope.launch {
+            repository.observeBookmarks().collect { bookmarks.clear(); bookmarks.putAll(it) }
+        }
+        scope.launch {
+            mediaChanged.collect { ids -> refreshMedia(ids) }
         }
         scope.launch {
             while (isActive) {
@@ -165,6 +180,24 @@ class PlaybackCoordinator(
         exo.clearMediaItems()
         publishQueue()
         repository.saveQueue(SavedQueue(emptyList(), emptyList(), currentState()), queue.revision)
+    }
+
+    /** PQ-07: reorder in the natural order (the shuffle permutation is unaffected). */
+    fun moveEntry(entryId: Long, toIndex: Int) {
+        val from = queue.entries.indexOfFirst { it.entryId == entryId }
+        if (from < 0) return
+        queue.move(from, toIndex.coerceIn(0, queue.size - 1))
+        publishQueue()
+        persistQueue()
+    }
+
+    /** Rows renamed/moved by the file manager: new URI/title for queued items (never the current one). */
+    private suspend fun refreshMedia(ids: Set<Long>) {
+        val relevant = ids.filter(media::containsKey)
+        if (relevant.isEmpty()) return
+        media.putAll(repository.media(relevant))
+        publishedRevision = -1
+        publishQueue()
     }
 
     fun hasNext() = queue.hasNext()
@@ -317,6 +350,8 @@ class PlaybackCoordinator(
 
     private fun onCompletion() {
         if (exo.currentMediaItem == null) return // ENDED because the player was emptied
+        recordHistory(finished = true)
+        queue.current?.let { cur -> if (media[cur.mediaId]?.type == MediaType.VIDEO) repository.clearBookmark(cur.mediaId) }
         val before = queue.currentEntryId
         val next = queue.onCompletion()
         when {
@@ -327,6 +362,7 @@ class PlaybackCoordinator(
                 load(first, 0, playWhenReady = false)
             }
             next.entryId == before -> { // repeat one
+                historyRecorded = false
                 exo.seekTo(0)
                 exo.play()
             }
@@ -368,7 +404,10 @@ class PlaybackCoordinator(
             return
         }
         val item = media[entry.mediaId]
-        exo.setMediaItem(entry.toMediaItem(item), positionMs.coerceAtLeast(0))
+        historyRecorded = false
+        // PB-19: a video started from the beginning resumes where it was last left.
+        val start = if (positionMs <= 0 && item?.type == MediaType.VIDEO) bookmarks[entry.mediaId] ?: 0 else positionMs
+        exo.setMediaItem(entry.toMediaItem(item), start.coerceAtLeast(0))
         exo.playWhenReady = playWhenReady
         exo.prepare()
         if (sessionState.status.value is PlaybackStatus.Error) sessionState.publishStatus(PlaybackStatus.Idle)
@@ -401,10 +440,11 @@ class PlaybackCoordinator(
 
     private fun publishCurrent() = sessionState.publishCurrent(queue.currentEntryId, queue.current?.mediaId)
 
-    private fun recordHistory() {
+    private fun recordHistory(finished: Boolean) {
         val entry = queue.current ?: return
-        if (entry.entryId == historyEntryId) return
-        historyEntryId = entry.entryId
+        if (historyRecorded || exo.currentMediaItem == null) return
+        if (!finished && exo.currentPosition < HISTORY_MIN_MS) return
+        historyRecorded = true
         repository.recordPlay(entry.mediaId)
     }
 
@@ -424,9 +464,19 @@ class PlaybackCoordinator(
     fun saveState() {
         if (restoring() || queue.isEmpty) return
         repository.saveState(currentState())
-        val entry = queue.current
-        if (entry != null && entry.entryId == historyEntryId && exo.currentMediaItem != null) {
-            repository.recordListened(entry.mediaId, exo.currentPosition)
+        val entry = queue.current ?: return
+        if (exo.currentMediaItem == null || exo.playerError != null) return
+        val position = exo.currentPosition
+        recordHistory(finished = false)
+        if (historyRecorded) repository.recordListened(entry.mediaId, position)
+        val item = media[entry.mediaId]
+        if (item?.type == MediaType.VIDEO) {
+            val duration = exo.duration
+            val nearEnd = duration > 0 && position > duration - BOOKMARK_END_MARGIN_MS
+            when {
+                position >= BOOKMARK_MIN_MS && !nearEnd -> if (bookmarks[entry.mediaId] != position) repository.saveBookmark(entry.mediaId, position)
+                nearEnd && bookmarks.containsKey(entry.mediaId) -> repository.clearBookmark(entry.mediaId)
+            }
         }
     }
 
@@ -458,5 +508,8 @@ class PlaybackCoordinator(
         const val CHECKPOINT_MS = 5_000L
         const val RESTART_THRESHOLD_MS = 3_000L
         const val MOUNT_WAIT_MS = 30_000L
+        const val HISTORY_MIN_MS = 30_000L
+        const val BOOKMARK_MIN_MS = 10_000L
+        const val BOOKMARK_END_MARGIN_MS = 10_000L
     }
 }

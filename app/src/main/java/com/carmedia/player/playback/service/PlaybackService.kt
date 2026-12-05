@@ -25,6 +25,7 @@ import com.carmedia.player.data.storage.StorageRegistry
 import com.carmedia.player.playback.engine.PlaybackCoordinator
 import com.carmedia.player.playback.engine.QueuePlayer
 import com.carmedia.player.playback.engine.SourceAvailability
+import com.carmedia.player.playback.session.MediaChanges
 import com.carmedia.player.playback.session.PlaybackCommands
 import com.carmedia.player.playback.session.PlaybackSessionState
 import com.google.common.util.concurrent.Futures
@@ -54,6 +55,7 @@ class PlaybackService : MediaSessionService() {
     @Inject lateinit var settingsRepository: SettingsRepository
     @Inject lateinit var availability: SourceAvailability
     @Inject lateinit var storageRegistry: StorageRegistry
+    @Inject lateinit var mediaChanges: MediaChanges
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private lateinit var exo: ExoPlayer
@@ -82,7 +84,7 @@ class PlaybackService : MediaSessionService() {
         val availableStorages = storageRegistry.sources
             .map { list -> list.filter { it.available }.map { it.id }.toSet() }
             .stateIn(scope, SharingStarted.Eagerly, emptySet())
-        coordinator = PlaybackCoordinator(exo, repository, sessionState, settings, availability, scope, availableStorages)
+        coordinator = PlaybackCoordinator(exo, repository, sessionState, settings, availability, scope, availableStorages, mediaChanges.changed)
         player = QueuePlayer(exo, coordinator)
         coordinator.modesListener = { repeat, shuffle -> player.notifyModesChanged(repeat, shuffle) }
 
@@ -153,6 +155,8 @@ class PlaybackService : MediaSessionService() {
                 }
                 PlaybackCommands.REMOVE_ENTRY -> coordinator.removeEntry(args.getLong(PlaybackCommands.ARG_ENTRY_ID))
                 PlaybackCommands.CLEAR_QUEUE -> coordinator.clearQueue()
+                PlaybackCommands.MOVE_ENTRY ->
+                    coordinator.moveEntry(args.getLong(PlaybackCommands.ARG_ENTRY_ID), args.getInt(PlaybackCommands.ARG_TO_INDEX))
                 else -> return Futures.immediateFuture(SessionResult(SessionError.ERROR_NOT_SUPPORTED))
             }
             return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))

@@ -27,7 +27,11 @@ object PlaybackCommands {
     /** Empty the queue and stop (PQ-08). */
     const val CLEAR_QUEUE = "com.carmedia.player.CLEAR_QUEUE"
 
+    /** Move an entry to [ARG_TO_INDEX] in the natural order (PQ-07). */
+    const val MOVE_ENTRY = "com.carmedia.player.MOVE_ENTRY"
+
     const val ARG_MEDIA_IDS = "media_ids"
+    const val ARG_TO_INDEX = "to_index"
     const val ARG_START_INDEX = "start_index"
     const val ARG_ENTRY_ID = "entry_id"
 
@@ -38,7 +42,9 @@ object PlaybackCommands {
     val removeEntry = SessionCommand(REMOVE_ENTRY, Bundle.EMPTY)
     val clearQueue = SessionCommand(CLEAR_QUEUE, Bundle.EMPTY)
 
-    val all = listOf(playSnapshot, playEntry, playNext, addToQueue, removeEntry, clearQueue)
+    val moveEntry = SessionCommand(MOVE_ENTRY, Bundle.EMPTY)
+
+    val all = listOf(playSnapshot, playEntry, playNext, addToQueue, removeEntry, clearQueue, moveEntry)
 
     fun mediaArgs(mediaIds: LongArray) = Bundle().apply { putLongArray(ARG_MEDIA_IDS, mediaIds) }
 
@@ -48,4 +54,9 @@ object PlaybackCommands {
     }
 
     fun entryArgs(entryId: Long) = Bundle().apply { putLong(ARG_ENTRY_ID, entryId) }
+
+    fun moveArgs(entryId: Long, toIndex: Int) = Bundle().apply {
+        putLong(ARG_ENTRY_ID, entryId)
+        putInt(ARG_TO_INDEX, toIndex)
+    }
 }

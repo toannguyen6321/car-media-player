@@ -24,6 +24,14 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.PlaylistAdd
+import androidx.compose.material.icons.outlined.ArrowDownward
+import androidx.compose.material.icons.outlined.ArrowUpward
+import androidx.hilt.navigation.compose.hiltViewModel
+import com.carmedia.player.ui.components.MediaActionsViewModel
+import com.carmedia.player.ui.components.MenuButton
+import com.carmedia.player.ui.components.MenuItem
+import com.carmedia.player.ui.components.NameDialog
 import androidx.compose.material.icons.automirrored.outlined.QueueMusic
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Equalizer
@@ -114,6 +122,18 @@ fun SidePanel(ui: NowPlayingUi, vm: NowPlayingViewModel, tab: SideTab, onTab: (S
 @Composable
 fun QueuePane(ui: NowPlayingUi, vm: NowPlayingViewModel, modifier: Modifier = Modifier) {
     var confirmClear by remember { mutableStateOf(false) }
+    var saving by remember { mutableStateOf(false) }
+    val actions: MediaActionsViewModel = hiltViewModel()
+    if (saving) {
+        // P04-03: the queue as a new playlist (duplicates kept, natural order).
+        NameDialog(
+            title = stringResource(R.string.player_queue_save),
+            initial = "",
+            confirm = stringResource(R.string.action_create),
+            onConfirm = { actions.createPlaylist(it, ui.queue.map { e -> e.mediaId }); saving = false },
+            onDismiss = { saving = false },
+        )
+    }
     Column(modifier) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
@@ -122,6 +142,7 @@ fun QueuePane(ui: NowPlayingUi, vm: NowPlayingViewModel, modifier: Modifier = Mo
                 color = CarColors.Text,
                 modifier = Modifier.weight(1f).padding(start = 4.dp),
             )
+            CarIconButton(Icons.AutoMirrored.Outlined.PlaylistAdd, stringResource(R.string.player_queue_save), { saving = true }, iconSize = 28.dp, enabled = ui.queue.isNotEmpty())
             CarIconButton(Icons.Outlined.DeleteOutline, stringResource(R.string.player_queue_clear), { confirmClear = true }, iconSize = 28.dp, enabled = ui.queue.isNotEmpty())
         }
         if (ui.queue.isEmpty()) {
@@ -135,8 +156,14 @@ fun QueuePane(ui: NowPlayingUi, vm: NowPlayingViewModel, modifier: Modifier = Mo
             if (i >= 0 && state.layoutInfo.visibleItemsInfo.none { it.index == i }) state.scrollToItem((i - 1).coerceAtLeast(0))
         }
         LazyColumn(state = state, verticalArrangement = Arrangement.spacedBy(4.dp), contentPadding = PaddingValues(bottom = 8.dp)) {
-            itemsIndexed(ui.queue, key = { _, e -> e.entryId }) { _, e ->
-                QueueRow(e, current = e.entryId == ui.currentEntryId, playing = ui.player.isPlaying, onClick = { vm.playEntry(e.entryId) }, onRemove = { vm.removeEntry(e.entryId) })
+            itemsIndexed(ui.queue, key = { _, e -> e.entryId }) { i, e ->
+                // PQ-07: reorder in the natural order; the current entry may move too (it keeps playing).
+                val menu = listOf(
+                    MenuItem(stringResource(R.string.action_move_up), Icons.Outlined.ArrowUpward, enabled = i > 0) { vm.moveEntry(e.entryId, i - 1) },
+                    MenuItem(stringResource(R.string.action_move_down), Icons.Outlined.ArrowDownward, enabled = i < ui.queue.size - 1) { vm.moveEntry(e.entryId, i + 1) },
+                    MenuItem(stringResource(R.string.player_queue_remove), Icons.Outlined.RemoveCircleOutline, destructive = true) { vm.removeEntry(e.entryId) },
+                )
+                QueueRow(e, current = e.entryId == ui.currentEntryId, playing = ui.player.isPlaying, onClick = { vm.playEntry(e.entryId) }, menu = menu)
             }
         }
     }
@@ -161,8 +188,7 @@ fun QueuePane(ui: NowPlayingUi, vm: NowPlayingViewModel, modifier: Modifier = Mo
 }
 
 @Composable
-private fun QueueRow(e: QueueItemUi, current: Boolean, playing: Boolean, onClick: () -> Unit, onRemove: () -> Unit) {
-    var menu by remember { mutableStateOf(false) }
+private fun QueueRow(e: QueueItemUi, current: Boolean, playing: Boolean, onClick: () -> Unit, menu: List<MenuItem>) {
     val shape = RoundedCornerShape(Dimens.CornerSmall)
     Row(
         Modifier
@@ -197,17 +223,7 @@ private fun QueueRow(e: QueueItemUi, current: Boolean, playing: Boolean, onClick
         e.durationMs?.takeIf { it > 0 }?.let {
             Text(formatDuration(it), style = MaterialTheme.typography.labelMedium, color = CarColors.TextSecondary)
         }
-        Box {
-            CarIconButton(Icons.Outlined.MoreVert, stringResource(R.string.cd_more), { menu = true }, iconSize = 26.dp)
-            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, containerColor = CarColors.SurfaceHigh) {
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.player_queue_remove), color = CarColors.Text, style = MaterialTheme.typography.bodyLarge) },
-                    leadingIcon = { Icon(Icons.Outlined.RemoveCircleOutline, null, tint = CarColors.Text) },
-                    onClick = { menu = false; onRemove() },
-                    modifier = Modifier.height(Dimens.TouchMin),
-                )
-            }
-        }
+        MenuButton(menu)
     }
 }
 

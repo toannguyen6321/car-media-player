@@ -2,12 +2,10 @@ package com.carmedia.player.data.database.dao
 
 import androidx.room.Dao
 import androidx.room.Insert
-import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Update
 import androidx.room.Upsert
-import com.carmedia.player.data.database.entity.FavoriteEntity
 import com.carmedia.player.data.database.entity.MediaItemEntity
 import com.carmedia.player.data.database.entity.PlaybackQueueEntity
 import com.carmedia.player.data.database.entity.PlaybackStateEntity
@@ -39,13 +37,6 @@ interface MediaItemDao {
     @Query("SELECT * FROM media_items WHERE id = :id") suspend fun get(id: Long): MediaItemEntity?
     @Query("SELECT COUNT(*) FROM media_items WHERE is_available = 1") fun observeAvailableCount(): Flow<Int>
     @Query("DELETE FROM media_items WHERE id = :id") suspend fun delete(id: Long)
-}
-
-@Dao
-interface FavoriteDao {
-    @Insert(onConflict = OnConflictStrategy.IGNORE) suspend fun add(favorite: FavoriteEntity)
-    @Query("DELETE FROM favorites WHERE media_id = :mediaId") suspend fun remove(mediaId: Long)
-    @Query("SELECT EXISTS(SELECT 1 FROM favorites WHERE media_id = :mediaId)") fun observeIsFavorite(mediaId: Long): Flow<Boolean>
 }
 
 @Dao

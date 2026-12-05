@@ -109,7 +109,7 @@ Trạng thái 2026-12-05: P03-01..09 đã có source (0.3.0-phase03); unit + ins
 - Một `TextureView` cho cả activity (`VideoSurfaceHost`), gắn vào MediaController một lần; các `VideoSlot` (Mini/Split/Fullscreen) chỉ mượn view theo độ ưu tiên. Không dùng `PlayerView` (nó tự quản surface/resize mode).
 - Toàn màn hình là lớp phủ trong `AppScaffold`, không phải route, để Back/điều hướng không đụng tới surface.
 - `NowPlayingViewModel` sống theo activity, dùng chung cho mini bar, Audio, Video, toàn màn hình.
-**Còn thiếu:** danh sách "video cùng thư mục" ở panel Video; tắt gesture trong Driving Mode (Phase 05); audio-only, phụ đề/track (P1); màn Lịch sử đầy đủ (Phase 04); thử trên head unit.
+**Còn thiếu:** danh sách "video cùng thư mục" ở panel Video; tắt gesture trong Driving Mode (Phase 05); audio-only, phụ đề/track (P1); ~~màn Lịch sử đầy đủ~~ (xong ở Phase 04); thử trên head unit.
 
 ### Phase 04 — Personal library & file ops
 | ID | Task | Màn mockup | Ref |
@@ -123,6 +123,12 @@ Trạng thái 2026-12-05: P03-01..09 đã có source (0.3.0-phase03); unit + ins
 | P04-07 | Quản lý tệp UI: cây + bảng có checkbox, Sao chép/Di chuyển/Đổi tên/Xóa/Thư mục mới, thanh "Đã chọn N tệp" + Phát/Thêm Playlist/Yêu thích, dung lượng volume | File Manager.png | FM, T16–T17 |
 | P04-08 | Dialog xóa: phân biệt xóa vật lý vs gỡ khỏi playlist, nêu số file + nguồn; read-only/SAF revoked → disable + hướng dẫn | — | T17, T20 |
 | P04-09 | Bookmark video (resume vị trí xem riêng từng video) | — | PB-19 |
+
+Trạng thái 2026-12-05: P04-01..09 đã có source (0.4.0-phase04); unit + instrumentation + emulator API 28 đạt (xem 07-CHANGELOG). Thiết kế đã chốt khi làm:
+- File ops đi qua `FsRoot` (File API cho volume ghi được, SAF tree cho thư mục người dùng chọn); đường dẫn tính tương đối theo volume để ID media khớp với scanner. USB trên API 28 chỉ đọc qua java.io → phải chọn thư mục SAF để ghi.
+- Trùng tên chỉ có Bỏ qua / Giữ cả hai, không có Ghi đè. Xóa vật lý gỡ media khỏi yêu thích/playlist/bookmark nhưng giữ dòng `media_items` (lịch sử/queue còn tham chiếu).
+- Queue/playlist reorder bằng Lên/Xuống trong menu thay cho kéo thả (dễ bấm khi xe chạy).
+**Còn thiếu:** kéo thả; lưới ở Quản lý tệp; nhãn "Đã xóa" cho media bị xóa; kiểm tra 1024×600 các màn Phase 04; thử SAF/USB thật trên head unit.
 
 ### Phase 05 — Car integration
 | ID | Task | Ref |
