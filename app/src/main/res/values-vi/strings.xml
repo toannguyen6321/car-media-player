@@ -97,4 +97,28 @@
     <string name="diag_keys_hint">Bấm các phím trên vô lăng và phím media. Sự kiện đến app khi app đang ở màn hình chính, và qua media session khi đang phát thử.</string>
     <string name="diag_keys_events">Sự kiện phím</string>
     <string name="diag_power_events">Sự kiện nguồn &amp; vòng đời</string>
+    <!-- Phase 01 playback -->
+    <string name="mini_restoring">Đang khôi phục…</string>
+    <string name="mini_waiting_source">Đang chờ nguồn được gắn…</string>
+    <string name="mini_waiting_source_long">Chưa thấy nguồn — hãy cắm USB / thẻ SD</string>
+    <string name="mini_error">Không phát được: %1$s</string>
+    <string name="mini_error_all_failed">Không phát được tệp nào trong danh sách</string>
+    <string name="cd_repeat_one">Lặp một bài</string>
+    <string name="cd_repeat_all">Lặp tất cả</string>
+    <string name="cd_seek">Vị trí phát</string>
+
+    <!-- P01-09 màn thử tạm thời -->
+    <string name="lib_test_title">Thư viện (thử Phase 01)</string>
+    <string name="lib_test_desc">Danh sách tạm lấy từ chỉ mục media của Android. Thư viện thật có ở Phase 02.</string>
+    <string name="lib_test_load">Tải media</string>
+    <string name="lib_test_play_all">Phát tất cả</string>
+    <string name="lib_test_media">Media (%1$d)</string>
+    <string name="lib_test_queue">Hàng đợi (%1$d)</string>
+    <string name="lib_test_queue_empty">Hàng đợi trống. Chạm vào một mục media để phát.</string>
+    <string name="lib_test_empty">Không tìm thấy media. Chép file audio/video vào thiết bị rồi bấm Tải media.</string>
+    <string name="lib_test_permission">Ứng dụng cần quyền truy cập file audio và video.</string>
+    <string name="lib_test_grant">Cấp quyền</string>
+    <string name="lib_test_load_failed">Không đọc được chỉ mục media</string>
+    <string name="video_test_empty">Chưa phát video nào. Hãy phát một video từ Thư viện.</string>
+    <string name="video_test_audio">Đang phát audio. Video sẽ hiện ở đây khi mục đang phát là video.</string>
 </resources>

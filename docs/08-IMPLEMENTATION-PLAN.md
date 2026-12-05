@@ -68,6 +68,12 @@ Gate: cài trên Android 9 + head unit; có device report. **Dừng lại review
 | P01-08 | Media keys/vô lăng qua MediaSession; xử lý mất nguồn file đang phát → next khả dụng hoặc pause | CAR, T14 | Manual trên xe |
 | P01-09 | Màn test tạm: list file cứng + controls để nghiệm thu phase | — | MP3/MP4 phát, navigation không reset |
 
+Trạng thái 2026-12-05: P01-01..09 đã có source (0.1.0-phase01); unit + instrumentation + emulator API 28 đạt (xem 07-CHANGELOG). Thiết kế đã chốt khi làm:
+- ExoPlayer chỉ giữ **bài hiện tại**; `PlaybackQueue` (thuần Kotlin, có test) quyết định next/previous/repeat/shuffle. `QueuePlayer` (ForwardingPlayer) đưa next/prev/repeat/shuffle của queue ra MediaSession, nên notification/phím vô lăng/UI đi cùng một luật; queue lớn (10k–50k) không phải đồng bộ vào timeline của player.
+- Controller không được `setMediaItems`; UI đổi queue qua custom command `PLAY_SNAPSHOT` / `PLAY_ENTRY`. UI đọc danh sách queue từ `PlaybackSessionState` (cùng process).
+- Màn Thư viện / Video hiện là màn thử tạm (P01-09), nạp media từ MediaStore (`MediaStoreQuickImport`) — thay bằng scanner/adapter thật ở Phase 02.
+**Còn thiếu:** thử trên head unit (phím vô lăng thật, ACC); rút USB đang phát hiện xử lý qua lỗi phát → bỏ qua (chưa theo dõi unmount chủ động — làm cùng P02-02).
+
 ### Phase 02 — Storage & Library
 | ID | Task | Ref | Done khi |
 |---|---|---|---|

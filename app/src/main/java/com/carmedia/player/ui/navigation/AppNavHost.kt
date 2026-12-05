@@ -12,6 +12,8 @@ import androidx.navigation.compose.composable
 import com.carmedia.player.R
 import com.carmedia.player.ui.components.PlaceholderScreen
 import com.carmedia.player.ui.diagnostics.DiagnosticsScreen
+import com.carmedia.player.ui.library.TestLibraryScreen
+import com.carmedia.player.ui.player.VideoTestScreen
 import com.carmedia.player.ui.settings.SettingsScreen
 
 @Composable
@@ -23,7 +25,11 @@ fun AppNavHost(nav: NavHostController) {
         enterTransition = { EnterTransition.None },
         exitTransition = { ExitTransition.None },
     ) {
-        RailDestination.entries.filter { it != RailDestination.SETTINGS }.forEach { dest ->
+        // P01-09: temporary Library / Video screens to accept Phase 01 (replaced in Phase 02–03).
+        composable(RailDestination.LIBRARY.route) { TestLibraryScreen() }
+        composable(RailDestination.VIDEO.route) { VideoTestScreen() }
+        val placeholders = RailDestination.entries - setOf(RailDestination.SETTINGS, RailDestination.LIBRARY, RailDestination.VIDEO)
+        placeholders.forEach { dest ->
             composable(dest.route) {
                 PlaceholderScreen(stringResource(dest.label), dest.icon, dest.phase)
             }

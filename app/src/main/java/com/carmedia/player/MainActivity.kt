@@ -5,9 +5,11 @@ import android.view.KeyEvent
 import androidx.activity.compose.setContent
 import androidx.appcompat.app.AppCompatActivity
 import com.carmedia.player.diagnostics.DiagnosticEvents
+import com.carmedia.player.playback.session.PlaybackStateHolder
 import com.carmedia.player.ui.scaffold.AppScaffold
 import com.carmedia.player.ui.theme.CarMediaTheme
 import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 
 /**
  * Single activity. AppCompatActivity (not ComponentActivity) so per-app language works on
@@ -16,6 +18,8 @@ import dagger.hilt.android.AndroidEntryPoint
 @AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
 
+    @Inject lateinit var playback: PlaybackStateHolder
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
@@ -23,6 +27,12 @@ class MainActivity : AppCompatActivity() {
                 AppScaffold()
             }
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        // Binding starts PlaybackService, which restores the last queue/position (AR-06).
+        playback.connect()
     }
 
     /** P00-09: record every hardware key (steering wheel, media keys) without consuming it. */

@@ -1,4 +1,14 @@
 # Changelog
+## 2026-12-05 — Phase 01 Playback core (0.1.0-phase01, chưa nghiệm thu trên xe)
+- P01-01: `PlaybackService` (MediaSessionService) sở hữu ExoPlayer duy nhất; foreground notification; audio focus chỉ do ExoPlayer xử lý (`handleAudioFocus=true`), pause khi rút tai nghe/BT (becoming noisy).
+- P01-02: `PlaybackStateHolder` kết nối MediaController async, expose StateFlow; MiniPlayerBar chạy thật (play/pause, prev/next, shuffle, repeat OFF→ALL→ONE, seek kéo thả, trạng thái khôi phục / chờ nguồn / lỗi).
+- P01-03/04: `PlaybackQueue` thuần Kotlin — snapshot bắt đầu tại bài chọn, chọn trong queue không dựng lại, entry trùng media, shuffle = hoán vị entry ID + bài hiện tại đứng đầu, repeat-all dùng lại hoán vị, repeat-one chỉ khi tự hết bài, Previous theo thứ tự phát (>3s thì về đầu bài); play next / add / remove / move.
+- P01-05: bỏ qua file lỗi, dừng sau một vòng thử (`ErrorSkipPolicy`), báo lỗi trên mini player (PB-12, T09).
+- P01-06/07: queue + state lưu cùng transaction khi queue đổi; checkpoint state mỗi 5s và khi pause/đổi bài; khôi phục khi mở app, chờ nguồn tối đa 30s rồi báo "chưa thấy nguồn" và tiếp tục chờ; không tự phát (A7, AR).
+- P01-08: phím media/vô lăng đi qua MediaSession vào cùng logic queue; file mất nguồn → lỗi → bỏ qua.
+- P01-09: màn tạm Thư viện (media từ MediaStore + hàng đợi) và Video (PlayerView Fit, PB-20).
+- Test: 36 unit test (thêm queue 20, error policy 3, normalize 3), 7 instrumentation test (thêm 3 test lưu/khôi phục queue). Emulator API 28: MP3/MP4 phát; tự chuyển bài; Previous; video dọc Fit full chiều cao; chuyển màn không reset vị trí; Home + phím media (adb) + notification foreground; kill process → khôi phục đúng bài/vị trí/repeat, không tự phát (T13); file mất → bỏ qua; nguồn vắng lúc mở app → "Đang chờ nguồn" rồi tự nạp khi nguồn xuất hiện. Lint 0 lỗi.
+
 ## 2026-12-05 — Typography (Phase 00 UI)
 - Nhúng Roboto Regular/Medium/Bold (`res/font`, từ font nền tảng Android SDK, Apache 2.0) để không phụ thuộc font OEM của head unit; hiển thị tiếng Việt đủ dấu.
 - Chữ mặc định Regular; Medium chỉ cho tiêu đề màn hình/mục, tên bài đang phát, đồng hồ; Bold chỉ cho hero. Nav rail, danh sách, chip, nút về Regular.

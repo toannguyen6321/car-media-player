@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import com.carmedia.player.R
 import com.carmedia.player.ui.theme.CarColors
 import com.carmedia.player.ui.theme.Dimens
+import java.util.Locale
 
 /** Rounded panel used for every content block (mockups: surface #1B2330, thin border). */
 @Composable
@@ -200,4 +201,13 @@ fun PlaceholderScreen(title: String, icon: ImageVector, phase: String, modifier:
             }
         }
     }
+}
+
+/** 3:05 / 1:02:03 — playback times in the player bars. */
+fun formatDuration(ms: Long): String {
+    val total = (ms.coerceAtLeast(0) / 1000)
+    val h = total / 3600
+    val m = (total % 3600) / 60
+    val s = total % 60
+    return if (h > 0) String.format(Locale.ROOT, "%d:%02d:%02d", h, m, s) else String.format(Locale.ROOT, "%02d:%02d", m, s)
 }

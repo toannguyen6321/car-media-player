@@ -1,0 +1,378 @@
+@file:OptIn(UnstableApi::class)
+
+package com.carmedia.player.playback.engine
+
+import android.net.Uri
+import androidx.annotation.OptIn
+import androidx.media3.common.MediaItem
+import androidx.media3.common.MediaMetadata
+import androidx.media3.common.PlaybackException
+import androidx.media3.common.Player
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.exoplayer.ExoPlayer
+import com.carmedia.player.core.model.MediaType
+import com.carmedia.player.core.util.AppLog
+import com.carmedia.player.data.repository.PlaybackRepository
+import com.carmedia.player.data.repository.QueueMedia
+import com.carmedia.player.data.repository.SavedQueue
+import com.carmedia.player.data.repository.SavedState
+import com.carmedia.player.data.settings.AppSettings
+import com.carmedia.player.playback.queue.ErrorSkipPolicy
+import com.carmedia.player.playback.queue.PlaybackQueue
+import com.carmedia.player.playback.queue.QueueEntry
+import com.carmedia.player.playback.queue.RepeatMode
+import com.carmedia.player.playback.session.PlaybackSessionState
+import com.carmedia.player.playback.session.PlaybackStatus
+import com.carmedia.player.playback.session.QueueItemUi
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+
+/**
+ * Owns the queue and drives the single ExoPlayer (P01-01..08). Main thread only.
+ *
+ * - Exactly one current item is loaded into ExoPlayer; transitions are decided by [PlaybackQueue].
+ * - Failed items are skipped with a bounded [ErrorSkipPolicy] (PB-12, T09).
+ * - Queue changes persist queue + state in one transaction; position is checkpointed every 5s
+ *   and on pause / track change (AR-01..05).
+ * - Restore waits up to 30s for the source to become readable and never auto-plays unless the
+ *   user enabled it and playback was running (AR-06..09, A7).
+ *
+ * Audio focus is handled only by ExoPlayer (handleAudioFocus = true), never here.
+ */
+class PlaybackCoordinator(
+    private val exo: ExoPlayer,
+    private val repository: PlaybackRepository,
+    private val sessionState: PlaybackSessionState,
+    private val settings: StateFlow<AppSettings>,
+    private val availability: SourceAvailability,
+    private val scope: CoroutineScope,
+) {
+    private val queue = PlaybackQueue()
+    private val media = HashMap<Long, QueueMedia>()
+    private val errors = ErrorSkipPolicy()
+    private var restoreJob: Job? = null
+    private var publishedRevision = -1L
+
+    /** Set by the service once the session player exists (repeat/shuffle events). */
+    var modesListener: ((repeatChanged: Boolean, shuffleChanged: Boolean) -> Unit)? = null
+
+    val repeatMode: RepeatMode get() = queue.repeatMode
+    val shuffleEnabled: Boolean get() = queue.shuffleEnabled
+
+    private val listener = object : Player.Listener {
+        override fun onPlaybackStateChanged(playbackState: Int) {
+            when (playbackState) {
+                Player.STATE_READY -> {
+                    errors.onSuccess()
+                    if (sessionState.status.value !is PlaybackStatus.Idle) sessionState.publishStatus(PlaybackStatus.Idle)
+                }
+                Player.STATE_ENDED -> onCompletion()
+            }
+        }
+
+        override fun onPlayerError(error: PlaybackException) = onError(error)
+
+        override fun onIsPlayingChanged(isPlaying: Boolean) {
+            if (!isPlaying) saveState()
+        }
+
+        override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) = saveState()
+    }
+
+    init {
+        exo.addListener(listener)
+        scope.launch {
+            while (isActive) {
+                delay(CHECKPOINT_MS)
+                if (exo.isPlaying) saveState()
+            }
+        }
+    }
+
+    // ---- commands from controllers ----
+
+    fun playSnapshot(mediaIds: List<Long>, startIndex: Int) {
+        cancelRestore()
+        errors.reset()
+        scope.launch {
+            media.putAll(repository.media(mediaIds.filterNot(media::containsKey)))
+            val entry = queue.replace(mediaIds, startIndex)
+            publishQueue()
+            persistQueue()
+            load(entry, 0, playWhenReady = true)
+        }
+    }
+
+    fun playEntry(entryId: Long) {
+        cancelRestore()
+        errors.reset()
+        val entry = queue.select(entryId) ?: return
+        load(entry, 0, playWhenReady = true)
+    }
+
+    fun hasNext() = queue.hasNext()
+    fun hasPrevious() = queue.hasPrevious()
+
+    fun next() {
+        errors.reset()
+        val entry = queue.skipToNext() ?: return
+        cancelRestore()
+        load(entry, 0, playWhenReady = exo.playWhenReady)
+    }
+
+    /** [allowRestart]: Previous restarts the current item when more than 3s in (standard behaviour). */
+    fun previous(allowRestart: Boolean) {
+        errors.reset()
+        val loaded = exo.currentMediaItem != null
+        if (allowRestart && loaded && exo.currentPosition > RESTART_THRESHOLD_MS || !queue.hasPrevious()) {
+            if (loaded) exo.seekTo(0)
+            return
+        }
+        cancelRestore()
+        load(queue.skipToPrevious(), 0, playWhenReady = exo.playWhenReady)
+    }
+
+    fun play() {
+        errors.reset()
+        if (needsLoad()) {
+            cancelRestore()
+            load(queue.current, lastKnownPosition(), playWhenReady = true)
+        } else {
+            when (exo.playbackState) {
+                Player.STATE_IDLE -> exo.prepare()
+                Player.STATE_ENDED -> exo.seekTo(0)
+            }
+            exo.play()
+        }
+    }
+
+    fun prepareCurrent() {
+        if (needsLoad()) {
+            cancelRestore()
+            load(queue.current, lastKnownPosition(), playWhenReady = exo.playWhenReady)
+        } else if (exo.playbackState == Player.STATE_IDLE) {
+            exo.prepare()
+        }
+    }
+
+    fun setRepeatMode(mode: Int) {
+        val m = RepeatMode.fromMedia3(mode)
+        if (m == queue.repeatMode) return
+        queue.repeatMode = m
+        saveState()
+        modesListener?.invoke(true, false)
+    }
+
+    fun setShuffle(enabled: Boolean) {
+        if (enabled == queue.shuffleEnabled) return
+        queue.setShuffle(enabled)
+        persistQueue()
+        modesListener?.invoke(false, true)
+    }
+
+    // ---- restore (AR-06..09) ----
+
+    fun restore() {
+        restoreJob = scope.launch {
+            sessionState.publishStatus(PlaybackStatus.Restoring)
+            val saved = runCatching { repository.load() }
+                .onFailure { AppLog.e(TAG, "Restore failed", it) }
+                .getOrNull()
+            if (saved == null || saved.entries.isEmpty()) {
+                sessionState.publishStatus(PlaybackStatus.Idle)
+                return@launch
+            }
+            media.putAll(repository.media(saved.entries.map { it.mediaId }))
+            queue.restore(
+                saved.entries,
+                saved.shuffleOrder,
+                saved.state.currentEntryId,
+                saved.state.shuffleEnabled,
+                saved.state.repeatMode,
+            )
+            restoredPositionMs = if (settings.value.exactResume) saved.state.positionMs else 0
+            publishQueue()
+            modesListener?.invoke(true, true)
+
+            val entry = queue.current ?: return@launch
+            val item = media[entry.mediaId]
+            AppLog.i(TAG, "Restoring entry ${entry.entryId} (${item?.title}) at ${restoredPositionMs}ms, saved playWhenReady=${saved.state.playWhenReady}")
+            if (item != null && !waitForSource(item)) return@launch
+
+            // Never auto-play unless the user opted in and playback was running (A7, AR).
+            val autoPlay = settings.value.autoPlayOnStart && saved.state.playWhenReady
+            sessionState.publishStatus(PlaybackStatus.Idle)
+            restoreJob = null
+            load(entry, restoredPositionMs, autoPlay)
+        }
+    }
+
+    private var restoredPositionMs = 0L
+
+    /** True once readable; keeps waiting (slower) after the 30s budget, until cancelled. */
+    private suspend fun waitForSource(item: QueueMedia): Boolean {
+        val started = System.currentTimeMillis()
+        var timedOut = false
+        while (scope.isActive) {
+            if (availability.isReadable(item.uri)) return true
+            val elapsed = System.currentTimeMillis() - started
+            if (!timedOut && elapsed >= MOUNT_WAIT_MS) {
+                timedOut = true
+                AppLog.w(TAG, "Source still unavailable after ${MOUNT_WAIT_MS / 1000}s: ${item.uri}")
+            }
+            sessionState.publishStatus(PlaybackStatus.WaitingForSource(item.title, timedOut))
+            delay(if (timedOut) 5_000 else 1_000)
+        }
+        return false
+    }
+
+    private fun restoring() = restoreJob?.isActive == true
+
+    private fun cancelRestore() {
+        if (restoring()) {
+            restoreJob?.cancel()
+            sessionState.publishStatus(PlaybackStatus.Idle)
+        }
+        restoreJob = null
+    }
+
+    // ---- transitions ----
+
+    private fun onCompletion() {
+        if (exo.currentMediaItem == null) return // ENDED because the player was emptied
+        val before = queue.currentEntryId
+        val next = queue.onCompletion()
+        when {
+            next == null -> {
+                // End of the queue (repeat off): back to the first item, paused.
+                val first = queue.first()
+                if (first != null) queue.select(first.entryId)
+                load(first, 0, playWhenReady = false)
+            }
+            next.entryId == before -> { // repeat one
+                exo.seekTo(0)
+                exo.play()
+            }
+            else -> load(next, 0, playWhenReady = true)
+        }
+    }
+
+    private fun onError(error: PlaybackException) {
+        val entry = queue.current
+        val title = entry?.let { media[it.mediaId]?.title } ?: "?"
+        // Expected for missing/unsupported files: one line, no stack trace.
+        val cause = generateSequence(error.cause) { it.cause }.lastOrNull()?.message ?: error.message
+        AppLog.w(TAG, "Playback error on entry ${entry?.entryId} ($title): ${error.errorCodeName} $cause")
+        val message = "$title: ${error.errorCodeName}"
+        when {
+            !settings.value.skipErrors -> stopWithError(message, allFailed = false)
+            !errors.onError(queue.size) -> stopWithError(message, allFailed = true)
+            else -> {
+                val next = queue.skipToNext()
+                if (next == null) stopWithError(message, allFailed = false) else load(next, 0, playWhenReady = true)
+            }
+        }
+    }
+
+    private fun stopWithError(message: String, allFailed: Boolean) {
+        AppLog.w(TAG, "Stopped on error (allFailed=$allFailed): $message")
+        exo.playWhenReady = false
+        publishCurrent()
+        sessionState.publishStatus(PlaybackStatus.Error(message, allFailed))
+        saveState()
+    }
+
+    private fun load(entry: QueueEntry?, positionMs: Long, playWhenReady: Boolean) {
+        if (entry == null) {
+            exo.stop()
+            exo.clearMediaItems()
+            publishCurrent()
+            saveState()
+            return
+        }
+        val item = media[entry.mediaId]
+        exo.setMediaItem(entry.toMediaItem(item), positionMs.coerceAtLeast(0))
+        exo.playWhenReady = playWhenReady
+        exo.prepare()
+        if (sessionState.status.value is PlaybackStatus.Error) sessionState.publishStatus(PlaybackStatus.Idle)
+        publishCurrent()
+        saveState()
+    }
+
+    private fun needsLoad(): Boolean {
+        val cur = queue.current ?: return false
+        return exo.currentMediaItem?.mediaId != mediaIdOf(cur) || exo.playerError != null
+    }
+
+    private fun lastKnownPosition(): Long =
+        if (exo.currentMediaItem != null && exo.playerError == null) exo.currentPosition else restoredPositionMs
+
+    // ---- publishing / persistence ----
+
+    private fun publishQueue() {
+        if (queue.revision != publishedRevision) {
+            publishedRevision = queue.revision
+            sessionState.publishQueue(
+                queue.entries.map { e ->
+                    val m = media[e.mediaId]
+                    QueueItemUi(e.entryId, e.mediaId, m?.title ?: "#${e.mediaId}", m?.artist, m?.type, m?.durationMs)
+                },
+            )
+        }
+        publishCurrent()
+    }
+
+    private fun publishCurrent() = sessionState.publishCurrent(queue.currentEntryId)
+
+    private fun currentState() = SavedState(
+        currentEntryId = queue.currentEntryId,
+        positionMs = if (exo.currentMediaItem != null) exo.currentPosition else restoredPositionMs,
+        playWhenReady = exo.playWhenReady,
+        repeatMode = queue.repeatMode,
+        shuffleEnabled = queue.shuffleEnabled,
+    )
+
+    private fun persistQueue() {
+        repository.saveQueue(SavedQueue(queue.entries.toList(), queue.shuffleOrder(), currentState()), queue.revision)
+    }
+
+    /** Never overwrite the saved state with an empty one while the restore is still pending. */
+    fun saveState() {
+        if (restoring() || queue.isEmpty) return
+        repository.saveState(currentState())
+    }
+
+    fun release() {
+        saveState()
+        exo.removeListener(listener)
+    }
+
+    private fun mediaIdOf(entry: QueueEntry) = "entry:${entry.entryId}"
+
+    private fun QueueEntry.toMediaItem(item: QueueMedia?): MediaItem {
+        val metadata = MediaMetadata.Builder()
+            .setTitle(item?.title)
+            .setArtist(item?.artist)
+            .setAlbumTitle(item?.album)
+            .setMediaType(if (item?.type == MediaType.VIDEO) MediaMetadata.MEDIA_TYPE_VIDEO else MediaMetadata.MEDIA_TYPE_MUSIC)
+            .setIsPlayable(true)
+            .setIsBrowsable(false)
+            .build()
+        return MediaItem.Builder()
+            .setMediaId(mediaIdOf(this))
+            .setUri(item?.uri?.let(Uri::parse) ?: Uri.EMPTY)
+            .setMediaMetadata(metadata)
+            .build()
+    }
+
+    private companion object {
+        const val TAG = "Playback"
+        const val CHECKPOINT_MS = 5_000L
+        const val RESTART_THRESHOLD_MS = 3_000L
+        const val MOUNT_WAIT_MS = 30_000L
+    }
+}

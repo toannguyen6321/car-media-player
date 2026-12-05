@@ -107,4 +107,28 @@
     <string name="diag_keys_hint">Press the steering-wheel and media buttons. Events reach the app while it is in front, and via the media session while the playback test is active.</string>
     <string name="diag_keys_events">Key events</string>
     <string name="diag_power_events">Power &amp; lifecycle events</string>
+    <!-- Phase 01 playback -->
+    <string name="mini_restoring">Restoring…</string>
+    <string name="mini_waiting_source">Waiting for the source to be mounted…</string>
+    <string name="mini_waiting_source_long">Source not available — insert the USB / SD card</string>
+    <string name="mini_error">Cannot play: %1$s</string>
+    <string name="mini_error_all_failed">None of the items could be played</string>
+    <string name="cd_repeat_one">Repeat one</string>
+    <string name="cd_repeat_all">Repeat all</string>
+    <string name="cd_seek">Playback position</string>
+
+    <!-- P01-09 temporary test screens -->
+    <string name="lib_test_title">Library (Phase 01 test)</string>
+    <string name="lib_test_desc">Temporary list from the Android media index. The real library arrives in Phase 02.</string>
+    <string name="lib_test_load">Load media</string>
+    <string name="lib_test_play_all">Play all</string>
+    <string name="lib_test_media">Media (%1$d)</string>
+    <string name="lib_test_queue">Queue (%1$d)</string>
+    <string name="lib_test_queue_empty">The queue is empty. Tap a media item to play it.</string>
+    <string name="lib_test_empty">No media found. Copy audio/video files to the device, then tap Load media.</string>
+    <string name="lib_test_permission">The app needs access to audio and video files.</string>
+    <string name="lib_test_grant">Grant access</string>
+    <string name="lib_test_load_failed">Could not read the media index</string>
+    <string name="video_test_empty">No video is playing. Start a video from the Library.</string>
+    <string name="video_test_audio">Now playing audio. Video appears here when the current item is a video.</string>
 </resources>
