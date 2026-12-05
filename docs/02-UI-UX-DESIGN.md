@@ -6,7 +6,7 @@ Landscape responsive, thiết kế tham chiếu 1920×1080, dùng dp/sp và wind
 | Home | Rail trái; resume card, audio/video/favorites/playlists, nguồn, gần đây |
 | Library | Filter type/source/group, search, sort, list/grid, play all, menu file |
 | Audio | Album art trái, metadata/seek/controls phải; favorite, queue, library |
-| Video | Fullscreen fit mặc định; overlay title, seek, controls, CC, tracks, ratio, speed, audio-only; tự ẩn 5s |
+| Video | Fullscreen Fit mặc định giữ tỷ lệ gốc (PB-20), viền đen phần thừa; overlay title, seek, controls, CC, tracks, chế độ hiển thị Fit/Zoom (không có Stretch), speed, audio-only; tự ẩn 5s |
 | Split | Player trái 40%, list phải 60%; video live, audio art; không reset player |
 | Mini | Library toàn vùng, thanh dưới chứa video live 16:9 nhỏ hoặc album art, title, prev/play/next/favorite, expand |
 | Folders | Nguồn > cây thư mục > files; breadcrumb; menu rename/delete/copy/move/mkdir |
@@ -17,7 +17,7 @@ Landscape responsive, thiết kế tham chiếu 1920×1080, dùng dp/sp và wind
 | Settings | Appearance, Playback, Storage, File management, Backup, Diagnostics |
 | Driving | Audio-only, chữ/nút lớn, không tìm kiếm phức tạp |
 
-Rail: Home/Library/Folders/Favorites/Playlists/History/Settings. Player và Queue mở từ controls. Back đóng dialog/overlay trước, quay về screen trước, không stop playback. Chuyển Split/Mini bằng nút trực tiếp, default Split, lưu lựa chọn. Khi chọn video trong library giữ layout hiện tại, mở fullscreen bằng expand. Mini live chỉ trong app; khi background tiếp tục audio, không overlay hệ thống mặc định. Dùng một video surface tại một thời điểm. Không tạo player mới khi chuyển UI.
+Rail: Home/Library/Folders/Favorites/Playlists/History/Settings. Player và Queue mở từ controls. Back đóng dialog/overlay trước, quay về screen trước, không stop playback. Chuyển Split/Mini bằng nút trực tiếp, default Split, lưu lựa chọn. Khi chọn video trong library giữ layout hiện tại, mở fullscreen bằng expand. Mọi khung video (Split, Mini 16:9, fullscreen) là letterbox/pillarbox nền đen: video dọc trong khung ngang hiển thị full chiều cao, trống 2 bên; không crop/méo ở Split và Mini. Thumbnail trong grid/list được phép center-crop vì không phải khung phát. Mini live chỉ trong app; khi background tiếp tục audio, không overlay hệ thống mặc định. Dùng một video surface tại một thời điểm. Không tạo player mới khi chuyển UI.
 
 ## Wireframe tham chiếu
 ```

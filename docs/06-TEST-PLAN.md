@@ -29,5 +29,6 @@ Trạng thái: chưa chạy. Test unit queue/search/identity, instrumentation Ro
 | T24 | 24h playback, 10k/50k scan, PSS, latency | Ghi số đo so với mục tiêu architecture |
 | T25 | Boot opt-in, ACC/sleep, steering trên xe | Ghi rõ supported/unsupported theo firmware |
 | T26 | Offline/airplane mode | Chức năng local hoạt động |
+| T27 | Tỷ lệ video (PB-20): video dọc 9:16 quay bằng điện thoại (rotation 90), 16:9, 4:3, 21:9, anamorphic (PAR≠1); ở Split, Mini, fullscreen; đổi bài dọc↔ngang; chuyển Fit/Zoom | Không méo ở mọi khung; dọc = full height, trống 2 bên; đúng hướng; Zoom chỉ cắt, không méo |
 
 Release gate: toàn bộ P0/P1 trong phạm vi đạt hoặc có ngoại lệ được người dùng chấp thuận; không còn lỗi mất dữ liệu/crash nghiêm trọng. Ghi device, Android, ABI, build, test date, actual, pass/fail, log cho mỗi case. Không coi mục tiêu benchmark là kết quả.

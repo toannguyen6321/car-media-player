@@ -157,7 +157,7 @@
         <li>NavRail 9 mục</li>
         <li>NavHost: các màn</li>
         <li>MiniPlayerBar toàn cục</li>
-        <li><b>PlayerSurfaceHost</b>: 1 surface duy nhất, gắn vào Split / Mini / Fullscreen</li>
+        <li><b>PlayerSurfaceHost</b>: 1 surface duy nhất, gắn vào Split / Mini / Fullscreen; luôn Fit giữ tỷ lệ</li>
       </ul>
     </div>
     <div class="conn">⇄</div>
@@ -187,6 +187,7 @@
   <p>Đây là các ràng buộc xuyên suốt nhiều module. Vi phạm một quy tắc sẽ làm hỏng nhiều yêu cầu cùng lúc.</p>
   <div class="rules">
     <div class="rule"><b>Một player, một surface</b><span>Service sở hữu duy nhất player, queue và playback state. Đổi layout hay điều hướng không tạo lại player, không reset vị trí (T10).</span></div>
+    <div class="rule"><b>Video không bao giờ méo</b><span>Khung video tính từ videoSize + pixel aspect ratio + rotation. Mặc định Fit, viền đen ở mọi vị trí (Split, Mini, fullscreen). Video dọc: full chiều cao, trống 2 bên. Chỉ có thêm Zoom (cắt), không dùng RESIZE_MODE_FILL (PB-20, T27).</span></div>
     <div class="rule"><b>Queue là snapshot</b><span>Chọn bài từ Thư viện/Yêu thích/Playlist thì chụp toàn bộ kết quả đang lọc và sắp xếp. Duyệt, lọc, quét hay đánh dấu yêu thích không làm đổi queue (T06–T07).</span></div>
     <div class="rule"><b>Shuffle / repeat</b><span>Lưu permutation + cursor. Repeat-one chỉ áp dụng khi bài tự kết thúc, Next thủ công vẫn chuyển bài. Previous đi theo thứ tự phát (T08).</span></div>
     <div class="rule"><b>Lỗi phát có giới hạn</b><span>Gặp file lỗi thì bỏ qua. Nếu tất cả đều lỗi thì dừng sau một lượt thử hữu hạn và báo lỗi, không lặp vô hạn (T09).</span></div>
@@ -250,7 +251,7 @@
   <div class="er">
     <div class="tbl"><div class="h">storage_devices</div><div class="b">stable_key UNIQUE, volume_uuid, label, mount_path, available, last_seen</div></div>
     <div class="tbl"><div class="h">scan_directories / excluded_directories</div><div class="b">storage_id → storage_devices, tree_uri, relative_path, enabled</div></div>
-    <div class="tbl"><div class="h">media_items</div><div class="b">storage_id, relative_path, content_uri, metadata (title/artist/album/genre/duration…), is_available, missing_reason, search_text, scan_generation</div></div>
+    <div class="tbl"><div class="h">media_items</div><div class="b">storage_id, relative_path, content_uri, metadata (title/artist/album/genre/duration…), width/height đã xoay, rotation_degrees, is_available, missing_reason, search_text, scan_generation</div></div>
     <div class="tbl"><div class="h">favorites</div><div class="b">media_id PK → media_items, added_at</div></div>
     <div class="tbl"><div class="h">playlists / playlist_items</div><div class="b">N:M media qua entries có position; xóa playlist cascade entries, không cascade media</div></div>
     <div class="tbl"><div class="h">playback_queue</div><div class="b">entry id, media_id, position, shuffle_order (unique)</div></div>
@@ -292,10 +293,11 @@ res/values (EN) · res/values-vi · test/ · androidTest/</pre>
     <tr><td><span class="pill d">D2</span></td><td>Tốc độ xe</td><td>Không dùng tín hiệu tốc độ. Driving Mode bật thủ công hoặc tự bật khi mở app.</td></tr>
     <tr><td><span class="pill d">D3</span></td><td>Ngôn ngữ</td><td>Chỉ VI + EN.</td></tr>
     <tr><td><span class="pill d">D4</span></td><td>Rail</td><td>Theo thiết kế, 9 mục. Lịch sử mở từ Trang chủ.</td></tr>
+    <tr><td><span class="pill d">D5</span></td><td>Tỷ lệ video</td><td>Luôn giữ tỷ lệ gốc; Fit mặc định, có thêm Zoom; bỏ ô ép tỷ lệ 16:10/4:3.</td></tr>
     <tr><td><span class="pill a">A1</span></td><td>Layout player</td><td>Split = player ~65% + danh sách ~35%. Mini = thanh dưới, hiện video live khi đang phát video.</td></tr>
     <tr><td><span class="pill a">A2</span></td><td>Visualizer</td><td>Chỉ là animation trang trí, không xin quyền RECORD_AUDIO.</td></tr>
     <tr><td><span class="pill a">A3</span></td><td>Cập nhật online</td><td>Bỏ; các trang thông tin là tĩnh.</td></tr>
-    <tr><td><span class="pill a">A4</span></td><td>Hiển thị</td><td>Độ sáng chỉ trong app; hình nền và tỉ lệ 16:10/4:3 để P2.</td></tr>
+    <tr><td><span class="pill a">A4</span></td><td>Hiển thị</td><td>Độ sáng chỉ trong app; hình nền để P2.</td></tr>
     <tr><td><span class="pill a">A5</span></td><td>Phát media</td><td>Bỏ lời bài hát và chất lượng phát.</td></tr>
     <tr><td><span class="pill a">A7</span></td><td>Khởi động</td><td>Auto-play mặc định tắt; chỉ phát tiếp nếu lần trước đang phát.</td></tr>
     <tr><td><span class="pill a">A8</span></td><td>Yêu thích</td><td>Playlist ảo; icon ♥ thống nhất.</td></tr>

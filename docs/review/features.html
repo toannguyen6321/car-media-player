@@ -136,7 +136,8 @@
     <tr><td>Mức giảm âm lượng 20/30/50/70%</td><td class="mid">Chỉ còn bật/tắt duck</td><td>Duck do OS/Media3 xử lý</td></tr>
     <tr><td>Spectrum visualizer</td><td class="mid">Animation trang trí (A2)</td><td>Tránh xin quyền ghi âm</td></tr>
     <tr><td>Độ sáng / thời gian tắt màn hình</td><td class="mid">Chỉ trong app; screen saver P1 (A4)</td><td>Không đổi cài đặt hệ thống</td></tr>
-    <tr><td>Hình nền tùy chỉnh, tỉ lệ 16:10/4:3</td><td class="mid">Hoãn P2 (A4)</td><td></td></tr>
+    <tr><td>Hình nền tùy chỉnh</td><td class="mid">Hoãn P2 (A4)</td><td></td></tr>
+    <tr><td>Tỷ lệ hiển thị 16:10 / 4:3 (Settings › Hiển thị)</td><td class="no">Bỏ (D5)</td><td>Ép tỷ lệ làm méo video; thay bằng chế độ Fit/Zoom</td></tr>
     <tr><td>Lịch sử (có trong spec, không có trên rail)</td><td class="ok">Giữ, mở từ Trang chủ (D4)</td><td></td></tr>
   </table></div>
 
@@ -155,6 +156,7 @@ const F = [
   ["Thư viện", "ML-11/12/14/15/17", "Thể loại, chi tiết metadata, chọn nhiều, mới thêm, cuộn A–Z", [], "P1", "03", "Thư viện"],
   ["Thư viện", "ML-16", "Phát hiện file trùng", [], "P2", "—", ""],
   ["Phát media", "PB-01–13", "Điều khiển phát cốt lõi", ["Play/pause/stop, next/previous, seek", "Phát lần lượt, repeat one/all, shuffle độc lập với repeat", "Queue trộn audio + video, phát nền", "Bỏ qua file lỗi, resume đúng file và vị trí"], "P0", "01", "Audio, Video, Mini player"],
+  ["Phát media", "PB-20", "Giữ đúng tỷ lệ video, không méo", ["Mặc định Fit: video dọc trên màn ngang hiển thị full chiều cao, trống 2 bên (viền đen)", "Áp dụng ở Split, Mini và fullscreen", "Tính theo rotation metadata + pixel aspect ratio (video quay dọc bằng điện thoại)", "Chỉ có thêm chế độ Zoom (cắt viền, không méo); không có Stretch"], "P0", "03", "Video, Mini player, Fullscreen"],
   ["Phát media", "PB-14", "Video phát chỉ âm thanh", [], "P1", "03", "Video fullscreen"],
   ["Phát media", "PB-15", "Tốc độ phát 0.5–2x", [], "P1", "03", "Video fullscreen"],
   ["Phát media", "PB-19", "Bookmark vị trí xem video", [], "P1", "04", "Video"],
@@ -186,14 +188,14 @@ const SCREENS = [
   ["Dashboard.png", "Trang chủ", "Hero, 5 lối tắt, Phát gần đây, mini player.", "\"Xem tất cả\" mở màn Lịch sử."],
   ["Thu_Vien.png", "Thư viện", "Tabs có số lượng, tìm kiếm, bộ lọc, grid/list.", ""],
   ["audio.png", "Audio (Split)", "Art, metadata, controls; panel Hàng đợi / Thông tin.", "Visualizer chỉ là animation trang trí."],
-  ["Video.png", "Video (Split)", "Video live, controls; panel danh sách video.", "Nút ⛶ mở fullscreen, overlay tự ẩn sau 5s."],
+  ["Video.png", "Video (Split)", "Video live, controls; panel danh sách video.", "Video luôn Fit giữ tỷ lệ (video dọc: full height, viền đen 2 bên). Nút ⛶ mở fullscreen, overlay tự ẩn sau 5s."],
   ["yeu_thich.png", "Yêu thích", "Tabs Tất cả / Audio / Video, tìm kiếm, grid.", ""],
   ["playlist.png", "Playlist", "Grid playlist + panel chi tiết, Phát tất cả / Xáo trộn.", "Card Yêu thích là playlist ảo."],
   ["Folder Browser.png", "Thư mục", "Cây nguồn, breadcrumb, bảng file, Phát tất cả.", ""],
   ["File Manager.png", "Quản lý tệp", "Copy / Move / Đổi tên / Xóa / Thư mục mới, dung lượng volume.", "Icon Yêu thích dùng ♥ thay cho ☆."],
   ["Settings_dashboard.png", "Cài đặt › Chung", "Màn khởi động, resume, theme.", "Auto-play khi khởi động mặc định tắt."],
-  ["Settings_Playback.png", "Cài đặt › Phát media", "Chế độ phát mặc định, tự phát bài tiếp, nhớ vị trí xem.", "Bỏ lời bài hát và chất lượng phát."],
-  ["Settings_Display.png", "Cài đặt › Hiển thị", "Theme, cỡ chữ.", "Độ sáng chỉ trong app; bỏ hình nền và tỉ lệ khung."],
+  ["Settings_Playback.png", "Cài đặt › Phát media", "Chế độ phát mặc định, tự phát bài tiếp, nhớ vị trí xem.", "Bỏ lời bài hát và chất lượng phát. Tỷ lệ khung hình = Fit (mặc định) / Zoom."],
+  ["Settings_Display.png", "Cài đặt › Hiển thị", "Theme, cỡ chữ.", "Độ sáng chỉ trong app; bỏ ô tỷ lệ 16:10/4:3 (D5); hình nền để P2."],
   ["Settings_Driving & Safety.png", "Cài đặt › Lái xe & An toàn", "Duck chỉ đường, tạm dừng khi gọi, nhắc nghỉ.", "Bỏ ngưỡng tốc độ và mức duck %."],
   ["Settings_language.png", "Cài đặt › Ngôn ngữ", "Chọn ngôn ngữ.", "Chỉ Tiếng Việt và English."],
   ["Settings_Interface.png", "Cài đặt › Thông tin", "Phiên bản, thiết bị, dung lượng.", "Bỏ Kiểm tra cập nhật."],

@@ -8,6 +8,7 @@ Ngày: 2026-12-05. Chi tiết hóa [05-DEVELOPMENT-ROADMAP](05-DEVELOPMENT-ROADM
 | D2 | Ngưỡng tốc độ / chỉ phát video khi xe dừng | **Không dùng tín hiệu tốc độ.** Driving Mode bật/tắt thủ công + tùy chọn tự bật khi mở app. Ẩn ô ngưỡng tốc độ. Không xin quyền Location. |
 | D3 | Ngôn ngữ | **Chỉ Tiếng Việt + English.** Màn Ngôn ngữ còn 2 lựa chọn (+ "Theo hệ thống"). |
 | D4 | Rail điều hướng | **Theo thiết kế:** Trang chủ, Thư viện, Video, Audio, Yêu thích, Playlist, Thư mục, Quản lý tệp, Cài đặt. Lịch sử mở từ Trang chủ › Phát gần đây › Xem tất cả. Thư mục = duyệt & phát; Quản lý tệp = rename/delete/copy/move/mkdir. |
+| D5 | Tỷ lệ video (PB-20) | **Luôn giữ tỷ lệ gốc, không kéo méo.** Mặc định Fit (video dọc: full height, trống 2 bên). Chỉ có thêm Zoom (cắt, không méo). Áp dụng Split, Mini, fullscreen; tính theo rotation + pixel aspect ratio. |
 
 ## 2. Quyết định mặc định của architect (đổi được nếu bạn muốn)
 | # | Chủ đề | Đề xuất |
@@ -15,8 +16,8 @@ Ngày: 2026-12-05. Chi tiết hóa [05-DEVELOPMENT-ROADMAP](05-DEVELOPMENT-ROADM
 | A1 | Layout player | Màn Audio/Video của thiết kế = **Split** (player trái ~65%, danh sách/Thông tin phải ~35%). Thanh dưới cùng xuất hiện ở mọi màn = **Mini player**; khi đang phát video, thumbnail của thanh này là video live 16:9 (một surface duy nhất, chuyển surface giữa các vị trí). Nút ⛶ mở fullscreen. Spec 40/60 được thay bằng tỉ lệ của mockup. |
 | A2 | Spectrum visualizer ở màn Audio | Animation trang trí, **không** dùng `android.media.audiofx.Visualizer` (cần RECORD_AUDIO). Tắt khi Driving Mode/Low power. |
 | A3 | "Kiểm tra cập nhật", Chính sách, Điều khoản | App offline: bỏ "Kiểm tra cập nhật"; Nhật ký phiên bản/Hướng dẫn/Giấy phép là trang tĩnh trong app. |
-| A4 | Settings › Hiển thị | Độ sáng chỉ áp dụng trong app (window brightness), không đổi brightness hệ thống. "Thời gian tắt màn hình" → Screen saver của app (P1, mặc định off). Cỡ chữ Nhỏ/Vừa/Lớn = scale typography (P1). Hình nền tùy chỉnh và tỷ lệ 16:10/4:3 → P2. |
-| A5 | Settings › Phát media | "Lời bài hát", "Chất lượng phát mặc định" → bỏ (file local không có nhiều chất lượng; lyrics P2). "Chế độ phát mặc định" map vào repeat/shuffle khởi tạo. |
+| A4 | Settings › Hiển thị | Độ sáng chỉ áp dụng trong app (window brightness), không đổi brightness hệ thống. "Thời gian tắt màn hình" → Screen saver của app (P1, mặc định off). Cỡ chữ Nhỏ/Vừa/Lớn = scale typography (P1). Hình nền tùy chỉnh → P2. Ô "Tỷ lệ hiển thị 16:10/4:3" **bỏ** vì ép tỷ lệ sẽ làm méo video (trái D5); thay bằng chế độ Fit/Zoom ở Settings › Phát media › Tỷ lệ khung hình. |
+| A5 | Settings › Phát media | "Lời bài hát", "Chất lượng phát mặc định" → bỏ (file local không có nhiều chất lượng; lyrics P2). "Chế độ phát mặc định" map vào repeat/shuffle khởi tạo. "Tỷ lệ khung hình" = Fit (mặc định) / Zoom theo D5. |
 | A6 | Lái xe & An toàn | Giữ: Driving Mode, giới hạn thao tác khi Driving Mode, duck chỉ đường, tạm dừng khi cuộc gọi (qua audio focus), nhắc nghỉ ngơi (timer theo thời gian app chạy, P1). |
 | A7 | Startup screen | Spec "last" là mặc định; mockup hiển thị dropdown (Trang chủ / Màn hình cuối / Thư viện…). "Tự động phát khi khởi động" mặc định **off**, chỉ play nếu trước đó đang play. |
 | A8 | Yêu thích trong Playlist | Card "Yêu thích" ở màn Playlist là playlist ảo trỏ tới bảng favorites, không phải playlist thật. Icon favorite thống nhất là ♥ (File Manager mockup dùng ☆ → sửa thành ♥). |
@@ -71,7 +72,7 @@ Gate: cài trên Android 9 + head unit; có device report. **Dừng lại review
 | P02-01 | `StorageAdapter` interface + capabilities (read/write/rename/delete); impl: FileApi (API 28), MediaStore, SAF tree | Arch | Unit + device |
 | P02-02 | `VolumeMonitor`: StorageManager + mount/unmount broadcasts + reconcile on foreground; `storage_devices` với stable_key | ST-03..04, ST-12 | T02 |
 | P02-03 | Scanner: enumerate theo lô, bounded IO, batch upsert, cancel, scan_generation; chỉ mark missing sau scan hoàn chỉnh | ST-05..09, T03 | 10k file không duplicate |
-| P02-04 | Metadata extractor (MediaMetadataRetriever) lazy; fallback filename; `search_text` chuẩn hóa không dấu + đ | ML, T04 | Unit test normalize |
+| P02-04 | Metadata extractor (MediaMetadataRetriever) lazy; đọc VIDEO_ROTATION, lưu width/height đã xoay; fallback filename; `search_text` chuẩn hóa không dấu + đ | ML, T04 | Unit test normalize |
 | P02-05 | Thumbnail: Coil + video frame decoder, disk LRU 256MB, downsample, giới hạn decode video song song | Arch | Cuộn grid mượt |
 | P02-06 | Library repository: filter type/source/time, group album/artist/folder, search, sort + tie-break ID, paging | ML-01..10 | T04 |
 | P02-07 | Chọn thư mục thủ công (SAF) khi OEM không expose USB; thư mục loại trừ | ST-08, ST-10 | Manual |
@@ -83,10 +84,10 @@ Gate: cài trên Android 9 + head unit; có device report. **Dừng lại review
 | P03-01 | Trang chủ: hero, 5 card lối tắt, Phát gần đây (từ play_history), resume | Dashboard.png | UI 02 |
 | P03-02 | Thư viện: tabs Tất cả/Video/Audio/Album/Ca sĩ kèm count, search, bộ lọc định dạng/nguồn/thời gian, grid/list, menu ⋮, Play all | Thu_Vien.png | ML, T06–T07 |
 | P03-03 | Màn Audio (Split): art, metadata (genre/năm/codec/bitrate), seek, controls, favorite, add-to-queue, info; panel phải Hàng đợi / Thông tin | audio.png | PB, PQ |
-| P03-04 | Màn Video (Split): video live, controls, fullscreen, ratio; panel phải danh sách video / Thông tin | Video.png | PB |
-| P03-05 | Fullscreen video: overlay tự ẩn 5s, double-tap ±10s, gesture sáng/âm lượng (tắt trong Driving), speed, audio-only, CC/tracks (P1) | — | PB-14/15, UI 02 |
+| P03-04 | Màn Video (Split): video live Fit giữ tỷ lệ (PB-20), controls, fullscreen; panel phải danh sách video / Thông tin | Video.png | PB, T27 |
+| P03-05 | Fullscreen video: Fit mặc định + chuyển Fit/Zoom (không Stretch), overlay tự ẩn 5s, double-tap ±10s, gesture sáng/âm lượng (tắt trong Driving), speed, audio-only, CC/tracks (P1) | — | PB-14/15, UI 02 |
 | P03-06 | MiniPlayerBar toàn cục: art/video live, title, shuffle/prev/play/next/repeat, seek, mở queue, expand | tất cả | T10 |
-| P03-07 | `PlayerSurfaceHost`: chuyển surface Split ↔ Mini ↔ Fullscreen không tạo lại player, không reset position | — | T10 |
+| P03-07 | `PlayerSurfaceHost`: chuyển surface Split ↔ Mini ↔ Fullscreen không tạo lại player, không reset position; khung tính theo `videoSize` + PAR + rotation, Fit/letterbox nền đen ở mọi vị trí, tính lại khi `onVideoSizeChanged` | — | T10, T27 |
 | P03-08 | UI states chung: loading, empty, permission required, đang chờ nguồn, scan progress, error/retry | — | UI 02 |
 | P03-09 | Responsive 1024×600 (rail thu gọn icon-only, panel phải ẩn thành tab) | — | T22 |
 

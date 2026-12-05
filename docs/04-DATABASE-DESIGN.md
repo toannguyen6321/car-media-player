@@ -6,7 +6,7 @@ Room SQLite, FK enabled, migrations có test; không destructive migration. ID I
 | storage_devices | id, stable_key UNIQUE, volume_uuid nullable, label, mount_path nullable, available, last_seen |
 | scan_directories | id, storage_id FK, tree_uri, relative_path, enabled |
 | excluded_directories | id, storage_id FK, relative_path |
-| media_items | id, storage_id FK, relative_path, content_uri, file_name, media_type, extension, mime_type, title, artist, album, genre, duration_ms, file_size, modified_at, width, height, bitrate, sample_rate, thumbnail_path, fingerprint nullable, is_available, missing_reason, search_text, scan_generation, created_at, updated_at |
+| media_items | id, storage_id FK, relative_path, content_uri, file_name, media_type, extension, mime_type, title, artist, album, genre, duration_ms, file_size, modified_at, width, height, rotation_degrees (0/90/180/270, PB-20; width/height lưu kích thước đã xoay để hiển thị), bitrate, sample_rate, thumbnail_path, fingerprint nullable, is_available, missing_reason, search_text, scan_generation, created_at, updated_at |
 | favorites | media_id PK/FK, added_at |
 | playlists | id, name, created_at, updated_at |
 | playlist_items | id, playlist_id FK, media_id FK, position |
