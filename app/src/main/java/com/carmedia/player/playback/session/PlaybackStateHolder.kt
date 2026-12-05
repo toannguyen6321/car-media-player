@@ -139,6 +139,16 @@ class PlaybackStateHolder @Inject constructor(
         it.seekTo((it.currentPosition + deltaMs).coerceIn(0, dur))
     }
 
+    /**
+     * P05-02: Driving Mode plays video files as audio only. The video track is disabled on the
+     * service's one player (not a second player, not a layout change), so position never resets.
+     */
+    fun setVideoTrackEnabled(enabled: Boolean) = withController {
+        val params = it.trackSelectionParameters
+        if (params.disabledTrackTypes.contains(androidx.media3.common.C.TRACK_TYPE_VIDEO) == !enabled) return@withController
+        it.trackSelectionParameters = params.buildUpon().setTrackTypeDisabled(androidx.media3.common.C.TRACK_TYPE_VIDEO, !enabled).build()
+    }
+
     fun togglePlayPause() = withController { if (it.playWhenReady) it.pause() else it.play() }
     fun next() = withController { it.seekToNext() }
     fun previous() = withController { it.seekToPrevious() }

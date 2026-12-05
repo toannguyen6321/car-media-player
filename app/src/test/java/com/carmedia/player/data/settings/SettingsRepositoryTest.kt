@@ -32,7 +32,9 @@ class SettingsRepositoryTest {
         assertEquals(VideoScale.FIT, s.videoScale) // PB-20
         assertFalse(s.autoBoot) // AR-07 opt-in
         assertFalse(s.autoPlayOnStart) // A7
-        assertFalse(s.screenSaver)
+        assertEquals(0, s.screenSaverMinutes) // screen saver off by default (docs/02)
+        assertEquals(2, s.restReminderHours) // A6
+        assertFalse(s.drivingModeOnStart) // D2: manual
         assertEquals(256, s.thumbnailCacheMb)
     }
 

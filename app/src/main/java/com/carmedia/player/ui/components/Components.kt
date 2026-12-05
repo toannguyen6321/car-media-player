@@ -85,7 +85,7 @@ fun CarButton(
             Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(24.dp))
             Spacer(Modifier.width(10.dp))
         }
-        Text(text, style = MaterialTheme.typography.labelLarge, color = CarColors.Text, maxLines = 1)
+        Text(text, style = MaterialTheme.typography.labelLarge, color = (if (primary) CarColors.OnPrimary else CarColors.Text), maxLines = 1)
     }
 }
 
@@ -134,10 +134,10 @@ fun ChipButton(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) {
-            Icon(icon, null, tint = CarColors.Text, modifier = Modifier.size(24.dp))
+            Icon(icon, null, tint = (if (selected) CarColors.OnPrimary else CarColors.Text), modifier = Modifier.size(24.dp))
             Spacer(Modifier.width(10.dp))
         }
-        Text(text, style = MaterialTheme.typography.labelLarge, color = CarColors.Text, maxLines = 1)
+        Text(text, style = MaterialTheme.typography.labelLarge, color = (if (selected) CarColors.OnPrimary else CarColors.Text), maxLines = 1)
     }
 }
 

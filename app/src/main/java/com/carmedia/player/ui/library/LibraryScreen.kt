@@ -181,9 +181,9 @@ private fun Tabs(ui: LibraryUi, vm: LibraryViewModel) {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.Center,
             ) {
-                Icon(icon, null, tint = CarColors.Text, modifier = Modifier.size(24.dp))
+                Icon(icon, null, tint = (if (selected) CarColors.OnPrimary else CarColors.Text), modifier = Modifier.size(24.dp))
                 Spacer(Modifier.width(10.dp))
-                Text("${stringResource(label)} (${nf.format(count)})", style = MaterialTheme.typography.labelLarge, color = CarColors.Text, maxLines = 1)
+                Text("${stringResource(label)} (${nf.format(count)})", style = MaterialTheme.typography.labelLarge, color = (if (selected) CarColors.OnPrimary else CarColors.Text), maxLines = 1)
             }
         }
     }

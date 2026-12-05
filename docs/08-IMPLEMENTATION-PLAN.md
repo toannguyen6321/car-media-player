@@ -140,6 +140,11 @@ Trạng thái 2026-12-05: P04-01..09 đã có source (0.4.0-phase04); unit + ins
 | P05-05 | Screen saver / màn hình đen (mặc định off), nhắc nghỉ ngơi (A6) | P1 |
 | P05-06 | Test trên xe, ghi OEM limitations vào device report | T25 |
 
+Trạng thái 2026-12-05: P05-01..05 đã có source (0.5.0-phase05); unit + instrumentation + emulator API 28 đạt (xem 07-CHANGELOG). P05-06 (trên xe) chưa làm. Quyết định đã chốt với người dùng khi làm:
+- **D6** — Audio focus: giữ Media3 xử lý (một nơi); "Giảm âm khi chỉ đường" và "Tạm dừng khi có cuộc gọi" luôn bật, hiển thị "Luôn bật", không có công tắc (OS/Media3 không cho tắt mà không tự viết bộ xử lý focus).
+- **D7** — Driving Mode: một màn toàn màn hình riêng (ảnh bìa, tên lớn, nút ~130dp, ô phát nhanh Yêu thích/Playlist, nút Thoát); video chỉ phát tiếng; không tìm kiếm/quản lý tệp/cử chỉ.
+- Auto theme = night mode hệ thống hoặc ngoài 06:00–18:00. Nhắc nghỉ tính theo thời gian app trên màn hình, nghỉ ≥15 phút thì đếm lại. Chế độ Lái xe là trạng thái của process, không lưu.
+
 ### Phase 06 — Settings, backup, release
 | ID | Task | Ref |
 |---|---|---|

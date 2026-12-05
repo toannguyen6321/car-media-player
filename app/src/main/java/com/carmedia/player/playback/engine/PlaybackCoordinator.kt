@@ -94,7 +94,20 @@ class PlaybackCoordinator(
             if (!isPlaying) saveState()
         }
 
-        override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) = saveState()
+        override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+            // P05-01 / T12: focus loss/duck shows up here (reason 2 = focus loss) — kept in the log for the car test.
+            AppLog.i(TAG, "playWhenReady=$playWhenReady reason=$reason")
+            saveState()
+        }
+
+        override fun onPlaybackSuppressionReasonChanged(reason: Int) {
+            AppLog.i(TAG, "Playback suppression reason=$reason")
+        }
+
+        /** P05-02: shows whether Driving Mode really turned the video track off. */
+        override fun onTracksChanged(tracks: androidx.media3.common.Tracks) {
+            AppLog.i(TAG, "Tracks: video=${tracks.isTypeSelected(androidx.media3.common.C.TRACK_TYPE_VIDEO)} audio=${tracks.isTypeSelected(androidx.media3.common.C.TRACK_TYPE_AUDIO)}")
+        }
     }
 
     init {

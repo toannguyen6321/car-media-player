@@ -9,6 +9,7 @@ Mục đích: ghi lại kết quả kiểm chứng trên head unit thật trư�
 4. Cắm/rút USB vài lần (xem "Sự kiện cắm/rút").
 5. Tab **Phát thử**: "Chọn file media" (hoặc "Tự tìm file mẫu trên USB" nếu không có trình chọn file) với bộ MP3, MP4 H.264/AAC, M4A, FLAC, WAV, OGG, thêm video quay dọc bằng điện thoại để kiểm tra PB-20 → "Thử tất cả".
 6. Tab **Phím & nguồn**: bấm từng phím vô lăng (khi đang phát thử). Tắt ACC 10 giây, 5 phút, qua đêm rồi bật lại và mở app, ghi lại "Process start: …" và "Heartbeat gap …".
+6b. (Phase 05, T12/T23/T25) Cùng tab **Phím & nguồn**, khi đang phát một bài: "Giả lập chỉ đường (5s)" → nhạc phải nhỏ lại rồi trở lại; "Giả lập cuộc gọi (10s)" → dừng rồi phát tiếp; tạm dừng tay rồi giả lập cuộc gọi → vẫn dừng; "Ứng dụng media khác" → dừng hẳn. Thử thêm với app bản đồ và cuộc gọi Bluetooth thật. Bật Cài đặt › Chung "Tự mở ứng dụng khi thiết bị khởi động" + "Tự động phát", tắt/bật ACC (cả khi đang phát và khi đã tạm dừng) và ghi lại app có tự mở / phát tiếp đúng không. Bật chế độ Lái xe, thử bấm các nút lớn khi xe đỗ.
 7. "Xuất báo cáo" (lưu vào `Android/data/com.carmedia.player/files/diagnostics/`) và/hoặc "Lưu bản sao vào…" ra USB. Dán nội dung báo cáo vào mục bên dưới.
 
 ## Kết luận cần điền
@@ -25,6 +26,9 @@ Mục đích: ghi lại kết quả kiểm chứng trên head unit thật trư�
 | Video dọc hiển thị đúng (PB-20) | | |
 | Phím vô lăng → KeyEvent / MediaSession | | CAR-04 |
 | ACC off: kill process / sleep / reboot | | AR-06, P05-03 |
+| Tự mở app sau boot (BOOT_COMPLETED / QUICKBOOT) | | P05-03, T25 (Android 10+ chặn mở activity từ nền) |
+| Duck khi bản đồ đọc / dừng khi gọi BT (T12) | | P05-01 |
+| Đêm: hệ thống có báo night mode theo đèn xe không | | P05-04 Auto theme |
 
 ## Báo cáo thô
 _Dán nội dung `device-report-*.md` tại đây._

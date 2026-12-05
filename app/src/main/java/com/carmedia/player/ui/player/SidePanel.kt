@@ -97,9 +97,9 @@ fun SideTabs(selected: SideTab, onSelect: (SideTab) -> Unit, modifier: Modifier 
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.Center,
             ) {
-                Icon(icon, null, tint = CarColors.Text, modifier = Modifier.size(24.dp))
+                Icon(icon, null, tint = (if (active) CarColors.OnPrimary else CarColors.Text), modifier = Modifier.size(24.dp))
                 Spacer(Modifier.width(10.dp))
-                Text(label, style = MaterialTheme.typography.labelLarge, color = CarColors.Text, maxLines = 1)
+                Text(label, style = MaterialTheme.typography.labelLarge, color = (if (active) CarColors.OnPrimary else CarColors.Text), maxLines = 1)
             }
         }
     }

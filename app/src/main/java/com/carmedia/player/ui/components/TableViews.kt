@@ -155,9 +155,9 @@ fun TreeRow(
         }
         Icon(icon, null, tint = iconTint, modifier = Modifier.size(28.dp))
         Spacer(Modifier.width(12.dp))
-        Text(label, style = MaterialTheme.typography.bodyLarge, color = CarColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+        Text(label, style = MaterialTheme.typography.bodyLarge, color = (if (selected) CarColors.OnPrimary else CarColors.Text), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
         detail?.let {
-            Text(it, style = MaterialTheme.typography.bodySmall, color = if (selected) CarColors.Text else CarColors.TextSecondary, modifier = Modifier.padding(horizontal = 10.dp))
+            Text(it, style = MaterialTheme.typography.bodySmall, color = if (selected) (if (selected) CarColors.OnPrimary else CarColors.Text) else CarColors.TextSecondary, modifier = Modifier.padding(horizontal = 10.dp))
         }
     }
 }

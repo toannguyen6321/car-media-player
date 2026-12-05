@@ -125,6 +125,6 @@ fun MiniPlayerBar(
 }
 
 @Composable
-private fun subtitle(ui: NowPlayingUi): Pair<String, Color> =
+internal fun subtitle(ui: NowPlayingUi): Pair<String, Color> =
     statusMessage(ui.status)
         ?: ((ui.player.artist ?: ui.current?.subtitle ?: if (ui.queue.isNotEmpty()) "" else stringResource(R.string.mini_hint)) to CarColors.TextSecondary)

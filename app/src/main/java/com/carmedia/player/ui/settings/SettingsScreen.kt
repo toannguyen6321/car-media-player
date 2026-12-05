@@ -60,11 +60,11 @@ import com.carmedia.player.ui.theme.Dimens
 
 /** Settings categories (P06-01). No "Âm thanh" category in V1.0 (decision D1). */
 enum class SettingsSection(@StringRes val title: Int, val icon: ImageVector, val ready: Boolean) {
-    GENERAL(R.string.settings_general, Icons.Outlined.Tune, false),
+    GENERAL(R.string.settings_general, Icons.Outlined.Tune, true),
     STORAGE(R.string.settings_storage, Icons.Outlined.SdStorage, true),
     PLAYBACK(R.string.settings_playback, Icons.Outlined.PlayCircleOutline, false),
-    DISPLAY(R.string.settings_display, Icons.Outlined.Tv, false),
-    DRIVING(R.string.settings_driving, Icons.Outlined.DirectionsCar, false),
+    DISPLAY(R.string.settings_display, Icons.Outlined.Tv, true),
+    DRIVING(R.string.settings_driving, Icons.Outlined.DirectionsCar, true),
     LANGUAGE(R.string.settings_language, Icons.Outlined.Language, true),
     ABOUT(R.string.settings_about, Icons.Outlined.Info, true),
 }
@@ -94,6 +94,9 @@ fun SettingsScreen(onOpenDiagnostics: () -> Unit, initialSection: SettingsSectio
             ) {
                 when (section) {
                     SettingsSection.STORAGE -> StoragePane()
+                    SettingsSection.GENERAL -> GeneralPane()
+                    SettingsSection.DISPLAY -> DisplayPane()
+                    SettingsSection.DRIVING -> DrivingPane()
                     SettingsSection.LANGUAGE -> LanguagePane()
                     SettingsSection.ABOUT -> AboutPane(onOpenDiagnostics)
                     else -> Text(
@@ -119,12 +122,12 @@ private fun SectionItem(section: SettingsSection, selected: Boolean, onClick: ()
             .padding(horizontal = 20.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(section.icon, null, tint = CarColors.Text, modifier = Modifier.size(30.dp))
+        Icon(section.icon, null, tint = (if (selected) CarColors.OnPrimary else CarColors.Text), modifier = Modifier.size(30.dp))
         Spacer(Modifier.width(16.dp))
         Text(
             stringResource(section.title),
             style = MaterialTheme.typography.titleSmall,
-            color = if (section.ready || selected) CarColors.Text else CarColors.TextSecondary,
+            color = if (section.ready || selected) (if (selected) CarColors.OnPrimary else CarColors.Text) else CarColors.TextSecondary,
         )
     }
 }

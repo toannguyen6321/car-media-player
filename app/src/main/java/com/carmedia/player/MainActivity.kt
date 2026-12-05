@@ -1,6 +1,19 @@
 package com.carmedia.player
 
 import android.os.Bundle
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
+import androidx.compose.ui.graphics.toArgb
+import androidx.core.view.WindowCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.carmedia.player.data.settings.SettingsRepository
+import com.carmedia.player.ui.theme.DarkPalette
+import com.carmedia.player.ui.theme.LightPalette
+import com.carmedia.player.ui.theme.ThemeRules
+import kotlinx.coroutines.delay
+import java.time.LocalTime
 import android.view.KeyEvent
 import androidx.activity.compose.setContent
 import androidx.appcompat.app.AppCompatActivity
@@ -19,13 +32,37 @@ import javax.inject.Inject
 class MainActivity : AppCompatActivity() {
 
     @Inject lateinit var playback: PlaybackStateHolder
+    @Inject lateinit var settingsRepo: SettingsRepository
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            CarMediaTheme {
+            // P05-04 (CAR-10): Dark / Light / Auto (system night mode or outside 06:00–18:00).
+            val settings by settingsRepo.settings.collectAsStateWithLifecycle(initialValue = null)
+            val systemNight = isSystemInDarkTheme()
+            val hour by produceState(LocalTime.now().hour) {
+                while (true) {
+                    value = LocalTime.now().hour
+                    delay(60_000L - System.currentTimeMillis() % 60_000L)
+                }
+            }
+            val light = settings?.let { ThemeRules.isLight(it.theme, systemNight, hour) } ?: false
+            SideEffect { applySystemBars(light) }
+            CarMediaTheme(light = light) {
                 AppScaffold()
             }
+        }
+    }
+
+    private fun applySystemBars(light: Boolean) {
+        val bg = (if (light) LightPalette else DarkPalette).background.toArgb()
+        @Suppress("DEPRECATION")
+        window.statusBarColor = bg
+        @Suppress("DEPRECATION")
+        window.navigationBarColor = bg
+        WindowCompat.getInsetsController(window, window.decorView).apply {
+            isAppearanceLightStatusBars = light
+            isAppearanceLightNavigationBars = light
         }
     }
 

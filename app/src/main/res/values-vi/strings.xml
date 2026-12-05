@@ -360,4 +360,45 @@
     <string name="files_pick_location">Chọn bộ nhớ</string>
     <string name="files_move_here">Di chuyển tới đây</string>
     <string name="files_copy_here">Sao chép tới đây</string>
+    <string name="driving_title">Chế độ lái xe</string>
+    <string name="driving_exit">Thoát chế độ lái xe</string>
+    <string name="driving_enter">Chế độ lái xe</string>
+    <string name="rest_title">Đã đến lúc nghỉ ngơi</string>
+    <plurals name="rest_body">
+        <item quantity="other">Bạn đã sử dụng xe liên tục %d giờ. Hãy dừng xe ở nơi an toàn để nghỉ ngơi.</item>
+    </plurals>
+    <string name="action_ok">OK</string>
+    <string name="set_auto_boot">Tự mở ứng dụng khi thiết bị khởi động</string>
+    <string name="set_auto_boot_desc">Mặc định tắt. Một số phiên bản Android hoặc đầu xe có thể chặn.</string>
+    <string name="set_auto_play">Tự động phát khi khởi động ứng dụng</string>
+    <string name="set_auto_play_desc">Chỉ phát tiếp nếu trước đó đang phát; không phát nếu bạn đã tạm dừng.</string>
+    <string name="set_theme">Giao diện (Theme)</string>
+    <string name="set_theme_desc">Tự động: tối vào ban đêm (chế độ đêm của hệ thống hoặc 18:00–06:00).</string>
+    <string name="theme_dark">Tối (Dark)</string>
+    <string name="theme_light">Sáng (Light)</string>
+    <string name="theme_auto">Tự động</string>
+    <string name="set_off">Tắt</string>
+    <plurals name="minutes">
+        <item quantity="other">%d phút</item>
+    </plurals>
+    <plurals name="hours">
+        <item quantity="other">%d giờ</item>
+    </plurals>
+    <string name="set_screen_saver">Màn hình chờ</string>
+    <string name="set_screen_saver_desc">Màn hình đen kèm đồng hồ khi không chạm một lúc. Không bật khi đang phát video.</string>
+    <string name="set_driving_now">Chế độ lái xe</string>
+    <string name="set_driving_now_desc">Màn hình đơn giản, nút lớn; video chỉ phát tiếng.</string>
+    <string name="set_driving_on_start">Tự động bật chế độ lái xe khi mở ứng dụng</string>
+    <string name="set_driving_on_start_desc">Luôn có thể tắt bằng tay.</string>
+    <string name="set_duck">Giảm âm lượng khi có chỉ đường</string>
+    <string name="set_duck_desc">Nhạc nhỏ lại khi ứng dụng bản đồ đọc chỉ đường, rồi trở lại.</string>
+    <string name="set_call_pause">Tự động tạm dừng khi có cuộc gọi</string>
+    <string name="set_call_pause_desc">Sau cuộc gọi chỉ phát tiếp nếu trước đó đang phát.</string>
+    <string name="set_always_on">Luôn bật</string>
+    <string name="set_rest">Nhắc nhở nghỉ ngơi</string>
+    <string name="set_rest_desc">Nhắc sau thời gian sử dụng liên tục này. Nghỉ 15 phút sẽ tính lại từ đầu.</string>
+    <string name="diag_focus_title">Thử audio focus:</string>
+    <string name="diag_focus_nav">Giả lập chỉ đường (5s)</string>
+    <string name="diag_focus_call">Giả lập cuộc gọi (10s)</string>
+    <string name="diag_focus_other">Ứng dụng media khác</string>
 </resources>

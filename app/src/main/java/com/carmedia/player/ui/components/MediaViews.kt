@@ -126,7 +126,7 @@ fun Segmented(items: List<Triple<ImageVector, Boolean, () -> Unit>>) {
                     .clickable(role = Role.Tab, onClick = onClick),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(icon, null, tint = CarColors.Text, modifier = Modifier.size(26.dp))
+                Icon(icon, null, tint = (if (selected) CarColors.OnPrimary else CarColors.Text), modifier = Modifier.size(26.dp))
             }
         }
     }
@@ -147,9 +147,9 @@ fun TabButton(label: String, icon: ImageVector, selected: Boolean, onClick: () -
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
     ) {
-        Icon(icon, null, tint = CarColors.Text, modifier = Modifier.size(24.dp))
+        Icon(icon, null, tint = (if (selected) CarColors.OnPrimary else CarColors.Text), modifier = Modifier.size(24.dp))
         Spacer(Modifier.width(10.dp))
-        Text(label, style = MaterialTheme.typography.labelLarge, color = CarColors.Text, maxLines = 1)
+        Text(label, style = MaterialTheme.typography.labelLarge, color = (if (selected) CarColors.OnPrimary else CarColors.Text), maxLines = 1)
     }
 }
 

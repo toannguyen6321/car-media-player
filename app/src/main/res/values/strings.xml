@@ -396,4 +396,48 @@
     <string name="files_pick_location">Choose a storage</string>
     <string name="files_move_here">Move here</string>
     <string name="files_copy_here">Copy here</string>
+    <string name="driving_title">Driving mode</string>
+    <string name="driving_exit">Exit driving mode</string>
+    <string name="driving_enter">Driving mode</string>
+    <string name="rest_title">Time for a break</string>
+    <plurals name="rest_body">
+        <item quantity="one">You have been on the road for %d hour. Stop somewhere safe and take a rest.</item>
+        <item quantity="other">You have been on the road for %d hours. Stop somewhere safe and take a rest.</item>
+    </plurals>
+    <string name="action_ok">OK</string>
+    <string name="set_auto_boot">Open the app after the device starts</string>
+    <string name="set_auto_boot_desc">Off by default. Some Android versions or head units may block this.</string>
+    <string name="set_auto_play">Auto play when the app starts</string>
+    <string name="set_auto_play_desc">Only if something was playing before; never after you paused.</string>
+    <string name="set_theme">Theme</string>
+    <string name="set_theme_desc">Auto: dark at night (system night mode or 18:00–06:00).</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_auto">Auto</string>
+    <string name="set_off">Off</string>
+    <plurals name="minutes">
+        <item quantity="one">%d minute</item>
+        <item quantity="other">%d minutes</item>
+    </plurals>
+    <plurals name="hours">
+        <item quantity="one">%d hour</item>
+        <item quantity="other">%d hours</item>
+    </plurals>
+    <string name="set_screen_saver">Screen saver</string>
+    <string name="set_screen_saver_desc">Black screen with a clock after a while without touches. Never over playing video.</string>
+    <string name="set_driving_now">Driving mode</string>
+    <string name="set_driving_now_desc">Simple screen with large buttons; video plays as audio only.</string>
+    <string name="set_driving_on_start">Turn on driving mode when the app opens</string>
+    <string name="set_driving_on_start_desc">You can always turn it off by hand.</string>
+    <string name="set_duck">Lower volume for navigation prompts</string>
+    <string name="set_duck_desc">Media gets quieter while the map app speaks, then returns.</string>
+    <string name="set_call_pause">Pause during calls</string>
+    <string name="set_call_pause_desc">After the call it resumes only if it was playing.</string>
+    <string name="set_always_on">Always on</string>
+    <string name="set_rest">Rest reminder</string>
+    <string name="set_rest_desc">Reminds you after this long of continuous use. A 15-minute break starts the count again.</string>
+    <string name="diag_focus_title">Audio focus test:</string>
+    <string name="diag_focus_nav">Navigation prompt (5s)</string>
+    <string name="diag_focus_call">Call (10s)</string>
+    <string name="diag_focus_other">Other media app</string>
 </resources>

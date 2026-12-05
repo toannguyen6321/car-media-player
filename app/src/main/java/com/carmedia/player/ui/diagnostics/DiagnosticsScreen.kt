@@ -364,6 +364,15 @@ private fun KeysTab(vm: DiagnosticsViewModel) {
     Column {
         Text(stringResource(R.string.diag_keys_hint), color = CarColors.TextSecondary, style = MaterialTheme.typography.bodySmall)
         Spacer(Modifier.height(12.dp))
+        // P05-01 / T12: simulate another app taking audio focus while something plays.
+        val context = androidx.compose.ui.platform.LocalContext.current
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.diag_focus_title), style = MaterialTheme.typography.titleSmall, color = CarColors.Text)
+            CarButton(stringResource(R.string.diag_focus_nav), { com.carmedia.player.diagnostics.FocusProbe.run(context, com.carmedia.player.diagnostics.FocusProbe.Kind.NAVIGATION) })
+            CarButton(stringResource(R.string.diag_focus_call), { com.carmedia.player.diagnostics.FocusProbe.run(context, com.carmedia.player.diagnostics.FocusProbe.Kind.CALL) })
+            CarButton(stringResource(R.string.diag_focus_other), { com.carmedia.player.diagnostics.FocusProbe.run(context, com.carmedia.player.diagnostics.FocusProbe.Kind.OTHER_MEDIA) })
+        }
+        Spacer(Modifier.height(12.dp))
         Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(Dimens.Gutter)) {
             LazyColumn(Modifier.weight(1f)) {
                 item { SectionTitle(stringResource(R.string.diag_keys_events)) }

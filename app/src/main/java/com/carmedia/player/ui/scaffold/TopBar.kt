@@ -19,6 +19,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.PhoneAndroid
+import androidx.compose.material.icons.outlined.DirectionsCar
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Usb
@@ -63,6 +64,7 @@ fun TopBar(
     onSource: (Long) -> Unit,
     onSearch: () -> Unit,
     onSettings: () -> Unit,
+    onDriving: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Row(
@@ -87,6 +89,8 @@ fun TopBar(
         Spacer(Modifier.weight(1f))
         SourceChips(sources, selectedSource, scanning, onSource)
         Spacer(Modifier.width(16.dp))
+        // P05-02: one tap into Driving Mode (manual, D2).
+        CarIconButton(Icons.Outlined.DirectionsCar, stringResource(R.string.driving_enter), onDriving, iconSize = 34.dp)
         CarIconButton(Icons.Outlined.Search, stringResource(R.string.top_search), onSearch, iconSize = 34.dp)
         CarIconButton(Icons.Outlined.Settings, stringResource(R.string.top_settings), onSettings, iconSize = 34.dp)
         Spacer(Modifier.width(16.dp))
@@ -157,14 +161,14 @@ private fun SourceChips(sources: List<StorageSource>, selected: Long?, scanning:
                             SourceKind.FOLDER -> Icons.Outlined.Folder
                         },
                         null,
-                        tint = CarColors.Text,
+                        tint = (if (active) CarColors.OnPrimary else CarColors.Text),
                         modifier = Modifier.size(26.dp),
                     )
                     Spacer(Modifier.width(8.dp))
                     Text(
                         label,
                         style = MaterialTheme.typography.labelMedium,
-                        color = CarColors.Text,
+                        color = (if (active) CarColors.OnPrimary else CarColors.Text),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.widthIn(max = 160.dp),
@@ -179,7 +183,7 @@ private fun SourceChips(sources: List<StorageSource>, selected: Long?, scanning:
 }
 
 @Composable
-private fun Clock() {
+internal fun Clock() {
     val context = LocalContext.current
     val locale = LocalConfiguration.current.locales[0]
     val now by produceState(LocalDateTime.now()) {

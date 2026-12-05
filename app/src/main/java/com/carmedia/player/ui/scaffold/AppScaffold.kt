@@ -1,6 +1,15 @@
 package com.carmedia.player.ui.scaffold
 
 import android.app.Activity
+import android.os.SystemClock
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import com.carmedia.player.ui.driving.DrivingScreen
+import kotlinx.coroutines.delay
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -67,15 +76,62 @@ fun AppScaffold(viewModel: ScaffoldViewModel = hiltViewModel()) {
         nav.navigateToRail(if (video) RailDestination.VIDEO else RailDestination.AUDIO)
     }
 
-    LifecycleEventEffect(Lifecycle.Event.ON_START) { viewModel.onForeground() }
+    val settings by viewModel.settings.collectAsStateWithLifecycle()
+    val driving by viewModel.driving.collectAsStateWithLifecycle()
+
+    LifecycleEventEffect(Lifecycle.Event.ON_START) {
+        viewModel.onForeground()
+        viewModel.restTimer.onStart(SystemClock.elapsedRealtime())
+    }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { viewModel.restTimer.onStop(SystemClock.elapsedRealtime()) }
+
+    // P05-02: no fullscreen video (and no video at all) in Driving Mode.
+    LaunchedEffect(driving) { if (driving) surface.fullscreen = false }
+
+    // P05-05: screen saver after N minutes without a touch; never over playing video.
+    var lastTouch by remember { mutableLongStateOf(SystemClock.elapsedRealtime()) }
+    var saver by remember { mutableStateOf(false) }
+    val videoOnScreen = (playing.player.isPlaying && playing.player.isVideo) || surface.fullscreen
+    LaunchedEffect(settings.screenSaverMinutes, videoOnScreen) {
+        val limit = settings.screenSaverMinutes * 60_000L
+        if (limit <= 0 || videoOnScreen) { saver = false; return@LaunchedEffect }
+        while (true) {
+            if (SystemClock.elapsedRealtime() - lastTouch >= limit) saver = true
+            delay(2_000)
+        }
+    }
+
+    // P05-05 (A6): rest reminder.
+    var restHours by remember { mutableStateOf<Int?>(null) }
+    LaunchedEffect(settings.restReminderHours) {
+        while (true) {
+            if (restHours == null) restHours = viewModel.restTimer.due(SystemClock.elapsedRealtime(), settings.restReminderHours)
+            delay(30_000)
+        }
+    }
 
     // Back never stops playback: at the root, send the task to the background instead of finishing.
-    BackHandler(enabled = backStack != null && nav.previousBackStackEntry == null) {
+    BackHandler(enabled = driving || (backStack != null && nav.previousBackStackEntry == null)) {
         activity?.moveTaskToBack(true)
     }
 
     CompositionLocalProvider(LocalVideoSurface provides surface) {
-    Box(Modifier.fillMaxSize()) {
+    Box(
+        Modifier
+            .fillMaxSize()
+            // Sees every touch first (not consumed) to reset the screen-saver idle time.
+            .pointerInput(Unit) {
+                awaitPointerEventScope {
+                    while (true) {
+                        awaitPointerEvent(PointerEventPass.Initial)
+                        lastTouch = SystemClock.elapsedRealtime()
+                    }
+                }
+            },
+    ) {
+    if (driving) {
+        DrivingScreen(nowPlaying)
+    } else {
     Column(
         Modifier
             .fillMaxSize()
@@ -95,6 +151,7 @@ fun AppScaffold(viewModel: ScaffoldViewModel = hiltViewModel()) {
             },
             onSearch = { nav.navigateToRail(RailDestination.LIBRARY) },
             onSettings = { nav.navigateToRail(RailDestination.SETTINGS) },
+            onDriving = { viewModel.setDriving(true) },
         )
         Row(Modifier.weight(1f)) {
             NavRail(
@@ -115,6 +172,14 @@ fun AppScaffold(viewModel: ScaffoldViewModel = hiltViewModel()) {
         MiniPlayerBar(compact = compact, vm = nowPlaying, onExpand = openPlayer, onQueue = openPlayer)
     }
     if (surface.fullscreen) FullscreenVideo(nowPlaying)
+    }
+    if (saver) ScreenSaver(playing) { saver = false; lastTouch = SystemClock.elapsedRealtime() }
+    restHours?.let { h ->
+        RestReminderDialog(h) {
+            viewModel.restTimer.acknowledge(SystemClock.elapsedRealtime(), settings.restReminderHours)
+            restHours = null
+        }
+    }
     }
     }
 }

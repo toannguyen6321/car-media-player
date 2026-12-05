@@ -85,10 +85,10 @@ private fun RailItem(dest: RailDestination, selected: Boolean, compact: Boolean,
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = if (compact) Arrangement.Center else Arrangement.Start,
     ) {
-        Icon(dest.icon, contentDescription = if (compact) label else null, tint = CarColors.Text, modifier = Modifier.size(30.dp))
+        Icon(dest.icon, contentDescription = if (compact) label else null, tint = (if (selected) CarColors.OnPrimary else CarColors.Text), modifier = Modifier.size(30.dp))
         if (!compact) {
             Spacer(Modifier.width(18.dp))
-            Text(label, style = MaterialTheme.typography.titleSmall, color = CarColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(label, style = MaterialTheme.typography.titleSmall, color = (if (selected) CarColors.OnPrimary else CarColors.Text), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }

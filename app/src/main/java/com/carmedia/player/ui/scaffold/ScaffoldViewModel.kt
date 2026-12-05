@@ -23,6 +23,8 @@ class ScaffoldViewModel @Inject constructor(
     scanner: MediaScanner,
     private val libraryPrefs: LibraryPrefs,
     playback: PlaybackStateHolder,
+    settingsRepo: com.carmedia.player.data.settings.SettingsRepository,
+    private val drivingMode: com.carmedia.player.ui.driving.DrivingMode,
 ) : ViewModel() {
     /** Only to attach the activity's video surface (P03-07). */
     val player: StateFlow<Player?> = playback.player
@@ -34,6 +36,16 @@ class ScaffoldViewModel @Inject constructor(
 
     /** Re-check on foreground: some OEMs mount USB without a broadcast we can see. */
     fun onForeground() = registry.refresh()
+
+    val settings: StateFlow<com.carmedia.player.data.settings.AppSettings> = settingsRepo.settings
+        .stateIn(viewModelScope, SharingStarted.Eagerly, com.carmedia.player.data.settings.AppSettings())
+
+    /** P05-02: Driving Mode replaces the whole scaffold while on. */
+    val driving: StateFlow<Boolean> = drivingMode.active
+    fun setDriving(on: Boolean) = drivingMode.set(on)
+
+    /** P05-05 (A6): survives rotation/recreation, not process death (a new drive anyway). */
+    val restTimer = RestTimer()
 
     fun toggleSource(id: Long) {
         viewModelScope.launch { libraryPrefs.update { it.copy(storageId = if (it.storageId == id) null else id) } }

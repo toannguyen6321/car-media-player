@@ -35,7 +35,10 @@ data class AppSettings(
     val gesturesEnabled: Boolean = true,
     val autoBoot: Boolean = false,
     val drivingModeOnStart: Boolean = false,
-    val screenSaver: Boolean = false,
+    /** P05-05: minutes without a touch before the black screen saver; 0 = off (default). */
+    val screenSaverMinutes: Int = 0,
+    /** P05-05 (A6): remind to rest after this many hours of continuous use; 0 = off. */
+    val restReminderHours: Int = 2,
     val thumbnailCacheMb: Int = 256,
     val videoScale: VideoScale = VideoScale.FIT,
 )
@@ -61,7 +64,8 @@ class SettingsRepository @Inject constructor(
             prefs[K.gestures] = next.gesturesEnabled
             prefs[K.autoBoot] = next.autoBoot
             prefs[K.drivingOnStart] = next.drivingModeOnStart
-            prefs[K.screenSaver] = next.screenSaver
+            prefs[K.screenSaverMin] = next.screenSaverMinutes
+            prefs[K.restHours] = next.restReminderHours
             prefs[K.cacheMb] = next.thumbnailCacheMb
             prefs[K.videoScale] = next.videoScale.name
         }
@@ -82,7 +86,8 @@ class SettingsRepository @Inject constructor(
             gesturesEnabled = this[K.gestures] ?: d.gesturesEnabled,
             autoBoot = this[K.autoBoot] ?: d.autoBoot,
             drivingModeOnStart = this[K.drivingOnStart] ?: d.drivingModeOnStart,
-            screenSaver = this[K.screenSaver] ?: d.screenSaver,
+            screenSaverMinutes = this[K.screenSaverMin] ?: d.screenSaverMinutes,
+            restReminderHours = this[K.restHours] ?: d.restReminderHours,
             thumbnailCacheMb = this[K.cacheMb] ?: d.thumbnailCacheMb,
             videoScale = enumOr(this[K.videoScale], d.videoScale),
         )
@@ -104,7 +109,8 @@ class SettingsRepository @Inject constructor(
         val gestures = booleanPreferencesKey("gestures")
         val autoBoot = booleanPreferencesKey("auto_boot")
         val drivingOnStart = booleanPreferencesKey("driving_on_start")
-        val screenSaver = booleanPreferencesKey("screen_saver")
+        val screenSaverMin = intPreferencesKey("screen_saver_minutes")
+        val restHours = intPreferencesKey("rest_reminder_hours")
         val cacheMb = intPreferencesKey("thumbnail_cache_mb")
         val videoScale = stringPreferencesKey("video_scale")
     }
