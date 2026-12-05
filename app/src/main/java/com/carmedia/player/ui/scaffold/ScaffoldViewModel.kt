@@ -7,6 +7,8 @@ import com.carmedia.player.data.scanner.ScanProgress
 import com.carmedia.player.data.settings.LibraryPrefs
 import com.carmedia.player.data.storage.StorageRegistry
 import com.carmedia.player.data.storage.StorageSource
+import androidx.media3.common.Player
+import com.carmedia.player.playback.session.PlaybackStateHolder
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -20,7 +22,11 @@ class ScaffoldViewModel @Inject constructor(
     private val registry: StorageRegistry,
     scanner: MediaScanner,
     private val libraryPrefs: LibraryPrefs,
+    playback: PlaybackStateHolder,
 ) : ViewModel() {
+    /** Only to attach the activity's video surface (P03-07). */
+    val player: StateFlow<Player?> = playback.player
+
     val sources: StateFlow<List<StorageSource>> = registry.sources
     val scan: StateFlow<ScanProgress> = scanner.progress
     val sourceFilter: StateFlow<Long?> = libraryPrefs.state.map { it.storageId }

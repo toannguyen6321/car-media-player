@@ -15,12 +15,32 @@ object PlaybackCommands {
     /** Play an entry already in the queue, without rebuilding it (PQ-03). */
     const val PLAY_ENTRY = "com.carmedia.player.PLAY_ENTRY"
 
+    /** Insert media right after the current entry (PQ-04). */
+    const val PLAY_NEXT = "com.carmedia.player.PLAY_NEXT"
+
+    /** Append media to the end of the queue (PQ-05). */
+    const val ADD_TO_QUEUE = "com.carmedia.player.ADD_TO_QUEUE"
+
+    /** Remove one entry (PQ-06); removing the current one continues with the following entry. */
+    const val REMOVE_ENTRY = "com.carmedia.player.REMOVE_ENTRY"
+
+    /** Empty the queue and stop (PQ-08). */
+    const val CLEAR_QUEUE = "com.carmedia.player.CLEAR_QUEUE"
+
     const val ARG_MEDIA_IDS = "media_ids"
     const val ARG_START_INDEX = "start_index"
     const val ARG_ENTRY_ID = "entry_id"
 
     val playSnapshot = SessionCommand(PLAY_SNAPSHOT, Bundle.EMPTY)
     val playEntry = SessionCommand(PLAY_ENTRY, Bundle.EMPTY)
+    val playNext = SessionCommand(PLAY_NEXT, Bundle.EMPTY)
+    val addToQueue = SessionCommand(ADD_TO_QUEUE, Bundle.EMPTY)
+    val removeEntry = SessionCommand(REMOVE_ENTRY, Bundle.EMPTY)
+    val clearQueue = SessionCommand(CLEAR_QUEUE, Bundle.EMPTY)
+
+    val all = listOf(playSnapshot, playEntry, playNext, addToQueue, removeEntry, clearQueue)
+
+    fun mediaArgs(mediaIds: LongArray) = Bundle().apply { putLongArray(ARG_MEDIA_IDS, mediaIds) }
 
     fun snapshotArgs(mediaIds: LongArray, startIndex: Int) = Bundle().apply {
         putLongArray(ARG_MEDIA_IDS, mediaIds)

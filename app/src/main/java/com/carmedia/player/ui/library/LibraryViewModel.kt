@@ -1,6 +1,9 @@
 package com.carmedia.player.ui.library
 
 import android.content.Context
+import com.carmedia.player.data.database.dao.HistoryDao
+import com.carmedia.player.data.database.entity.MediaItemEntity
+import kotlinx.coroutines.flow.Flow
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.carmedia.player.data.database.dao.GroupRow
@@ -67,6 +70,7 @@ class LibraryViewModel @Inject constructor(
     private val scanner: MediaScanner,
     private val registry: StorageRegistry,
     private val playback: PlaybackStateHolder,
+    private val historyDao: HistoryDao,
 ) : ViewModel() {
 
     private val search = MutableStateFlow("")
@@ -140,6 +144,12 @@ class LibraryViewModel @Inject constructor(
         if (rows.isEmpty()) return
         playback.playSnapshot(rows.map { it.id }, index.coerceIn(0, rows.size - 1))
     }
+
+    /** PQ-04/05: the queue is changed, never replaced. */
+    fun playNext(mediaId: Long) = playback.playNext(listOf(mediaId))
+    fun addToQueue(mediaId: Long) = playback.addToQueue(listOf(mediaId))
+
+    fun media(id: Long): Flow<MediaItemEntity?> = historyDao.observeMedia(id)
 
     private fun update(transform: (LibraryPrefsState) -> LibraryPrefsState) {
         viewModelScope.launch { prefs.update(transform) }

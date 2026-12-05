@@ -106,10 +106,6 @@
     <string name="cd_repeat_one">Lặp một bài</string>
     <string name="cd_repeat_all">Lặp tất cả</string>
     <string name="cd_seek">Vị trí phát</string>
-
-    <!-- P01-09 màn thử tạm thời -->
-    <string name="video_test_empty">Chưa phát video nào. Hãy phát một video từ Thư viện.</string>
-    <string name="video_test_audio">Đang phát audio. Video sẽ hiện ở đây khi mục đang phát là video.</string>
     <!-- Library (P02-06) -->
     <string name="lib_search_hint">Tìm bài hát, video, nghệ sĩ, album…</string>
     <string name="lib_search_clear">Xóa tìm kiếm</string>
@@ -161,4 +157,51 @@
     <string name="storage_excluded_hint">Media trong các thư mục này bị ẩn khỏi thư viện.</string>
     <string name="storage_add_excluded">Loại trừ thư mục</string>
     <string name="action_remove">Xóa</string>
+    <!-- Phase 03 player screens -->
+    <string name="home_all_media">Tất cả Media</string>
+    <string name="home_recent">Phát gần đây</string>
+    <string name="home_see_all">Xem tất cả</string>
+    <string name="home_recent_empty">Chưa phát gì. Hãy chọn từ Thư viện.</string>
+    <string name="home_tagline">Phát video và nhạc cho hành trình của bạn</string>
+    <string name="home_resume">Tiếp tục: %1$s</string>
+    <string name="cd_more">Tùy chọn khác</string>
+    <string name="menu_play">Phát</string>
+    <string name="menu_play_next">Phát tiếp theo</string>
+    <string name="menu_add_to_queue">Thêm vào hàng đợi</string>
+    <string name="cd_exit_fullscreen">Thoát toàn màn hình</string>
+    <string name="cd_fullscreen">Toàn màn hình</string>
+    <string name="cd_scale_fit">Vừa khung (giữ toàn bộ hình)</string>
+    <string name="cd_scale_zoom">Phóng to (lấp đầy, cắt viền)</string>
+    <string name="cd_speed">Tốc độ phát %1$s</string>
+    <string name="cd_favorite">Thêm vào yêu thích</string>
+    <string name="cd_unfavorite">Bỏ yêu thích</string>
+    <string name="player_tab_player">Trình phát</string>
+    <string name="player_tab_queue">Hàng đợi</string>
+    <string name="player_tab_info">Thông tin</string>
+    <string name="player_queue_count">Hàng đợi phát (%1$d)</string>
+    <string name="player_queue_clear">Xóa hàng đợi</string>
+    <string name="player_queue_clear_confirm">Xóa mọi mục khỏi hàng đợi và dừng phát?</string>
+    <string name="player_queue_empty">Hàng đợi trống</string>
+    <string name="player_queue_remove">Xóa khỏi hàng đợi</string>
+    <string name="player_nothing">Chưa phát gì</string>
+    <string name="player_open_library">Mở thư viện</string>
+    <string name="player_playing_video">Đang phát video</string>
+    <string name="player_playing_audio">Đang phát âm thanh</string>
+    <string name="player_open_video">Mở trình phát video</string>
+    <string name="player_open_audio">Mở trình phát nhạc</string>
+    <string name="player_in_fullscreen">Đang phát toàn màn hình</string>
+    <string name="info_title">Tiêu đề</string>
+    <string name="info_artist">Nghệ sĩ</string>
+    <string name="info_album">Album</string>
+    <string name="info_genre">Thể loại</string>
+    <string name="info_duration">Thời lượng</string>
+    <string name="info_format">Định dạng</string>
+    <string name="info_resolution">Độ phân giải</string>
+    <string name="info_sample_rate">Tần số mẫu</string>
+    <string name="info_size">Dung lượng</string>
+    <string name="info_location">Vị trí</string>
+    <string name="info_modified">Sửa đổi</string>
+    <string name="action_cancel">Hủy</string>
+    <string name="action_close">Đóng</string>
+    <string name="home_just_now">Vừa xong</string>
 </resources>

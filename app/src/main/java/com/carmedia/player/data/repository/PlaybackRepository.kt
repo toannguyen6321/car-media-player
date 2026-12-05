@@ -2,7 +2,9 @@ package com.carmedia.player.data.repository
 
 import com.carmedia.player.core.model.MediaType
 import com.carmedia.player.core.util.AppLog
+import com.carmedia.player.data.database.dao.HistoryDao
 import com.carmedia.player.data.database.dao.MediaItemDao
+import com.carmedia.player.data.database.entity.PlayHistoryEntity
 import com.carmedia.player.data.database.dao.PlaybackDao
 import com.carmedia.player.data.database.entity.MediaItemEntity
 import com.carmedia.player.data.database.entity.PlaybackQueueEntity
@@ -65,6 +67,7 @@ data class SavedQueue(
 class PlaybackRepository @Inject constructor(
     private val playbackDao: PlaybackDao,
     private val mediaDao: MediaItemDao,
+    private val historyDao: HistoryDao,
     @ApplicationScope appScope: CoroutineScope,
 ) {
     private val writes = Channel<suspend () -> Unit>(Channel.UNLIMITED)
@@ -101,6 +104,16 @@ class PlaybackRepository @Inject constructor(
             )
             if (updated == 0) playbackDao.saveState(state.toEntity(0))
         }
+    }
+
+    /** A media started playing (Home › Recent, History). */
+    fun recordPlay(mediaId: Long) {
+        val now = System.currentTimeMillis()
+        writes.trySend { historyDao.insert(PlayHistoryEntity(mediaId = mediaId, playedAt = now, listenedMs = 0)) }
+    }
+
+    fun recordListened(mediaId: Long, listenedMs: Long) {
+        writes.trySend { historyDao.updateListened(mediaId, listenedMs) }
     }
 
     suspend fun load(): SavedQueue? = withContext(Dispatchers.IO) {

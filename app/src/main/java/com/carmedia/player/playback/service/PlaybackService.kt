@@ -126,8 +126,7 @@ class PlaybackService : MediaSessionService() {
             if (controller.packageName == packageName) {
                 builder.setAvailableSessionCommands(
                     MediaSession.ConnectionResult.DEFAULT_SESSION_COMMANDS.buildUpon()
-                        .add(PlaybackCommands.playSnapshot)
-                        .add(PlaybackCommands.playEntry)
+                        .apply { PlaybackCommands.all.forEach { add(it) } }
                         .build(),
                 )
             }
@@ -147,6 +146,13 @@ class PlaybackService : MediaSessionService() {
                     coordinator.playSnapshot(ids.toList(), args.getInt(PlaybackCommands.ARG_START_INDEX))
                 }
                 PlaybackCommands.PLAY_ENTRY -> coordinator.playEntry(args.getLong(PlaybackCommands.ARG_ENTRY_ID))
+                PlaybackCommands.PLAY_NEXT, PlaybackCommands.ADD_TO_QUEUE -> {
+                    val ids = args.getLongArray(PlaybackCommands.ARG_MEDIA_IDS)
+                        ?: return Futures.immediateFuture(SessionResult(SessionError.ERROR_BAD_VALUE))
+                    coordinator.enqueue(ids.toList(), next = customAction.customAction == PlaybackCommands.PLAY_NEXT)
+                }
+                PlaybackCommands.REMOVE_ENTRY -> coordinator.removeEntry(args.getLong(PlaybackCommands.ARG_ENTRY_ID))
+                PlaybackCommands.CLEAR_QUEUE -> coordinator.clearQueue()
                 else -> return Futures.immediateFuture(SessionResult(SessionError.ERROR_NOT_SUPPORTED))
             }
             return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))

@@ -116,10 +116,6 @@
     <string name="cd_repeat_one">Repeat one</string>
     <string name="cd_repeat_all">Repeat all</string>
     <string name="cd_seek">Playback position</string>
-
-    <!-- P01-09 temporary test screens -->
-    <string name="video_test_empty">No video is playing. Start a video from the Library.</string>
-    <string name="video_test_audio">Now playing audio. Video appears here when the current item is a video.</string>
     <!-- Library (P02-06) -->
     <string name="lib_search_hint">Search songs, videos, artists, albums…</string>
     <string name="lib_search_clear">Clear search</string>
@@ -173,4 +169,51 @@
     <string name="storage_excluded_hint">Media in these folders are hidden from the library.</string>
     <string name="storage_add_excluded">Exclude folder</string>
     <string name="action_remove">Remove</string>
+    <!-- Phase 03 player screens -->
+    <string name="home_all_media">All media</string>
+    <string name="home_recent">Recently played</string>
+    <string name="home_see_all">See all</string>
+    <string name="home_recent_empty">Nothing played yet. Pick something from the Library.</string>
+    <string name="home_tagline">Video and music for your journey</string>
+    <string name="home_resume">Resume: %1$s</string>
+    <string name="cd_more">More options</string>
+    <string name="menu_play">Play</string>
+    <string name="menu_play_next">Play next</string>
+    <string name="menu_add_to_queue">Add to queue</string>
+    <string name="cd_exit_fullscreen">Exit full screen</string>
+    <string name="cd_fullscreen">Full screen</string>
+    <string name="cd_scale_fit">Fit (keep whole picture)</string>
+    <string name="cd_scale_zoom">Zoom (fill, crop edges)</string>
+    <string name="cd_speed">Playback speed %1$s</string>
+    <string name="cd_favorite">Add to favorites</string>
+    <string name="cd_unfavorite">Remove from favorites</string>
+    <string name="player_tab_player">Player</string>
+    <string name="player_tab_queue">Queue</string>
+    <string name="player_tab_info">Info</string>
+    <string name="player_queue_count">Play queue (%1$d)</string>
+    <string name="player_queue_clear">Clear queue</string>
+    <string name="player_queue_clear_confirm">Remove every item from the queue and stop playback?</string>
+    <string name="player_queue_empty">The queue is empty</string>
+    <string name="player_queue_remove">Remove from queue</string>
+    <string name="player_nothing">Nothing is playing</string>
+    <string name="player_open_library">Open library</string>
+    <string name="player_playing_video">A video is playing</string>
+    <string name="player_playing_audio">Audio is playing</string>
+    <string name="player_open_video">Open video player</string>
+    <string name="player_open_audio">Open audio player</string>
+    <string name="player_in_fullscreen">Playing in full screen</string>
+    <string name="info_title">Title</string>
+    <string name="info_artist">Artist</string>
+    <string name="info_album">Album</string>
+    <string name="info_genre">Genre</string>
+    <string name="info_duration">Duration</string>
+    <string name="info_format">Format</string>
+    <string name="info_resolution">Resolution</string>
+    <string name="info_sample_rate">Sample rate</string>
+    <string name="info_size">Size</string>
+    <string name="info_location">Location</string>
+    <string name="info_modified">Modified</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_close">Close</string>
+    <string name="home_just_now">Just now</string>
 </resources>

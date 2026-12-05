@@ -13,6 +13,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.junit.After
@@ -31,7 +32,7 @@ class PlaybackRepositoryTest {
     @Before fun setUp() {
         db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext(), AppDatabase::class.java).build()
         scope = CoroutineScope(SupervisorJob())
-        repo = PlaybackRepository(db.playbackDao(), db.mediaItemDao(), scope)
+        repo = PlaybackRepository(db.playbackDao(), db.mediaItemDao(), db.historyDao(), scope)
     }
 
     @After fun tearDown() {
@@ -99,5 +100,33 @@ class PlaybackRepositoryTest {
         val loaded = awaitLoad { it.state.repeatMode == RepeatMode.ONE }
         assertEquals(listOf(QueueEntry(3, b)), loaded.entries)
         assertEquals(3L, loaded.state.currentEntryId)
+    }
+
+    /** P03-01: one history row per play, recent list = latest play per media, newest first. */
+    @Test fun historyRecordsPlaysAndListenedTime() = runBlocking {
+        val (a, b) = media("a.mp3", "b.mp3")
+        repo.recordPlay(a)
+        delay(5)
+        repo.recordPlay(b)
+        delay(5)
+        repo.recordPlay(a)
+        repo.recordListened(a, 42_000)
+        repo.recordListened(a, 1_000) // never lowers
+
+        val recent = withTimeout(5_000) {
+            while (true) {
+                val rows = db.historyDao().observeRecent(10).first()
+                if (rows.size == 2 && rows.first().id == a) return@withTimeout rows
+                delay(20)
+            }
+            @Suppress("UNREACHABLE_CODE") error("unreachable")
+        }
+        assertEquals(listOf(a, b), recent.map { it.id })
+        withTimeout(5_000) {
+            while (db.query("SELECT listened_ms FROM play_history WHERE media_id = $a ORDER BY id DESC LIMIT 1", null)
+                    .use { it.moveToFirst(); it.getLong(0) } != 42_000L
+            ) delay(20)
+        }
+        assertEquals(3, db.query("SELECT COUNT(*) FROM play_history", null).use { it.moveToFirst(); it.getInt(0) })
     }
 }

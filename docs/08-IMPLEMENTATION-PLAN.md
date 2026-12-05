@@ -71,7 +71,7 @@ Gate: cài trên Android 9 + head unit; có device report. **Dừng lại review
 Trạng thái 2026-12-05: P01-01..09 đã có source (0.1.0-phase01); unit + instrumentation + emulator API 28 đạt (xem 07-CHANGELOG). Thiết kế đã chốt khi làm:
 - ExoPlayer chỉ giữ **bài hiện tại**; `PlaybackQueue` (thuần Kotlin, có test) quyết định next/previous/repeat/shuffle. `QueuePlayer` (ForwardingPlayer) đưa next/prev/repeat/shuffle của queue ra MediaSession, nên notification/phím vô lăng/UI đi cùng một luật; queue lớn (10k–50k) không phải đồng bộ vào timeline của player.
 - Controller không được `setMediaItems`; UI đổi queue qua custom command `PLAY_SNAPSHOT` / `PLAY_ENTRY`. UI đọc danh sách queue từ `PlaybackSessionState` (cùng process).
-- Màn Thư viện tạm của P01-09 đã được thay ở Phase 02; màn Video tạm còn tới Phase 03.
+- Màn Thư viện tạm của P01-09 đã được thay ở Phase 02; màn Video tạm đã được thay ở Phase 03.
 **Còn thiếu:** thử trên head unit (phím vô lăng thật, ACC). Theo dõi unmount chủ động đã làm cùng P02-02.
 
 ### Phase 02 — Storage & Library
@@ -104,6 +104,12 @@ Trạng thái 2026-12-05: P02-01..08 đã có source (0.2.0-phase02); unit + ins
 | P03-07 | `PlayerSurfaceHost`: chuyển surface Split ↔ Mini ↔ Fullscreen không tạo lại player, không reset position; khung tính theo `videoSize` + PAR + rotation, Fit/letterbox nền đen ở mọi vị trí, tính lại khi `onVideoSizeChanged` | — | T10, T27 |
 | P03-08 | UI states chung: loading, empty, permission required, đang chờ nguồn, scan progress, error/retry | — | UI 02 |
 | P03-09 | Responsive 1024×600 (rail thu gọn icon-only, panel phải ẩn thành tab) | — | T22 |
+
+Trạng thái 2026-12-05: P03-01..09 đã có source (0.3.0-phase03); unit + instrumentation + emulator API 28 (1920×1080 và 1024×600) đạt (xem 07-CHANGELOG). Thiết kế đã chốt khi làm:
+- Một `TextureView` cho cả activity (`VideoSurfaceHost`), gắn vào MediaController một lần; các `VideoSlot` (Mini/Split/Fullscreen) chỉ mượn view theo độ ưu tiên. Không dùng `PlayerView` (nó tự quản surface/resize mode).
+- Toàn màn hình là lớp phủ trong `AppScaffold`, không phải route, để Back/điều hướng không đụng tới surface.
+- `NowPlayingViewModel` sống theo activity, dùng chung cho mini bar, Audio, Video, toàn màn hình.
+**Còn thiếu:** danh sách "video cùng thư mục" ở panel Video; tắt gesture trong Driving Mode (Phase 05); audio-only, phụ đề/track (P1); màn Lịch sử đầy đủ (Phase 04); thử trên head unit.
 
 ### Phase 04 — Personal library & file ops
 | ID | Task | Màn mockup | Ref |

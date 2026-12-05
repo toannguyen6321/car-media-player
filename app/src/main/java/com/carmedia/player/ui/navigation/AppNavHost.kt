@@ -13,7 +13,12 @@ import com.carmedia.player.R
 import com.carmedia.player.ui.components.PlaceholderScreen
 import com.carmedia.player.ui.diagnostics.DiagnosticsScreen
 import com.carmedia.player.ui.library.LibraryScreen
-import com.carmedia.player.ui.player.VideoTestScreen
+import com.carmedia.player.ui.home.HomeNav
+import com.carmedia.player.ui.home.HomeScreen
+import com.carmedia.player.ui.player.AudioPlayerScreen
+import com.carmedia.player.ui.player.PlayerNav
+import com.carmedia.player.ui.player.VideoPlayerScreen
+import com.carmedia.player.ui.scaffold.navigateToRail
 import com.carmedia.player.ui.settings.SettingsScreen
 import com.carmedia.player.ui.settings.SettingsSection
 
@@ -29,9 +34,26 @@ fun AppNavHost(nav: NavHostController) {
         composable(RailDestination.LIBRARY.route) {
             LibraryScreen(onOpenStorageSettings = { nav.navigate(Routes.STORAGE_SETTINGS) })
         }
-        // P01-09: temporary Video screen (replaced in Phase 03).
-        composable(RailDestination.VIDEO.route) { VideoTestScreen() }
-        val placeholders = RailDestination.entries - setOf(RailDestination.SETTINGS, RailDestination.LIBRARY, RailDestination.VIDEO)
+        val playerNav = PlayerNav(
+            back = { if (!nav.popBackStack()) nav.navigateToRail(RailDestination.HOME) },
+            openLibrary = { nav.navigateToRail(RailDestination.LIBRARY) },
+            openAudio = { nav.navigateToRail(RailDestination.AUDIO) },
+            openVideo = { nav.navigateToRail(RailDestination.VIDEO) },
+        )
+        composable(RailDestination.HOME.route) {
+            HomeScreen(
+                HomeNav(
+                    openLibrary = { nav.navigateToRail(RailDestination.LIBRARY) },
+                    openFavorites = { nav.navigateToRail(RailDestination.FAVORITES) },
+                    openPlaylists = { nav.navigateToRail(RailDestination.PLAYLISTS) },
+                    openHistory = { nav.navigate(Routes.HISTORY) },
+                ),
+            )
+        }
+        composable(RailDestination.AUDIO.route) { AudioPlayerScreen(playerNav) }
+        composable(RailDestination.VIDEO.route) { VideoPlayerScreen(playerNav) }
+        val built = setOf(RailDestination.SETTINGS, RailDestination.LIBRARY, RailDestination.HOME, RailDestination.AUDIO, RailDestination.VIDEO)
+        val placeholders = RailDestination.entries - built
         placeholders.forEach { dest ->
             composable(dest.route) {
                 PlaceholderScreen(stringResource(dest.label), dest.icon, dest.phase)

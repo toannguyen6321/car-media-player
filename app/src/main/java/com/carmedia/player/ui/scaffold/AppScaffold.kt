@@ -14,7 +14,15 @@ import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import com.carmedia.player.core.model.MediaType
+import com.carmedia.player.ui.player.FullscreenVideo
+import com.carmedia.player.ui.player.LocalVideoSurface
+import com.carmedia.player.ui.player.NowPlayingViewModel
+import com.carmedia.player.ui.player.VideoSurfaceHost
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -40,7 +48,24 @@ fun AppScaffold(viewModel: ScaffoldViewModel = hiltViewModel()) {
     val scan by viewModel.scan.collectAsStateWithLifecycle()
     val sourceFilter by viewModel.sourceFilter.collectAsStateWithLifecycle()
     val compact = LocalConfiguration.current.screenWidthDp < Dimens.COMPACT_WIDTH_DP
-    val activity = LocalContext.current as? Activity
+    val context = LocalContext.current
+    val activity = context as? Activity
+    val nowPlaying: NowPlayingViewModel = hiltViewModel()
+    val playing by nowPlaying.ui.collectAsStateWithLifecycle()
+    val player by viewModel.player.collectAsStateWithLifecycle()
+
+    // P03-07: one surface per activity, attached once to the controller and moved between slots.
+    val surface = remember { VideoSurfaceHost(context) }
+    DisposableEffect(player) {
+        val p = player
+        p?.let(surface::attach)
+        onDispose { p?.let(surface::detach) }
+    }
+    surface.view.keepScreenOn = playing.player.isPlaying && playing.player.isVideo
+    val openPlayer = {
+        val video = playing.player.isVideo || playing.current?.type == MediaType.VIDEO
+        nav.navigateToRail(if (video) RailDestination.VIDEO else RailDestination.AUDIO)
+    }
 
     LifecycleEventEffect(Lifecycle.Event.ON_START) { viewModel.onForeground() }
 
@@ -49,6 +74,8 @@ fun AppScaffold(viewModel: ScaffoldViewModel = hiltViewModel()) {
         activity?.moveTaskToBack(true)
     }
 
+    CompositionLocalProvider(LocalVideoSurface provides surface) {
+    Box(Modifier.fillMaxSize()) {
     Column(
         Modifier
             .fillMaxSize()
@@ -85,7 +112,10 @@ fun AppScaffold(viewModel: ScaffoldViewModel = hiltViewModel()) {
                 AppNavHost(nav)
             }
         }
-        MiniPlayerBar(compact = compact)
+        MiniPlayerBar(compact = compact, vm = nowPlaying, onExpand = openPlayer, onQueue = openPlayer)
+    }
+    if (surface.fullscreen) FullscreenVideo(nowPlaying)
+    }
     }
 }
 

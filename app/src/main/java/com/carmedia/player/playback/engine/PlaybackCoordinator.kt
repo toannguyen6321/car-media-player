@@ -59,6 +59,9 @@ class PlaybackCoordinator(
     private var restoreJob: Job? = null
     private var publishedRevision = -1L
 
+    /** Entry whose play was last written to play_history (one row per start of an entry). */
+    private var historyEntryId: Long? = null
+
     /** Set by the service once the session player exists (repeat/shuffle events). */
     var modesListener: ((repeatChanged: Boolean, shuffleChanged: Boolean) -> Unit)? = null
 
@@ -79,7 +82,7 @@ class PlaybackCoordinator(
         override fun onPlayerError(error: PlaybackException) = onError(error)
 
         override fun onIsPlayingChanged(isPlaying: Boolean) {
-            if (!isPlaying) saveState()
+            if (isPlaying) recordHistory() else saveState()
         }
 
         override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) = saveState()
@@ -122,6 +125,46 @@ class PlaybackCoordinator(
         errors.reset()
         val entry = queue.select(entryId) ?: return
         load(entry, 0, playWhenReady = true)
+    }
+
+    /** PQ-04/05: insert after the current entry or append. An empty queue starts playing them. */
+    fun enqueue(mediaIds: List<Long>, next: Boolean) {
+        if (mediaIds.isEmpty()) return
+        scope.launch {
+            media.putAll(repository.media(mediaIds.filterNot(media::containsKey)))
+            val wasEmpty = queue.isEmpty
+            if (next) queue.playNext(mediaIds) else queue.addToEnd(mediaIds)
+            publishQueue()
+            persistQueue()
+            if (wasEmpty) load(queue.current, 0, playWhenReady = true)
+        }
+    }
+
+    /** PQ-06: removing the current entry continues with the following one (same play state). */
+    fun removeEntry(entryId: Long) {
+        val wasCurrent = queue.remove(entryId)
+        if (wasCurrent) {
+            errors.reset()
+            if (queue.current == null) {
+                // Removed the last entry in play order: stop on the first one (like reaching the end).
+                queue.first()?.let { queue.select(it.entryId) }
+                load(queue.current, 0, playWhenReady = false)
+            } else {
+                load(queue.current, 0, playWhenReady = exo.playWhenReady)
+            }
+        }
+        publishQueue()
+        persistQueue()
+    }
+
+    /** PQ-08: empty queue, nothing loaded. */
+    fun clearQueue() {
+        cancelRestore()
+        queue.clear()
+        exo.stop()
+        exo.clearMediaItems()
+        publishQueue()
+        repository.saveQueue(SavedQueue(emptyList(), emptyList(), currentState()), queue.revision)
     }
 
     fun hasNext() = queue.hasNext()
@@ -349,14 +392,21 @@ class PlaybackCoordinator(
             sessionState.publishQueue(
                 queue.entries.map { e ->
                     val m = media[e.mediaId]
-                    QueueItemUi(e.entryId, e.mediaId, m?.title ?: "#${e.mediaId}", m?.artist, m?.type, m?.durationMs)
+                    QueueItemUi(e.entryId, e.mediaId, m?.title ?: "#${e.mediaId}", m?.artist, m?.type, m?.durationMs, m?.uri)
                 },
             )
         }
         publishCurrent()
     }
 
-    private fun publishCurrent() = sessionState.publishCurrent(queue.currentEntryId)
+    private fun publishCurrent() = sessionState.publishCurrent(queue.currentEntryId, queue.current?.mediaId)
+
+    private fun recordHistory() {
+        val entry = queue.current ?: return
+        if (entry.entryId == historyEntryId) return
+        historyEntryId = entry.entryId
+        repository.recordPlay(entry.mediaId)
+    }
 
     private fun currentState() = SavedState(
         currentEntryId = queue.currentEntryId,
@@ -374,6 +424,10 @@ class PlaybackCoordinator(
     fun saveState() {
         if (restoring() || queue.isEmpty) return
         repository.saveState(currentState())
+        val entry = queue.current
+        if (entry != null && entry.entryId == historyEntryId && exo.currentMediaItem != null) {
+            repository.recordListened(entry.mediaId, exo.currentPosition)
+        }
     }
 
     fun release() {

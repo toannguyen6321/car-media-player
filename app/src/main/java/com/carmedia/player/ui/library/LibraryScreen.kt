@@ -56,6 +56,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.saveable.rememberSaveable
+import com.carmedia.player.ui.player.MediaInfoDialog
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -350,6 +352,19 @@ private fun ScanBanner(ui: LibraryUi) {
 @Composable
 private fun Content(ui: LibraryUi, vm: LibraryViewModel, onOpenStorageSettings: () -> Unit) {
     val content = ui.content
+    var infoId by rememberSaveable { mutableStateOf<Long?>(null) }
+    val menu = { index: Int, r: LibraryRow ->
+        MediaMenuActions(
+            play = { vm.play(index) },
+            playNext = { vm.playNext(r.id) },
+            addToQueue = { vm.addToQueue(r.id) },
+            info = { infoId = r.id },
+        )
+    }
+    infoId?.let { id ->
+        val media by remember(id) { vm.media(id) }.collectAsStateWithLifecycle(null)
+        MediaInfoDialog(media, ui.sources.firstOrNull { it.id == media?.storageId }?.label) { infoId = null }
+    }
     Column(Modifier.fillMaxSize()) {
         ui.group?.let { g ->
             Row(Modifier.padding(bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -366,8 +381,8 @@ private fun Content(ui: LibraryUi, vm: LibraryViewModel, onOpenStorageSettings: 
             is LibraryContent.Items -> key(ui.prefs, ui.search, ui.group) {
                 when {
                     content.rows.isEmpty() -> EmptyLibrary(ui, vm, onOpenStorageSettings)
-                    ui.prefs.viewMode == ViewMode.GRID -> ItemGrid(content.rows, vm::play)
-                    else -> ItemList(content.rows, vm::play)
+                    ui.prefs.viewMode == ViewMode.GRID -> ItemGrid(content.rows, vm::play, menu)
+                    else -> ItemList(content.rows, vm::play, menu)
                 }
             }
         }
@@ -403,7 +418,7 @@ private fun Empty(text: String, action: Pair<String, () -> Unit>? = null, second
 }
 
 @Composable
-private fun ItemGrid(rows: List<LibraryRow>, onPlay: (Int) -> Unit) {
+private fun ItemGrid(rows: List<LibraryRow>, onPlay: (Int) -> Unit, menu: (Int, LibraryRow) -> MediaMenuActions) {
     LazyVerticalGrid(
         columns = GridCells.Adaptive(210.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -414,15 +429,20 @@ private fun ItemGrid(rows: List<LibraryRow>, onPlay: (Int) -> Unit) {
             Column(Modifier.clip(RoundedCornerShape(Dimens.CornerSmall)).clickable { onPlay(index) }) {
                 Thumb(r, Modifier.fillMaxWidth().aspectRatio(16f / 9f), showBadges = true)
                 Spacer(Modifier.height(8.dp))
-                Text(displayTitle(r), style = MaterialTheme.typography.titleSmall, color = CarColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(subtitle(r), style = MaterialTheme.typography.bodySmall, color = CarColors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(displayTitle(r), style = MaterialTheme.typography.titleSmall, color = CarColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(subtitle(r), style = MaterialTheme.typography.bodySmall, color = CarColors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                    MediaMenuButton(menu(index, r))
+                }
             }
         }
     }
 }
 
 @Composable
-private fun ItemList(rows: List<LibraryRow>, onPlay: (Int) -> Unit) {
+private fun ItemList(rows: List<LibraryRow>, onPlay: (Int) -> Unit, menu: (Int, LibraryRow) -> MediaMenuActions) {
     LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp), contentPadding = PaddingValues(bottom = 8.dp)) {
         itemsIndexed(rows, key = { _, r -> r.id }) { index, r ->
             Row(
@@ -448,7 +468,8 @@ private fun ItemList(rows: List<LibraryRow>, onPlay: (Int) -> Unit) {
                 r.durationMs?.takeIf { it > 0 }?.let {
                     Text(formatDuration(it), style = MaterialTheme.typography.labelMedium, color = CarColors.TextSecondary)
                 }
-                Spacer(Modifier.width(12.dp))
+                Spacer(Modifier.width(4.dp))
+                MediaMenuButton(menu(index, r))
             }
         }
     }

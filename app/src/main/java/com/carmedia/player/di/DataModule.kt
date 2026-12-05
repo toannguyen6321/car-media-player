@@ -33,6 +33,7 @@ object DataModule {
     @Provides fun scanDao(db: AppDatabase) = db.scanDao()
     @Provides fun storageDao(db: AppDatabase) = db.storageDao()
     @Provides fun libraryDao(db: AppDatabase) = db.libraryDao()
+    @Provides fun historyDao(db: AppDatabase) = db.historyDao()
 
     @Provides
     @Singleton

@@ -39,6 +39,10 @@ data class PlayerUiState(
     val durationMs: Long = 0,
     val repeatMode: RepeatMode = RepeatMode.OFF,
     val shuffleEnabled: Boolean = false,
+    val speed: Float = 1f,
+    /** Display size of the video (pixel aspect ratio applied), 0 if unknown / audio. */
+    val videoWidth: Int = 0,
+    val videoHeight: Int = 0,
 )
 
 /**
@@ -102,6 +106,28 @@ class PlaybackStateHolder @Inject constructor(
         it.sendCustomCommand(PlaybackCommands.playEntry, PlaybackCommands.entryArgs(entryId))
     }
 
+    fun playNext(mediaIds: List<Long>) = withController {
+        it.sendCustomCommand(PlaybackCommands.playNext, PlaybackCommands.mediaArgs(mediaIds.toLongArray()))
+    }
+
+    fun addToQueue(mediaIds: List<Long>) = withController {
+        it.sendCustomCommand(PlaybackCommands.addToQueue, PlaybackCommands.mediaArgs(mediaIds.toLongArray()))
+    }
+
+    fun removeEntry(entryId: Long) = withController {
+        it.sendCustomCommand(PlaybackCommands.removeEntry, PlaybackCommands.entryArgs(entryId))
+    }
+
+    fun clearQueue() = withController { it.sendCustomCommand(PlaybackCommands.clearQueue, android.os.Bundle.EMPTY) }
+
+    /** PB-15: 0.5x–2x; resets to 1x on app restart (not persisted). */
+    fun setSpeed(speed: Float) = withController { it.setPlaybackSpeed(speed) }
+
+    fun seekBy(deltaMs: Long) = withController {
+        val dur = it.duration.takeIf { d -> d > 0 } ?: Long.MAX_VALUE
+        it.seekTo((it.currentPosition + deltaMs).coerceIn(0, dur))
+    }
+
     fun togglePlayPause() = withController { if (it.playWhenReady) it.pause() else it.play() }
     fun next() = withController { it.seekToNext() }
     fun previous() = withController { it.seekToPrevious() }
@@ -132,6 +158,9 @@ class PlaybackStateHolder @Inject constructor(
             durationMs = p.duration.takeIf { it > 0 } ?: 0,
             repeatMode = RepeatMode.fromMedia3(p.repeatMode),
             shuffleEnabled = p.shuffleModeEnabled,
+            speed = p.playbackParameters.speed,
+            videoWidth = p.videoSize.let { (it.width * it.pixelWidthHeightRatio).toInt() },
+            videoHeight = p.videoSize.height,
         )
         if (p.isPlaying) startTicker(p) else stopTicker()
     }

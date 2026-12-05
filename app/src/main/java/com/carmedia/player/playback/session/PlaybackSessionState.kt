@@ -14,6 +14,8 @@ data class QueueItemUi(
     val subtitle: String?,
     val type: MediaType?,
     val durationMs: Long?,
+    /** Content URI for the thumbnail; null if the media row is unknown. */
+    val uri: String? = null,
 )
 
 sealed interface PlaybackStatus {
@@ -40,6 +42,11 @@ class PlaybackSessionState @Inject constructor() {
     private val _currentEntryId = MutableStateFlow<Long?>(null)
     val currentEntryId: StateFlow<Long?> = _currentEntryId.asStateFlow()
 
+    private val _currentMediaId = MutableStateFlow<Long?>(null)
+
+    /** Media ID of the current entry (favorite / info of what is playing). */
+    val currentMediaId: StateFlow<Long?> = _currentMediaId.asStateFlow()
+
     private val _status = MutableStateFlow<PlaybackStatus>(PlaybackStatus.Idle)
     val status: StateFlow<PlaybackStatus> = _status.asStateFlow()
 
@@ -47,8 +54,9 @@ class PlaybackSessionState @Inject constructor() {
         _queue.value = items
     }
 
-    internal fun publishCurrent(entryId: Long?) {
+    internal fun publishCurrent(entryId: Long?, mediaId: Long?) {
         _currentEntryId.value = entryId
+        _currentMediaId.value = mediaId
     }
 
     internal fun publishStatus(status: PlaybackStatus) {
