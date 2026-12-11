@@ -3,6 +3,7 @@ package com.carmedia.player.ui.scaffold
 import android.app.Activity
 import android.os.SystemClock
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -28,8 +29,15 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import com.carmedia.player.core.model.MediaType
-import com.carmedia.player.ui.player.FullscreenVideo
+import com.carmedia.player.ui.player.FullscreenPlayer
 import com.carmedia.player.ui.player.LocalVideoSurface
+import com.carmedia.player.ui.player.VideoScale
+import com.carmedia.player.ui.components.LocalAppSettings
+import com.carmedia.player.data.settings.StartupScreen
+import com.carmedia.player.data.settings.UiMode
+import com.carmedia.player.ui.playermode.PlayerModeScreen
+import com.carmedia.player.data.settings.VideoScale as SettingsVideoScale
+import androidx.compose.runtime.saveable.rememberSaveable
 import com.carmedia.player.ui.player.NowPlayingViewModel
 import com.carmedia.player.ui.player.VideoSurfaceHost
 import androidx.compose.ui.Modifier
@@ -85,6 +93,52 @@ fun AppScaffold(viewModel: ScaffoldViewModel = hiltViewModel()) {
     }
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { viewModel.restTimer.onStop(SystemClock.elapsedRealtime()) }
 
+    // P06-01: Settings › Phát media › Tỷ lệ khung hình is the default; the player's Fit/Zoom
+    // button still switches for the session until the setting changes again (PB-20).
+    LaunchedEffect(settings.videoScale) {
+        surface.scale = if (settings.videoScale == SettingsVideoScale.ZOOM) VideoScale.ZOOM else VideoScale.FIT
+    }
+
+    // Startup (P06-01, player mode 2026-12-11). LAST reopens exactly as left: mode, manage screen,
+    // and the full-screen player (playback itself is resumed by PlaybackService). Applied once per
+    // activity, not on recreation (rotation/locale).
+    var mode by rememberSaveable { mutableStateOf(UiMode.PLAYER) }
+    var startupDone by rememberSaveable { mutableStateOf(false) }
+    // The NavHost exists only in MANAGE mode: a manage screen to restore waits until it is shown.
+    var pendingRoute by rememberSaveable { mutableStateOf<String?>(null) }
+    LaunchedEffect(Unit) {
+        if (startupDone) return@LaunchedEffect
+        val s = viewModel.loadSettings()
+        when (s.startupScreen) {
+            StartupScreen.PLAYER -> mode = UiMode.PLAYER
+            StartupScreen.HOME -> mode = UiMode.MANAGE
+            StartupScreen.LIBRARY -> { mode = UiMode.MANAGE; pendingRoute = RailDestination.LIBRARY.route }
+            StartupScreen.LAST -> {
+                mode = s.lastMode
+                pendingRoute = RailDestination.fromRoute(s.lastRoute)?.takeIf { it != RailDestination.HOME }?.route
+                if (s.lastNowPlayingOpen) surface.fullscreen = true
+            }
+        }
+        startupDone = true
+    }
+    LaunchedEffect(mode, pendingRoute) {
+        val target = pendingRoute?.let(RailDestination::fromRoute)
+        if (mode == UiMode.MANAGE && target != null) {
+            withFrameNanos { } // NavHost composed and its graph set
+            nav.navigateToRail(target)
+            pendingRoute = null
+        }
+    }
+    val route = backStack?.destination?.route
+    LaunchedEffect(route, startupDone) {
+        if (!startupDone) return@LaunchedEffect
+        RailDestination.fromRoute(route)?.takeIf { it != RailDestination.SETTINGS }?.let { viewModel.rememberRoute(it.route) }
+    }
+    LaunchedEffect(mode, surface.fullscreen, startupDone) {
+        if (startupDone) viewModel.rememberUi(mode, surface.fullscreen)
+    }
+    val openNowPlaying = { surface.fullscreen = true }
+
     // P05-02: no fullscreen video (and no video at all) in Driving Mode.
     LaunchedEffect(driving) { if (driving) surface.fullscreen = false }
 
@@ -111,11 +165,13 @@ fun AppScaffold(viewModel: ScaffoldViewModel = hiltViewModel()) {
     }
 
     // Back never stops playback: at the root, send the task to the background instead of finishing.
-    BackHandler(enabled = driving || (backStack != null && nav.previousBackStackEntry == null)) {
-        activity?.moveTaskToBack(true)
+    // In the management UI, Back at the root returns to the player list; there (and in Driving
+    // Mode) it sends the task to the background (PlayerModeScreen handles its own Back).
+    BackHandler(enabled = driving || (mode == UiMode.MANAGE && backStack != null && nav.previousBackStackEntry == null)) {
+        if (driving) activity?.moveTaskToBack(true) else mode = UiMode.PLAYER
     }
 
-    CompositionLocalProvider(LocalVideoSurface provides surface) {
+    CompositionLocalProvider(LocalVideoSurface provides surface, LocalAppSettings provides settings) {
     Box(
         Modifier
             .fillMaxSize()
@@ -131,6 +187,15 @@ fun AppScaffold(viewModel: ScaffoldViewModel = hiltViewModel()) {
     ) {
     if (driving) {
         DrivingScreen(nowPlaying)
+    } else if (mode == UiMode.PLAYER) {
+        PlayerModeScreen(
+            nowPlaying = nowPlaying,
+            compact = compact,
+            onOpenNowPlaying = openNowPlaying,
+            onManage = { mode = UiMode.MANAGE },
+            onDriving = { viewModel.setDriving(true) },
+            onBackAtRoot = { activity?.moveTaskToBack(true) },
+        )
     } else {
     Column(
         Modifier
@@ -152,6 +217,7 @@ fun AppScaffold(viewModel: ScaffoldViewModel = hiltViewModel()) {
             onSearch = { nav.navigateToRail(RailDestination.LIBRARY) },
             onSettings = { nav.navigateToRail(RailDestination.SETTINGS) },
             onDriving = { viewModel.setDriving(true) },
+            onPlayerMode = { mode = UiMode.PLAYER },
         )
         Row(Modifier.weight(1f)) {
             NavRail(
@@ -171,8 +237,9 @@ fun AppScaffold(viewModel: ScaffoldViewModel = hiltViewModel()) {
         }
         MiniPlayerBar(compact = compact, vm = nowPlaying, onExpand = openPlayer, onQueue = openPlayer)
     }
-    if (surface.fullscreen) FullscreenVideo(nowPlaying)
     }
+    // Over the player list and the management UI alike (never in Driving Mode).
+    if (surface.fullscreen && !driving) FullscreenPlayer(nowPlaying)
     if (saver) ScreenSaver(playing) { saver = false; lastTouch = SystemClock.elapsedRealtime() }
     restHours?.let { h ->
         RestReminderDialog(h) {

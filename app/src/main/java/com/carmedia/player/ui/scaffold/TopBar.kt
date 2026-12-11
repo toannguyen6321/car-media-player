@@ -20,6 +20,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.PhoneAndroid
 import androidx.compose.material.icons.outlined.DirectionsCar
+import androidx.compose.material.icons.outlined.PlayCircle
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Usb
@@ -65,6 +66,7 @@ fun TopBar(
     onSearch: () -> Unit,
     onSettings: () -> Unit,
     onDriving: () -> Unit,
+    onPlayerMode: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Row(
@@ -89,6 +91,8 @@ fun TopBar(
         Spacer(Modifier.weight(1f))
         SourceChips(sources, selectedSource, scanning, onSource)
         Spacer(Modifier.width(16.dp))
+        // Back to the player list (player mode, 2026-12-11).
+        CarIconButton(Icons.Outlined.PlayCircle, stringResource(R.string.pm_open_player), onPlayerMode, iconSize = 34.dp)
         // P05-02: one tap into Driving Mode (manual, D2).
         CarIconButton(Icons.Outlined.DirectionsCar, stringResource(R.string.driving_enter), onDriving, iconSize = 34.dp)
         CarIconButton(Icons.Outlined.Search, stringResource(R.string.top_search), onSearch, iconSize = 34.dp)

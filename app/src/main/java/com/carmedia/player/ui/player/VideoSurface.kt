@@ -25,6 +25,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.media3.common.Player
+import android.os.Handler
+import android.os.Looper
+import androidx.compose.foundation.Image
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.media3.common.MediaItem
+import androidx.media3.common.VideoSize
 
 /** Where a video slot sits; the highest one present on screen gets the surface (A1, P03-07). */
 enum class SlotPriority { MINI, SPLIT, FULLSCREEN }
@@ -60,9 +69,78 @@ class VideoSurfaceHost(context: Context) {
         slots.removeAll { it.first === key }
     }
 
-    fun attach(player: Player) = player.setVideoTextureView(view)
+    /**
+     * Size (PAR applied) of the frame on screen, not of what is being loaded (PB-20). At an item
+     * change the player first reports an unknown size and the view still holds the old frame; the
+     * new item's first frame and its size then reach us through the MediaController a little
+     * after the view has drawn it. Sizing from the player would stretch one or the other. So at
+     * the change we cover the view ([covering]) with a snapshot of the last frame at its own
+     * ratio ([heldFrame], black if none) and lift the cover, at the new ratio, once the new item
+     * has drawn a frame and reported its size.
+     *
+     * The view itself must stay visible: a TextureView that is not drawn (alpha 0) never consumes
+     * its frames, the decoder blocks and the player stays BUFFERING forever.
+     */
+    var frameWidth by mutableIntStateOf(0)
+        private set
+    var frameHeight by mutableIntStateOf(0)
+        private set
+    var covering by mutableStateOf(false)
+        private set
+    /** Last frame of the previous item, drawn over the view until the next one is ready. */
+    var heldFrame by mutableStateOf<ImageBitmap?>(null)
+        private set
+    private var pendingW = 0
+    private var pendingH = 0
+    private var frameOfCurrentItem = false
+    private val main = Handler(Looper.getMainLooper())
+    private val giveUp = Runnable { if (covering && frameOfCurrentItem) uncover() }
 
-    fun detach(player: Player) = player.clearVideoTextureView(view)
+    private val listener = object : Player.Listener {
+        override fun onVideoSizeChanged(videoSize: VideoSize) {
+            if (videoSize.width <= 0 || videoSize.height <= 0) return
+            pendingW = (videoSize.width * videoSize.pixelWidthHeightRatio).toInt()
+            pendingH = videoSize.height
+            if (frameOfCurrentItem) reveal()
+        }
+
+        override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+            val hadFrame = frameOfCurrentItem && frameWidth > 0 && view.isAvailable
+            heldFrame = if (hadFrame) runCatching { view.bitmap?.asImageBitmap() }.getOrNull() else null
+            covering = true
+            frameOfCurrentItem = false
+            pendingW = 0
+            pendingH = 0
+            main.removeCallbacks(giveUp)
+        }
+
+        override fun onRenderedFirstFrame() {
+            frameOfCurrentItem = true
+            if (pendingW > 0 && pendingH > 0) reveal() else main.postDelayed(giveUp, 1_000)
+        }
+    }
+
+    private fun reveal() {
+        frameWidth = pendingW
+        frameHeight = pendingH
+        uncover()
+    }
+
+    private fun uncover() {
+        main.removeCallbacks(giveUp)
+        heldFrame = null
+        covering = false
+    }
+
+    fun attach(player: Player) {
+        player.addListener(listener)
+        player.setVideoTextureView(view)
+    }
+
+    fun detach(player: Player) {
+        player.removeListener(listener)
+        player.clearVideoTextureView(view)
+    }
 }
 
 val LocalVideoSurface = staticCompositionLocalOf<VideoSurfaceHost> { error("No VideoSurfaceHost") }
@@ -95,23 +173,35 @@ fun VideoSlot(
             return@BoxWithConstraints
         }
         val density = LocalDensity.current
-        val surfaceModifier = if (videoWidth > 0 && videoHeight > 0 && constraints.hasBoundedWidth && constraints.hasBoundedHeight) {
-            val (w, h) = videoFrameSize(constraints.maxWidth, constraints.maxHeight, videoWidth, videoHeight, scale)
+        // Size of the frame on screen (see VideoSurfaceHost.frameWidth); the caller's size only
+        // until the first frame has been drawn.
+        val vw = if (host.frameWidth > 0) host.frameWidth else videoWidth
+        val vh = if (host.frameHeight > 0) host.frameHeight else videoHeight
+        val surfaceModifier = if (vw > 0 && vh > 0 && constraints.hasBoundedWidth && constraints.hasBoundedHeight) {
+            val (w, h) = videoFrameSize(constraints.maxWidth, constraints.maxHeight, vw, vh, scale)
             with(density) { Modifier.requiredSize(w.toDp(), h.toDp()) }
         } else {
             Modifier.fillMaxSize()
         }
-        AndroidView(
-            factory = { FrameLayout(it) },
-            update = { container ->
-                val v = host.view
-                if (v.parent !== container) {
-                    (v.parent as? ViewGroup)?.removeView(v)
-                    container.addView(v, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-                }
-            },
-            modifier = surfaceModifier,
-        )
+        Box(surfaceModifier) {
+            AndroidView(
+                factory = { FrameLayout(it) },
+                update = { container ->
+                    val v = host.view
+                    if (v.parent !== container) {
+                        (v.parent as? ViewGroup)?.removeView(v)
+                        container.addView(v, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+                    }
+                },
+                modifier = Modifier.fillMaxSize(),
+            )
+            // Last frame of the previous item at its own ratio (or black) until the next is ready.
+            if (host.covering) {
+                val held = host.heldFrame
+                if (held != null) Image(held, null, Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds)
+                else Box(Modifier.fillMaxSize().background(Color.Black))
+            }
+        }
     }
 }
 

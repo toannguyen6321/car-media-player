@@ -3,6 +3,7 @@ package com.carmedia.player.data.database
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
+import com.carmedia.player.data.database.dao.BackupDao
 import com.carmedia.player.data.database.dao.BookmarkDao
 import com.carmedia.player.data.database.dao.FavoriteDao
 import com.carmedia.player.data.database.dao.FileOpsDao
@@ -62,6 +63,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun playlistDao(): PlaylistDao
     abstract fun bookmarkDao(): BookmarkDao
     abstract fun fileOpsDao(): FileOpsDao
+    abstract fun backupDao(): BackupDao
 
     companion object {
         const val NAME = "car_media.db"

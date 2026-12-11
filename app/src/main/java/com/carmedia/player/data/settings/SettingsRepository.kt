@@ -12,8 +12,18 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 enum class ThemeMode { DARK, LIGHT, AUTO }
-enum class StartupScreen { LAST, HOME, LIBRARY }
+/** LAST = reopen exactly as left (mode, screen, full-screen player); PLAYER = the song list. */
+enum class StartupScreen { LAST, PLAYER, HOME, LIBRARY }
+
+/** Player mode = song list + full-screen now playing; MANAGE = the rail/top-bar management UI. */
+enum class UiMode { PLAYER, MANAGE }
+
+/** Player-mode song list: normal rows, large thumbnails, a grid of large thumbnails, titles only. */
+enum class PlayerListStyle { LIST, LARGE, GRID, TITLE }
 enum class PlayerLayout { SPLIT, MINI }
+
+/** A4 (P1): typography scale of the whole app. */
+enum class FontSize(val scale: Float) { SMALL(0.9f), MEDIUM(1f), LARGE(1.15f) }
 
 /** PB-20: never stretch. FIT is the default; ZOOM crops without distortion. */
 enum class VideoScale { FIT, ZOOM }
@@ -28,7 +38,8 @@ data class AppSettings(
     val playerLayout: PlayerLayout = PlayerLayout.SPLIT,
     val liveMiniVideo: Boolean = true,
     val exactResume: Boolean = true,
-    val autoPlayOnStart: Boolean = false,
+    /** On by default since 2026-12-11 (user decision, replaces A7): resume only if it was playing. */
+    val autoPlayOnStart: Boolean = true,
     val autoScan: Boolean = true,
     val skipErrors: Boolean = true,
     val duckForNavigation: Boolean = true,
@@ -41,7 +52,20 @@ data class AppSettings(
     val restReminderHours: Int = 2,
     val thumbnailCacheMb: Int = 256,
     val videoScale: VideoScale = VideoScale.FIT,
-)
+    val fontSize: FontSize = FontSize.MEDIUM,
+    /** A4: brightness of the app window only, 10..100 %; [BRIGHTNESS_SYSTEM] = follow the device. */
+    val brightness: Int = BRIGHTNESS_SYSTEM,
+    /** Rail route shown last, for startup = LAST (docs/02 "startup last"). */
+    val lastRoute: String? = null,
+    /** Last UI mode and whether the full-screen player was open, for startup = LAST. */
+    val lastMode: UiMode = UiMode.PLAYER,
+    val lastNowPlayingOpen: Boolean = false,
+    val playerListStyle: PlayerListStyle = PlayerListStyle.LIST,
+) {
+    companion object {
+        const val BRIGHTNESS_SYSTEM = -1
+    }
+}
 
 @Singleton
 class SettingsRepository @Inject constructor(
@@ -68,6 +92,12 @@ class SettingsRepository @Inject constructor(
             prefs[K.restHours] = next.restReminderHours
             prefs[K.cacheMb] = next.thumbnailCacheMb
             prefs[K.videoScale] = next.videoScale.name
+            prefs[K.fontSize] = next.fontSize.name
+            prefs[K.brightness] = next.brightness
+            prefs[K.lastMode] = next.lastMode.name
+            prefs[K.lastNowPlaying] = next.lastNowPlayingOpen
+            prefs[K.playerListStyle] = next.playerListStyle.name
+            if (next.lastRoute == null) prefs.remove(K.lastRoute) else prefs[K.lastRoute] = next.lastRoute
         }
     }
 
@@ -90,6 +120,12 @@ class SettingsRepository @Inject constructor(
             restReminderHours = this[K.restHours] ?: d.restReminderHours,
             thumbnailCacheMb = this[K.cacheMb] ?: d.thumbnailCacheMb,
             videoScale = enumOr(this[K.videoScale], d.videoScale),
+            fontSize = enumOr(this[K.fontSize], d.fontSize),
+            brightness = this[K.brightness] ?: d.brightness,
+            lastRoute = this[K.lastRoute],
+            lastMode = enumOr(this[K.lastMode], d.lastMode),
+            lastNowPlayingOpen = this[K.lastNowPlaying] ?: d.lastNowPlayingOpen,
+            playerListStyle = enumOr(this[K.playerListStyle], d.playerListStyle),
         )
     }
 
@@ -102,7 +138,9 @@ class SettingsRepository @Inject constructor(
         val layout = stringPreferencesKey("player_layout")
         val liveMini = booleanPreferencesKey("live_mini_video")
         val exactResume = booleanPreferencesKey("exact_resume")
-        val autoPlay = booleanPreferencesKey("auto_play_on_start")
+        // New key 2026-12-11: the old one holds the former default (off) on every existing install,
+        // and the user decided auto-resume is now on by default.
+        val autoPlay = booleanPreferencesKey("resume_play_on_start")
         val autoScan = booleanPreferencesKey("auto_scan")
         val skipErrors = booleanPreferencesKey("skip_errors")
         val duck = booleanPreferencesKey("duck_navigation")
@@ -113,5 +151,11 @@ class SettingsRepository @Inject constructor(
         val restHours = intPreferencesKey("rest_reminder_hours")
         val cacheMb = intPreferencesKey("thumbnail_cache_mb")
         val videoScale = stringPreferencesKey("video_scale")
+        val fontSize = stringPreferencesKey("font_size")
+        val brightness = intPreferencesKey("brightness")
+        val lastRoute = stringPreferencesKey("last_route")
+        val lastMode = stringPreferencesKey("last_mode")
+        val lastNowPlaying = booleanPreferencesKey("last_now_playing_open")
+        val playerListStyle = stringPreferencesKey("player_list_style")
     }
 }

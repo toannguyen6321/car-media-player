@@ -12,6 +12,7 @@ import com.carmedia.player.playback.session.PlaybackStateHolder
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -23,7 +24,7 @@ class ScaffoldViewModel @Inject constructor(
     scanner: MediaScanner,
     private val libraryPrefs: LibraryPrefs,
     playback: PlaybackStateHolder,
-    settingsRepo: com.carmedia.player.data.settings.SettingsRepository,
+    private val settingsRepo: com.carmedia.player.data.settings.SettingsRepository,
     private val drivingMode: com.carmedia.player.ui.driving.DrivingMode,
 ) : ViewModel() {
     /** Only to attach the activity's video surface (P03-07). */
@@ -46,6 +47,21 @@ class ScaffoldViewModel @Inject constructor(
 
     /** P05-05 (A6): survives rotation/recreation, not process death (a new drive anyway). */
     val restTimer = RestTimer()
+
+    suspend fun loadSettings(): com.carmedia.player.data.settings.AppSettings = settingsRepo.settings.first()
+
+    fun rememberRoute(route: String) {
+        viewModelScope.launch { settingsRepo.update { if (it.lastRoute == route) it else it.copy(lastRoute = route) } }
+    }
+
+    fun rememberUi(mode: com.carmedia.player.data.settings.UiMode, nowPlayingOpen: Boolean) {
+        viewModelScope.launch {
+            settingsRepo.update {
+                if (it.lastMode == mode && it.lastNowPlayingOpen == nowPlayingOpen) it
+                else it.copy(lastMode = mode, lastNowPlayingOpen = nowPlayingOpen)
+            }
+        }
+    }
 
     fun toggleSource(id: Long) {
         viewModelScope.launch { libraryPrefs.update { it.copy(storageId = if (it.storageId == id) null else id) } }

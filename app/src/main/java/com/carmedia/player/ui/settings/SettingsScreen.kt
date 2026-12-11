@@ -21,6 +21,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Backup
 import androidx.compose.material.icons.outlined.DirectionsCar
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Language
@@ -32,7 +33,6 @@ import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.Tv
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.RadioButtonUnchecked
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -49,28 +49,30 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.core.os.LocaleListCompat
-import com.carmedia.player.BuildConfig
 import com.carmedia.player.R
-import com.carmedia.player.ui.components.CarButton
 import com.carmedia.player.ui.components.CarPanel
-import com.carmedia.player.ui.components.KeyValueRow
 import com.carmedia.player.ui.components.ScreenHeader
 import com.carmedia.player.ui.theme.CarColors
 import com.carmedia.player.ui.theme.Dimens
 
-/** Settings categories (P06-01). No "Âm thanh" category in V1.0 (decision D1). */
-enum class SettingsSection(@StringRes val title: Int, val icon: ImageVector, val ready: Boolean) {
-    GENERAL(R.string.settings_general, Icons.Outlined.Tune, true),
-    STORAGE(R.string.settings_storage, Icons.Outlined.SdStorage, true),
-    PLAYBACK(R.string.settings_playback, Icons.Outlined.PlayCircleOutline, false),
-    DISPLAY(R.string.settings_display, Icons.Outlined.Tv, true),
-    DRIVING(R.string.settings_driving, Icons.Outlined.DirectionsCar, true),
-    LANGUAGE(R.string.settings_language, Icons.Outlined.Language, true),
-    ABOUT(R.string.settings_about, Icons.Outlined.Info, true),
+/**
+ * Settings categories (P06-01). No "Âm thanh" category in V1.0 (decision D1); Lưu trữ, Sao lưu and
+ * Chẩn đoán are added to the mockup's list (docs/02).
+ */
+enum class SettingsSection(@StringRes val title: Int, val icon: ImageVector) {
+    GENERAL(R.string.settings_general, Icons.Outlined.Tune),
+    PLAYBACK(R.string.settings_playback, Icons.Outlined.PlayCircleOutline),
+    DISPLAY(R.string.settings_display, Icons.Outlined.Tv),
+    DRIVING(R.string.settings_driving, Icons.Outlined.DirectionsCar),
+    STORAGE(R.string.settings_storage, Icons.Outlined.SdStorage),
+    BACKUP(R.string.settings_backup, Icons.Outlined.Backup),
+    LANGUAGE(R.string.settings_language, Icons.Outlined.Language),
+    DIAGNOSTICS(R.string.nav_diagnostics, Icons.Outlined.MonitorHeart),
+    ABOUT(R.string.settings_about, Icons.Outlined.Info),
 }
 
 @Composable
-fun SettingsScreen(onOpenDiagnostics: () -> Unit, initialSection: SettingsSection = SettingsSection.STORAGE) {
+fun SettingsScreen(onOpenDiagnostics: () -> Unit, initialSection: SettingsSection = SettingsSection.GENERAL) {
     var section by rememberSaveable { mutableStateOf(initialSection) }
     CarPanel(Modifier.fillMaxSize()) {
         ScreenHeader(stringResource(R.string.nav_settings), Icons.Outlined.Settings)
@@ -98,12 +100,10 @@ fun SettingsScreen(onOpenDiagnostics: () -> Unit, initialSection: SettingsSectio
                     SettingsSection.DISPLAY -> DisplayPane()
                     SettingsSection.DRIVING -> DrivingPane()
                     SettingsSection.LANGUAGE -> LanguagePane()
-                    SettingsSection.ABOUT -> AboutPane(onOpenDiagnostics)
-                    else -> Text(
-                        stringResource(R.string.placeholder_phase, "06"),
-                        style = MaterialTheme.typography.titleMedium,
-                        color = CarColors.TextSecondary,
-                    )
+                    SettingsSection.PLAYBACK -> PlaybackPane()
+                    SettingsSection.BACKUP -> BackupPane()
+                    SettingsSection.DIAGNOSTICS -> DiagnosticsPane(onOpenDiagnostics)
+                    SettingsSection.ABOUT -> AboutPane()
                 }
             }
         }
@@ -127,7 +127,7 @@ private fun SectionItem(section: SettingsSection, selected: Boolean, onClick: ()
         Text(
             stringResource(section.title),
             style = MaterialTheme.typography.titleSmall,
-            color = if (section.ready || selected) (if (selected) CarColors.OnPrimary else CarColors.Text) else CarColors.TextSecondary,
+            color = if (selected) CarColors.OnPrimary else CarColors.Text,
         )
     }
 }
@@ -172,25 +172,6 @@ private fun LanguagePane() {
                 Spacer(Modifier.width(20.dp))
                 Text(label, style = MaterialTheme.typography.titleMedium, color = CarColors.Text)
             }
-        }
-    }
-}
-
-@Composable
-private fun AboutPane(onOpenDiagnostics: () -> Unit) {
-    Column(Modifier.verticalScroll(rememberScrollState())) {
-        Text(stringResource(R.string.settings_about), style = MaterialTheme.typography.titleLarge, color = CarColors.Text)
-        Spacer(Modifier.height(12.dp))
-        KeyValueRow(stringResource(R.string.settings_version), BuildConfig.VERSION_NAME)
-        HorizontalDivider(Modifier.padding(vertical = 12.dp), color = CarColors.Border)
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Outlined.MonitorHeart, null, tint = CarColors.Text, modifier = Modifier.size(30.dp))
-            Spacer(Modifier.width(16.dp))
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.nav_diagnostics), style = MaterialTheme.typography.titleMedium, color = CarColors.Text)
-                Text(stringResource(R.string.settings_diagnostics_desc), style = MaterialTheme.typography.bodySmall, color = CarColors.TextSecondary)
-            }
-            CarButton(stringResource(R.string.action_open), onOpenDiagnostics, primary = true)
         }
     }
 }

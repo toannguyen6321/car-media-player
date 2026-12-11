@@ -24,6 +24,16 @@ import androidx.compose.material.icons.outlined.PowerSettingsNew
 import androidx.compose.material.icons.outlined.Brightness6
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.FormatSize
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import com.carmedia.player.data.settings.FontSize
+import com.carmedia.player.data.settings.StartupScreen
+import kotlin.math.roundToInt
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -73,11 +83,26 @@ class CarSettingsViewModel @Inject constructor(
     fun setDriving(on: Boolean) = driving.set(on)
 }
 
-/** P05-03 (AR-07, A7): start-up behaviour. Both off by default. */
+/** P05-03 (AR-07, A7) start-up behaviour, both off by default; P06-01 startup screen. */
 @Composable
 fun GeneralPane(vm: CarSettingsViewModel = hiltViewModel()) {
     val s by vm.settings.collectAsStateWithLifecycle()
     PaneColumn(R.string.settings_general) {
+        SettingRow(Icons.Outlined.Home, stringResource(R.string.set_startup), stringResource(R.string.set_startup_desc)) {
+            val label = @Composable { v: StartupScreen ->
+                stringResource(
+                    when (v) {
+                        StartupScreen.LAST -> R.string.startup_last
+                        StartupScreen.PLAYER -> R.string.startup_player
+                        StartupScreen.HOME -> R.string.nav_home
+                        StartupScreen.LIBRARY -> R.string.nav_library
+                    },
+                )
+            }
+            val options = StartupScreen.entries.map { v -> label(v) to { vm.update { it.copy(startupScreen = v) } } }
+            FilterDropdown(label(s.startupScreen), false, options)
+        }
+        Divider()
         ToggleRow(
             Icons.Outlined.PowerSettingsNew,
             stringResource(R.string.set_auto_boot),
@@ -91,16 +116,36 @@ fun GeneralPane(vm: CarSettingsViewModel = hiltViewModel()) {
             stringResource(R.string.set_auto_play_desc),
             s.autoPlayOnStart,
         ) { v -> vm.update { it.copy(autoPlayOnStart = v) } }
-        Divider()
-        Text(stringResource(R.string.placeholder_phase, "06"), style = MaterialTheme.typography.bodyMedium, color = CarColors.TextSecondary)
     }
 }
 
-/** P05-04 theme, P05-05 screen saver. */
+/** P05-04 theme, P05-05 screen saver, P06-01 (A4) in-app brightness and text size. */
 @Composable
 fun DisplayPane(vm: CarSettingsViewModel = hiltViewModel()) {
     val s by vm.settings.collectAsStateWithLifecycle()
     PaneColumn(R.string.settings_display) {
+        val auto = s.brightness == AppSettings.BRIGHTNESS_SYSTEM
+        SettingRow(Icons.Outlined.LightMode, stringResource(R.string.set_brightness), stringResource(R.string.set_brightness_desc)) {
+            TabButton(stringResource(R.string.brightness_system), if (auto) Icons.Outlined.CheckCircle else Icons.Outlined.Brightness6, auto, {
+                vm.update { it.copy(brightness = if (auto) 70 else AppSettings.BRIGHTNESS_SYSTEM) }
+            })
+        }
+        if (!auto) {
+            // Local slider state; persist when the finger lifts (DataStore write per frame is wasteful).
+            var value by remember(s.brightness) { mutableFloatStateOf(s.brightness.toFloat()) }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Slider(
+                    value = value,
+                    onValueChange = { value = it },
+                    onValueChangeFinished = { val v = value.roundToInt(); vm.update { it.copy(brightness = v) } },
+                    valueRange = 10f..100f,
+                    modifier = Modifier.weight(1f).padding(start = 48.dp),
+                    colors = SliderDefaults.colors(thumbColor = CarColors.Primary, activeTrackColor = CarColors.Primary, inactiveTrackColor = CarColors.Border),
+                )
+                Text("${value.roundToInt()}%", style = MaterialTheme.typography.titleSmall, color = CarColors.Text, modifier = Modifier.width(72.dp).padding(start = 16.dp))
+            }
+        }
+        Divider()
         SettingRow(Icons.Outlined.Palette, stringResource(R.string.set_theme), stringResource(R.string.set_theme_desc)) {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 listOf(
@@ -117,6 +162,16 @@ fun DisplayPane(vm: CarSettingsViewModel = hiltViewModel()) {
         SettingRow(Icons.Outlined.Bedtime, stringResource(R.string.set_screen_saver), stringResource(R.string.set_screen_saver_desc)) {
             val options = SAVER_MINUTES.map { m -> saverLabel(m) to { vm.update { it.copy(screenSaverMinutes = m) } } }
             FilterDropdown(saverLabel(s.screenSaverMinutes), s.screenSaverMinutes > 0, options)
+        }
+        Divider()
+        SettingRow(Icons.Outlined.FormatSize, stringResource(R.string.set_font_size), stringResource(R.string.set_font_size_desc)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                listOf(FontSize.SMALL to R.string.font_small, FontSize.MEDIUM to R.string.font_medium, FontSize.LARGE to R.string.font_large).forEach { (f, label) ->
+                    TabButton(stringResource(label), if (s.fontSize == f) Icons.Outlined.CheckCircle else Icons.Outlined.FormatSize, s.fontSize == f, {
+                        vm.update { it.copy(fontSize = f) }
+                    })
+                }
+            }
         }
     }
 }
@@ -149,7 +204,7 @@ private val SAVER_MINUTES = listOf(0, 1, 5, 10, 30)
 private val REST_HOURS = listOf(0, 1, 2, 3, 4)
 
 @Composable
-private fun PaneColumn(title: Int, content: @Composable () -> Unit) {
+internal fun PaneColumn(title: Int, content: @Composable () -> Unit) {
     Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(stringResource(title), style = MaterialTheme.typography.titleLarge, color = CarColors.Text)
         Spacer(Modifier.size(4.dp))
@@ -158,10 +213,10 @@ private fun PaneColumn(title: Int, content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun Divider() = HorizontalDivider(color = CarColors.Border)
+internal fun Divider() = HorizontalDivider(color = CarColors.Border)
 
 @Composable
-private fun SettingRow(icon: ImageVector, title: String, description: String?, trailing: @Composable () -> Unit) {
+internal fun SettingRow(icon: ImageVector, title: String, description: String?, trailing: @Composable () -> Unit) {
     Row(Modifier.fillMaxWidth().heightIn(min = 72.dp).padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         Icon(icon, null, tint = CarColors.Text, modifier = Modifier.size(30.dp))
         Spacer(Modifier.width(18.dp))
@@ -174,7 +229,7 @@ private fun SettingRow(icon: ImageVector, title: String, description: String?, t
 }
 
 @Composable
-private fun ToggleRow(icon: ImageVector, title: String, description: String?, checked: Boolean, onChange: (Boolean) -> Unit) =
+internal fun ToggleRow(icon: ImageVector, title: String, description: String?, checked: Boolean, onChange: (Boolean) -> Unit) =
     SettingRow(icon, title, description) {
         Switch(
             checked = checked,

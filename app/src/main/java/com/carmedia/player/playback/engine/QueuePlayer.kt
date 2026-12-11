@@ -25,15 +25,21 @@ class QueuePlayer(
 ) : ForwardingPlayer(exo) {
 
     private val listeners = CopyOnWriteArraySet<Player.Listener>()
+    private val wrapped = java.util.concurrent.ConcurrentHashMap<Player.Listener, Player.Listener>()
 
     override fun addListener(listener: Player.Listener) {
         listeners += listener
-        super.addListener(listener)
+        // ExoPlayer reports ITS commands (one item → no "next"), and ForwardingPlayer passes them on
+        // as-is: the session would then tell controllers Next/Previous are unavailable and
+        // MediaController silently drops seekToNext(). Report the queue's commands instead.
+        val w = CommandsListener(listener) { availableCommands }
+        wrapped[listener] = w
+        super.addListener(w)
     }
 
     override fun removeListener(listener: Player.Listener) {
         listeners -= listener
-        super.removeListener(listener)
+        wrapped.remove(listener)?.let { super.removeListener(it) }
     }
 
     override fun getAvailableCommands(): Player.Commands =
@@ -51,7 +57,9 @@ class QueuePlayer(
 
     override fun seekToNext() = coordinator.next()
     override fun seekToNextMediaItem() = coordinator.next()
-    override fun seekToPrevious() = coordinator.previous(allowRestart = true)
+    // User decision 2026-12-12: Previous always goes to the previous item, even mid-song (no
+    // "first press restarts the song"), for the on-screen button and the steering-wheel key alike.
+    override fun seekToPrevious() = coordinator.previous(allowRestart = false)
     override fun seekToPreviousMediaItem() = coordinator.previous(allowRestart = false)
 
     @Deprecated("Deprecated in Media3")

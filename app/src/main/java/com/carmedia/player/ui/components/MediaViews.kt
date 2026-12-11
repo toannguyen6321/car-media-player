@@ -64,6 +64,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil.compose.SubcomposeAsyncImage
 import com.carmedia.player.R
@@ -259,9 +260,13 @@ fun MediaGrid(
     menu: @Composable (Int, LibraryRow) -> List<MenuItem>,
     favorites: Set<Long> = emptySet(),
     key: (Int, LibraryRow) -> Any = { _, r -> r.id },
+    minCell: Dp = 210.dp,
+    highlight: (LibraryRow) -> Boolean = { false },
+    state: androidx.compose.foundation.lazy.grid.LazyGridState = androidx.compose.foundation.lazy.grid.rememberLazyGridState(),
 ) {
     LazyVerticalGrid(
-        columns = GridCells.Adaptive(210.dp),
+        state = state,
+        columns = GridCells.Adaptive(minCell),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
         contentPadding = PaddingValues(bottom = 8.dp),
@@ -270,7 +275,9 @@ fun MediaGrid(
             Column(
                 Modifier
                     .clip(RoundedCornerShape(Dimens.CornerSmall))
+                    .background(if (highlight(r)) CarColors.Primary.copy(alpha = 0.22f) else Color.Transparent)
                     .clickable { onPlay(index) }
+                    .padding(start = 10.dp, top = 10.dp, end = 10.dp, bottom = 6.dp) // title/thumb off the highlight edge
                     .alpha(if (r.available) 1f else 0.55f),
             ) {
                 MediaThumbnail(r, Modifier.fillMaxWidth().aspectRatio(16f / 9f), showBadges = true, favorite = r.id in favorites)
@@ -315,26 +322,33 @@ fun MediaListRow(
     favorite: Boolean = false,
     highlighted: Boolean = false,
     trailingText: String? = null,
+    /** Thumbnail width (16:9); null = titles only. */
+    thumbWidth: Dp? = 112.dp,
     leading: @Composable RowScope.() -> Unit = {},
 ) {
+    val large = (thumbWidth ?: 0.dp) > 150.dp
     Row(
         Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(Dimens.CornerSmall))
             .background(if (highlighted) CarColors.Primary.copy(alpha = 0.22f) else Color.Transparent)
             .clickable(onClick = onClick)
-            .padding(vertical = 4.dp, horizontal = 4.dp)
+            .padding(vertical = if (thumbWidth == null) 6.dp else 10.dp, horizontal = 6.dp)
             .alpha(if (r.available) 1f else 0.55f),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         leading()
-        MediaThumbnail(r, Modifier.size(width = 112.dp, height = 63.dp), showBadges = false)
-        Spacer(Modifier.width(16.dp))
+        if (thumbWidth != null) {
+            MediaThumbnail(r, Modifier.size(width = thumbWidth, height = thumbWidth * 9f / 16f), showBadges = large)
+            Spacer(Modifier.width(if (large) 24.dp else 16.dp))
+        } else {
+            Spacer(Modifier.width(12.dp))
+        }
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     displayTitle(r),
-                    style = MaterialTheme.typography.titleSmall,
+                    style = if (large || thumbWidth == null) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleSmall,
                     color = CarColors.Text,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,

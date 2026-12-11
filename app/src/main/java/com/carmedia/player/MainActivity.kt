@@ -2,7 +2,10 @@ package com.carmedia.player
 
 import android.os.Bundle
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import android.view.WindowManager
+import com.carmedia.player.data.settings.AppSettings
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.graphics.toArgb
@@ -48,10 +51,23 @@ class MainActivity : AppCompatActivity() {
             }
             val light = settings?.let { ThemeRules.isLight(it.theme, systemNight, hour) } ?: false
             SideEffect { applySystemBars(light) }
-            CarMediaTheme(light = light) {
+            val brightness = settings?.brightness
+            LaunchedEffect(brightness) { if (brightness != null) applyBrightness(brightness) }
+            CarMediaTheme(light = light, fontScale = settings?.fontSize?.scale ?: 1f) {
                 AppScaffold()
             }
         }
+    }
+
+    /** A4: window brightness only, the system setting is never changed. */
+    private fun applyBrightness(percent: Int) {
+        val attrs = window.attributes
+        attrs.screenBrightness = if (percent == AppSettings.BRIGHTNESS_SYSTEM) {
+            WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
+        } else {
+            percent.coerceIn(10, 100) / 100f
+        }
+        window.attributes = attrs
     }
 
     private fun applySystemBars(light: Boolean) {

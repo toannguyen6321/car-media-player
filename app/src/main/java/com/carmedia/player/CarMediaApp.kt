@@ -11,6 +11,7 @@ import com.carmedia.player.data.storage.StorageRegistry
 import com.carmedia.player.core.util.AppLog
 import com.carmedia.player.diagnostics.BootTracker
 import dagger.hilt.android.HiltAndroidApp
+import kotlinx.coroutines.flow.first
 import javax.inject.Inject
 
 @HiltAndroidApp
@@ -22,6 +23,7 @@ class CarMediaApp : Application(), ImageLoaderFactory {
     @Inject lateinit var metadataExtractor: MetadataExtractor
     @Inject lateinit var drivingMode: com.carmedia.player.ui.driving.DrivingMode
     @Inject lateinit var fileOpsReconciler: FileOpsReconciler
+    @Inject lateinit var settingsRepo: com.carmedia.player.data.settings.SettingsRepository
 
     override fun onCreate() {
         super.onCreate()
@@ -39,7 +41,11 @@ class CarMediaApp : Application(), ImageLoaderFactory {
     }
 
     /** P02-05: one image loader with the thumbnail fetcher and a 256 MB disk LRU. */
-    override fun newImageLoader(): ImageLoader = ThumbnailFetcher.imageLoader(this)
+    /** Settings › Lưu trữ › thumbnail cache size; a change applies at the next app start. */
+    override fun newImageLoader(): ImageLoader {
+        val mb = kotlinx.coroutines.runBlocking { settingsRepo.settings.first().thumbnailCacheMb }
+        return ThumbnailFetcher.imageLoader(this, mb)
+    }
 
     private companion object {
         const val TAG = "App"

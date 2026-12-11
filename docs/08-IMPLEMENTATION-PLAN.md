@@ -19,7 +19,7 @@ Ngày: 2026-12-05. Chi tiết hóa [05-DEVELOPMENT-ROADMAP](05-DEVELOPMENT-ROADM
 | A4 | Settings › Hiển thị | Độ sáng chỉ áp dụng trong app (window brightness), không đổi brightness hệ thống. "Thời gian tắt màn hình" → Screen saver của app (P1, mặc định off). Cỡ chữ Nhỏ/Vừa/Lớn = scale typography (P1). Hình nền tùy chỉnh → P2. Ô "Tỷ lệ hiển thị 16:10/4:3" **bỏ** vì ép tỷ lệ sẽ làm méo video (trái D5); thay bằng chế độ Fit/Zoom ở Settings › Phát media › Tỷ lệ khung hình. |
 | A5 | Settings › Phát media | "Lời bài hát", "Chất lượng phát mặc định" → bỏ (file local không có nhiều chất lượng; lyrics P2). "Chế độ phát mặc định" map vào repeat/shuffle khởi tạo. "Tỷ lệ khung hình" = Fit (mặc định) / Zoom theo D5. |
 | A6 | Lái xe & An toàn | Giữ: Driving Mode, giới hạn thao tác khi Driving Mode, duck chỉ đường, tạm dừng khi cuộc gọi (qua audio focus), nhắc nghỉ ngơi (timer theo thời gian app chạy, P1). |
-| A7 | Startup screen | Spec "last" là mặc định; mockup hiển thị dropdown (Trang chủ / Màn hình cuối / Thư viện…). "Tự động phát khi khởi động" mặc định **off**, chỉ play nếu trước đó đang play. |
+| A7 | Startup screen | Spec "last" là mặc định; mockup hiển thị dropdown (Trang chủ / Màn hình cuối / Thư viện…). "Tự động phát khi khởi động" ~~mặc định off~~ → **mặc định ON từ 2026-12-11 (người dùng quyết định)**, chỉ play nếu trước đó đang play. Thêm lựa chọn khởi động "Trình phát" và chế độ Trình phát là màn mặc định (xem changelog 2026-12-11). |
 | A8 | Yêu thích trong Playlist | Card "Yêu thích" ở màn Playlist là playlist ảo trỏ tới bảng favorites, không phải playlist thật. Icon favorite thống nhất là ♥ (File Manager mockup dùng ☆ → sửa thành ♥). |
 | A9 | DI / versions | Hilt. Version Kotlin/AGP/Compose BOM/Media3/Room chốt 1 lần ở P00-01 trong `gradle/libs.versions.toml`. |
 
@@ -154,6 +154,8 @@ Trạng thái 2026-12-05: P05-01..05 đã có source (0.5.0-phase05); unit + ins
 | P06-04 | Performance: 10k/50k scan, search <300ms, PSS, startup; 24h soak | T24 |
 | P06-05 | Release signing (keystore ngoài repo), versionCode, R8/minify, APK release | README |
 | P06-06 | Full regression T01–T26, cập nhật changelog | Test plan |
+
+Trạng thái 2026-12-11: P06-01, P06-02, P06-05 đã có source; P06-03 (migration test có sẵn, schema vẫn v2) và P06-04 (đo tìm kiếm 10k trên emulator) làm một phần. **Còn thiếu:** tạo keystore release thật, 50k file, PSS/startup, soak 24h, regression T01–T26 trên head unit.
 
 ## 5. Thứ tự và phụ thuộc
 P00 → P01 → P02 → P03 → P04 → P05 → P06. Có thể làm song song P03-01/02 (UI tĩnh với fake repository) trong lúc P02 hoàn thiện. P01-03/04 (queue) viết test-first vì là logic rủi ro nhất. Không ước lượng lịch trước khi có kết quả spike P00.

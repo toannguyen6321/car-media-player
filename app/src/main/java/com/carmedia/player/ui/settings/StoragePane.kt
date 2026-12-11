@@ -154,6 +154,9 @@ fun StoragePane(vm: StorageSettingsViewModel = hiltViewModel()) {
         excluded.forEach { d ->
             Line(Icons.Outlined.Block, d.relativePath, labelById[d.storageId] ?: "", onRemove = { vm.removeExcluded(d) })
         }
+
+        HorizontalDivider(Modifier.padding(vertical = 6.dp), color = CarColors.Border)
+        LibraryCacheSection()
     }
 }
 

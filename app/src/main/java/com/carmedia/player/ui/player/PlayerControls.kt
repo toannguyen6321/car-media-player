@@ -14,12 +14,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Movie
 import androidx.compose.material.icons.outlined.MusicNote
 import androidx.compose.material.icons.outlined.Repeat
 import androidx.compose.material.icons.outlined.RepeatOne
 import androidx.compose.material.icons.outlined.Shuffle
 import androidx.compose.material.icons.outlined.Speed
+import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.SkipNext
@@ -53,6 +55,7 @@ import com.carmedia.player.data.metadata.MediaThumb
 import com.carmedia.player.playback.queue.RepeatMode
 import com.carmedia.player.playback.session.PlayerUiState
 import com.carmedia.player.ui.components.CarIconButton
+import com.carmedia.player.ui.components.WithHint
 import com.carmedia.player.ui.components.formatDuration
 import com.carmedia.player.ui.theme.CarColors
 import com.carmedia.player.ui.theme.Dimens
@@ -123,53 +126,95 @@ data class TransportActions(
 @Composable
 fun PlayPauseButton(p: PlayerUiState, onClick: () -> Unit, size: Dp, enabled: Boolean = true) {
     val playing = p.playWhenReady && p.hasMedia
-    Box(
-        Modifier
-            .size(size)
-            .clip(CircleShape)
-            .background(CarColors.Background.copy(alpha = 0.6f))
-            .border(2.dp, if (enabled) CarColors.Primary else CarColors.Border, CircleShape),
-        contentAlignment = Alignment.Center,
-    ) {
-        CarIconButton(
-            if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-            stringResource(if (playing) R.string.cd_pause else R.string.cd_play),
-            onClick,
-            size = size,
-            iconSize = size * 0.55f,
-            tint = CarColors.Active,
-            enabled = enabled,
-        )
+    WithHint(stringResource(if (playing) R.string.hint_playing else R.string.hint_paused)) { hint ->
+        // Rounded square filled with the primary colour (2026-12-12: the big outlined circle was
+        // too heavy next to the other buttons).
+        val shape = RoundedCornerShape(size * 0.28f)
+        Box(
+            Modifier
+                .size(size)
+                .clip(shape)
+                .background(if (enabled) CarColors.Primary else CarColors.Border),
+            contentAlignment = Alignment.Center,
+        ) {
+            CarIconButton(
+                if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                stringResource(if (playing) R.string.cd_pause else R.string.cd_play),
+                { onClick(); hint() },
+                size = size,
+                iconSize = size * 0.6f,
+                tint = CarColors.OnPrimary,
+                enabled = enabled,
+            )
+        }
     }
 }
 
 @Composable
-fun ShuffleButton(p: PlayerUiState, onClick: () -> Unit, iconSize: Dp = 30.dp, enabled: Boolean = true) =
-    CarIconButton(
-        Icons.Outlined.Shuffle,
-        stringResource(R.string.cd_shuffle),
-        onClick,
-        iconSize = iconSize,
-        tint = if (p.shuffleEnabled) CarColors.Active else CarColors.Text,
-        enabled = enabled,
-    )
+fun ShuffleButton(p: PlayerUiState, onClick: () -> Unit, iconSize: Dp = 30.dp, enabled: Boolean = true, tint: Color = CarColors.Text) =
+    WithHint(stringResource(if (p.shuffleEnabled) R.string.hint_shuffle_on else R.string.hint_shuffle_off)) { hint ->
+        CarIconButton(
+            Icons.Outlined.Shuffle,
+            stringResource(R.string.cd_shuffle),
+            { onClick(); hint() },
+            iconSize = iconSize,
+            tint = if (p.shuffleEnabled) CarColors.Active else tint,
+            enabled = enabled,
+        )
+    }
 
 @Composable
-fun RepeatButton(p: PlayerUiState, onClick: () -> Unit, iconSize: Dp = 30.dp, enabled: Boolean = true) =
-    CarIconButton(
-        if (p.repeatMode == RepeatMode.ONE) Icons.Outlined.RepeatOne else Icons.Outlined.Repeat,
+fun RepeatButton(p: PlayerUiState, onClick: () -> Unit, iconSize: Dp = 30.dp, enabled: Boolean = true, tint: Color = CarColors.Text) =
+    WithHint(
         stringResource(
             when (p.repeatMode) {
-                RepeatMode.OFF -> R.string.cd_repeat
-                RepeatMode.ALL -> R.string.cd_repeat_all
-                RepeatMode.ONE -> R.string.cd_repeat_one
+                RepeatMode.OFF -> R.string.hint_repeat_off
+                RepeatMode.ALL -> R.string.hint_repeat_all
+                RepeatMode.ONE -> R.string.hint_repeat_one
             },
         ),
-        onClick,
-        iconSize = iconSize,
-        tint = if (p.repeatMode != RepeatMode.OFF) CarColors.Active else CarColors.Text,
-        enabled = enabled,
-    )
+    ) { hint ->
+        CarIconButton(
+            if (p.repeatMode == RepeatMode.ONE) Icons.Outlined.RepeatOne else Icons.Outlined.Repeat,
+            stringResource(
+                when (p.repeatMode) {
+                    RepeatMode.OFF -> R.string.cd_repeat
+                    RepeatMode.ALL -> R.string.cd_repeat_all
+                    RepeatMode.ONE -> R.string.cd_repeat_one
+                },
+            ),
+            { onClick(); hint() },
+            iconSize = iconSize,
+            tint = if (p.repeatMode != RepeatMode.OFF) CarColors.Active else tint,
+            enabled = enabled,
+        )
+    }
+
+@Composable
+fun PreviousButton(onClick: () -> Unit, size: Dp = Dimens.TouchLarge, iconSize: Dp = 40.dp, enabled: Boolean = true, tint: Color = CarColors.Text) =
+    WithHint(stringResource(R.string.cd_previous)) { hint ->
+        CarIconButton(Icons.Rounded.SkipPrevious, stringResource(R.string.cd_previous), { onClick(); hint() }, size = size, iconSize = iconSize, tint = tint, enabled = enabled)
+    }
+
+@Composable
+fun NextButton(onClick: () -> Unit, size: Dp = Dimens.TouchLarge, iconSize: Dp = 40.dp, enabled: Boolean = true, tint: Color = CarColors.Text) =
+    WithHint(stringResource(R.string.cd_next)) { hint ->
+        CarIconButton(Icons.Rounded.SkipNext, stringResource(R.string.cd_next), { onClick(); hint() }, size = size, iconSize = iconSize, tint = tint, enabled = enabled)
+    }
+
+/** Heart: shows whether the current item is a favorite; tap toggles it. */
+@Composable
+fun FavoriteButton(favorite: Boolean, onClick: () -> Unit, iconSize: Dp = 30.dp, enabled: Boolean = true, tint: Color = CarColors.Text) =
+    WithHint(stringResource(if (favorite) R.string.hint_favorite_on else R.string.hint_favorite_off)) { hint ->
+        CarIconButton(
+            if (favorite) Icons.Rounded.Favorite else Icons.Outlined.FavoriteBorder,
+            stringResource(if (favorite) R.string.cd_unfavorite else R.string.cd_favorite),
+            { onClick(); hint() },
+            iconSize = iconSize,
+            tint = if (favorite) CarColors.Favorite else tint,
+            enabled = enabled,
+        )
+    }
 
 /** Shuffle · Previous · Play/Pause · Next · Repeat, evenly spread (audio.png). */
 @Composable
@@ -183,9 +228,9 @@ fun TransportRow(
 ) {
     Row(modifier, horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
         ShuffleButton(p, actions.shuffle, iconSize = iconSize * 0.85f, enabled = enabled)
-        CarIconButton(Icons.Rounded.SkipPrevious, stringResource(R.string.cd_previous), actions.previous, size = Dimens.TouchLarge, iconSize = iconSize, enabled = enabled)
+        PreviousButton(actions.previous, iconSize = iconSize, enabled = enabled)
         PlayPauseButton(p, actions.playPause, playSize, enabled)
-        CarIconButton(Icons.Rounded.SkipNext, stringResource(R.string.cd_next), actions.next, size = Dimens.TouchLarge, iconSize = iconSize, enabled = enabled)
+        NextButton(actions.next, iconSize = iconSize, enabled = enabled)
         RepeatButton(p, actions.repeat, iconSize = iconSize * 0.85f, enabled = enabled)
     }
 }

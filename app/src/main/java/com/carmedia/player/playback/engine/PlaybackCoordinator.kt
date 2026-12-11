@@ -223,7 +223,10 @@ class PlaybackCoordinator(
         load(entry, 0, playWhenReady = exo.playWhenReady)
     }
 
-    /** [allowRestart]: Previous restarts the current item when more than 3s in (standard behaviour). */
+    /**
+     * [allowRestart]: restart the current item when more than 3s in. No longer used by the player
+     * (Previous always changes item since 2026-12-12); with no previous item it restarts this one.
+     */
     fun previous(allowRestart: Boolean) {
         errors.reset()
         val loaded = exo.currentMediaItem != null
@@ -275,9 +278,11 @@ class PlaybackCoordinator(
 
     // ---- restore (AR-06..09) ----
 
-    fun restore() {
+    /** [loadSettings] must return the persisted settings, not the StateFlow's default (auto-play is on by default). */
+    fun restore(loadSettings: suspend () -> AppSettings = { settings.value }) {
         restoreJob = scope.launch {
             sessionState.publishStatus(PlaybackStatus.Restoring)
+            val prefs = loadSettings()
             val saved = runCatching { repository.load() }
                 .onFailure { AppLog.e(TAG, "Restore failed", it) }
                 .getOrNull()
@@ -293,17 +298,36 @@ class PlaybackCoordinator(
                 saved.state.shuffleEnabled,
                 saved.state.repeatMode,
             )
-            restoredPositionMs = if (settings.value.exactResume) saved.state.positionMs else 0
+            restoredPositionMs = if (prefs.exactResume) saved.state.positionMs else 0
             publishQueue()
             modesListener?.invoke(true, true)
 
-            val entry = queue.current ?: return@launch
+            var entry = queue.current ?: return@launch
             val item = media[entry.mediaId]
             AppLog.i(TAG, "Restoring entry ${entry.entryId} (${item?.title}) at ${restoredPositionMs}ms, saved playWhenReady=${saved.state.playWhenReady}")
-            if (item != null && !waitForSource(item)) return@launch
+            when (if (item == null) SourceWait.MISSING else waitForSource(item)) {
+                SourceWait.READY -> Unit
+                SourceWait.CANCELLED -> return@launch
+                SourceWait.MISSING -> {
+                    // The file was deleted (its volume is mounted) or its row is gone: continue with
+                    // the next readable entry from the start, instead of waiting forever.
+                    val next = nextReadableEntry()
+                    AppLog.i(TAG, "Restored item missing; continuing with ${next?.let { media[it.mediaId]?.title }}")
+                    if (next == null) {
+                        sessionState.publishStatus(PlaybackStatus.Error(item?.title ?: "", allFailed = true))
+                        restoreJob = null
+                        return@launch
+                    }
+                    queue.select(next.entryId)
+                    publishQueue()
+                    entry = next
+                    restoredPositionMs = 0
+                }
+            }
 
-            // Never auto-play unless the user opted in and playback was running (A7, AR).
-            val autoPlay = settings.value.autoPlayOnStart && saved.state.playWhenReady
+            // Resume playing only if it was playing when the app/car stopped (never after a pause or a
+            // permanent focus loss, AR) and the setting is on (default on since 2026-12-11).
+            val autoPlay = prefs.autoPlayOnStart && saved.state.playWhenReady
             sessionState.publishStatus(PlaybackStatus.Idle)
             restoreJob = null
             load(entry, restoredPositionMs, autoPlay)
@@ -312,12 +336,31 @@ class PlaybackCoordinator(
 
     private var restoredPositionMs = 0L
 
-    /** True once readable; keeps waiting (slower) after the 30s budget, until cancelled. */
-    private suspend fun waitForSource(item: QueueMedia): Boolean {
+    private enum class SourceWait { READY, MISSING, CANCELLED }
+
+    /** Entries after the current one (play order) whose file can be read now. */
+    private suspend fun nextReadableEntry(): QueueEntry? {
+        val candidates = ArrayList<QueueEntry>()
+        queue.nextMatching { candidates += it; false }
+        return candidates.firstOrNull { e -> media[e.mediaId]?.let { availability.isReadable(it.uri) } == true }
+    }
+
+    /**
+     * READY once readable. While the volume is not mounted keep waiting (slower after the 30s
+     * budget, AR-08/09). If the volume IS mounted but the file stays unreadable, it was deleted:
+     * MISSING (checked twice, a just-mounted volume may need a moment).
+     */
+    private suspend fun waitForSource(item: QueueMedia): SourceWait {
         val started = System.currentTimeMillis()
         var timedOut = false
+        var missingChecks = 0
         while (scope.isActive) {
-            if (availability.isReadable(item.uri)) return true
+            if (availability.isReadable(item.uri)) return SourceWait.READY
+            if (item.storageId in availableStorages.value) {
+                if (++missingChecks >= 2) return SourceWait.MISSING
+            } else {
+                missingChecks = 0
+            }
             val elapsed = System.currentTimeMillis() - started
             if (!timedOut && elapsed >= MOUNT_WAIT_MS) {
                 timedOut = true
@@ -326,7 +369,7 @@ class PlaybackCoordinator(
             sessionState.publishStatus(PlaybackStatus.WaitingForSource(item.title, timedOut))
             delay(if (timedOut) 5_000 else 1_000)
         }
-        return false
+        return SourceWait.CANCELLED
     }
 
     private fun restoring() = restoreJob?.isActive == true

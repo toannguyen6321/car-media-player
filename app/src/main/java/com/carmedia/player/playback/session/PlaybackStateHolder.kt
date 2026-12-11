@@ -155,6 +155,15 @@ class PlaybackStateHolder @Inject constructor(
     fun seekTo(positionMs: Long) = withController { it.seekTo(positionMs) }
     fun toggleShuffle() = withController { it.shuffleModeEnabled = !it.shuffleModeEnabled }
 
+    /**
+     * P06-01 (A5): Settings › Phát media › Chế độ phát. It is the queue's own repeat/shuffle (saved in
+     * playback_state and kept for the next queue), not a second setting that could disagree with it.
+     */
+    fun setPlayMode(repeatMode: Int, shuffle: Boolean) = withController {
+        it.shuffleModeEnabled = shuffle
+        it.repeatMode = repeatMode
+    }
+
     /** OFF -> ALL -> ONE -> OFF, like the mockup's repeat button. */
     fun cycleRepeat() = withController {
         it.repeatMode = when (RepeatMode.fromMedia3(it.repeatMode)) {

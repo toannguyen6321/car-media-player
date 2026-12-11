@@ -8,6 +8,7 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -31,11 +32,16 @@ class SettingsRepositoryTest {
         assertEquals(PlayerLayout.SPLIT, s.playerLayout)
         assertEquals(VideoScale.FIT, s.videoScale) // PB-20
         assertFalse(s.autoBoot) // AR-07 opt-in
-        assertFalse(s.autoPlayOnStart) // A7
+        assertTrue(s.autoPlayOnStart) // user decision 2026-12-11 (was off, A7): resume only if it was playing
+        assertEquals(UiMode.PLAYER, s.lastMode)
+        assertFalse(s.lastNowPlayingOpen)
         assertEquals(0, s.screenSaverMinutes) // screen saver off by default (docs/02)
         assertEquals(2, s.restReminderHours) // A6
         assertFalse(s.drivingModeOnStart) // D2: manual
         assertEquals(256, s.thumbnailCacheMb)
+        assertEquals(FontSize.MEDIUM, s.fontSize)
+        assertEquals(AppSettings.BRIGHTNESS_SYSTEM, s.brightness) // A4: follow the device
+        assertEquals(null, s.lastRoute)
     }
 
     @Test fun updatePersists() = scope.runTest {
@@ -45,5 +51,16 @@ class SettingsRepositoryTest {
         assertEquals(VideoScale.ZOOM, s.videoScale)
         assertEquals(PlayerLayout.MINI, s.playerLayout)
         assertEquals(ThemeMode.DARK, s.theme)
+    }
+
+    @Test fun lastRouteCanBeClearedAgain() = scope.runTest {
+        val r = repo()
+        r.update { it.copy(lastRoute = "library", fontSize = FontSize.LARGE, brightness = 60) }
+        assertEquals("library", r.settings.first().lastRoute)
+        r.update { it.copy(lastRoute = null) }
+        val s = r.settings.first()
+        assertEquals(null, s.lastRoute)
+        assertEquals(FontSize.LARGE, s.fontSize)
+        assertEquals(60, s.brightness)
     }
 }

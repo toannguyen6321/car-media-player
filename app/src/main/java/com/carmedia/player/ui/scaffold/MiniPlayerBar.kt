@@ -39,10 +39,14 @@ import com.carmedia.player.R
 import com.carmedia.player.core.model.MediaType
 import com.carmedia.player.ui.components.CarIconButton
 import com.carmedia.player.ui.player.LocalVideoSurface
+import com.carmedia.player.ui.components.LocalAppSettings
 import com.carmedia.player.ui.player.MediaArt
 import com.carmedia.player.ui.player.NowPlayingUi
 import com.carmedia.player.ui.player.NowPlayingViewModel
 import com.carmedia.player.ui.player.PlayPauseButton
+import com.carmedia.player.ui.player.FavoriteButton
+import com.carmedia.player.ui.player.NextButton
+import com.carmedia.player.ui.player.PreviousButton
 import com.carmedia.player.ui.player.RepeatButton
 import com.carmedia.player.ui.player.SeekBar
 import com.carmedia.player.ui.player.ShuffleButton
@@ -81,7 +85,8 @@ fun MiniPlayerBar(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 val thumb = Modifier.size(width = if (isVideo) 114.dp else 64.dp, height = 64.dp).clip(RoundedCornerShape(Dimens.CornerSmall))
-                if (isVideo && p.hasMedia) {
+                // docs/02 "live mini": the setting can swap the live video for its thumbnail.
+                if (isVideo && p.hasMedia && LocalAppSettings.current.liveMiniVideo) {
                     VideoSlot(SlotPriority.MINI, p.videoWidth, p.videoHeight, thumb) {
                         MediaArt(ui.current?.uri, MediaType.VIDEO, Modifier.fillMaxSize(), iconSize = 32.dp)
                     }
@@ -102,12 +107,14 @@ fun MiniPlayerBar(
                     Text(subtitle, style = MaterialTheme.typography.bodySmall, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (!compact) ShuffleButton(p, vm.actions.shuffle, enabled = enabled)
-                CarIconButton(Icons.Rounded.SkipPrevious, stringResource(R.string.cd_previous), vm.actions.previous, iconSize = 40.dp, enabled = enabled)
-                PlayPauseButton(p, vm.actions.playPause, Dimens.TouchLarge, enabled)
-                CarIconButton(Icons.Rounded.SkipNext, stringResource(R.string.cd_next), vm.actions.next, iconSize = 40.dp, enabled = enabled)
-                if (!compact) RepeatButton(p, vm.actions.repeat, enabled = enabled)
+            // 2026-12-12: larger icons, more room between them, a smaller (square) Play.
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(if (compact) 4.dp else 16.dp)) {
+                FavoriteButton(ui.favorite, vm::toggleFavorite, iconSize = 36.dp, enabled = enabled && ui.media != null)
+                if (!compact) ShuffleButton(p, vm.actions.shuffle, iconSize = 36.dp, enabled = enabled)
+                PreviousButton(vm.actions.previous, size = Dimens.TouchMin, iconSize = 48.dp, enabled = enabled)
+                PlayPauseButton(p, vm.actions.playPause, 64.dp, enabled)
+                NextButton(vm.actions.next, size = Dimens.TouchMin, iconSize = 48.dp, enabled = enabled)
+                if (!compact) RepeatButton(p, vm.actions.repeat, iconSize = 36.dp, enabled = enabled)
             }
             if (!compact) {
                 Spacer(Modifier.width(24.dp))
