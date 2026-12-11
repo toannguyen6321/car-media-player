@@ -24,7 +24,7 @@ android {
         resourceConfigurations += listOf("en", "vi")
     }
 
-    // P06-05: release key lives OUTSIDE the repo. keystore.properties (git-ignored) or the file named
+    // P06-05: release key is git-ignored (project root, never committed). keystore.properties (git-ignored) or the file named
     // by CMP_KEYSTORE_PROPERTIES holds storeFile/storePassword/keyAlias/keyPassword. Always sign
     // updates with the same key, or Android refuses to install over the existing app and its DB.
     val keystoreProps = (System.getenv("CMP_KEYSTORE_PROPERTIES")?.let(::file) ?: rootProject.file("keystore.properties"))
@@ -33,7 +33,8 @@ android {
     signingConfigs {
         if (keystoreProps != null) {
             create("release") {
-                storeFile = file(keystoreProps.getProperty("storeFile"))
+                // Relative paths are from the project root (where keystore.properties sits).
+                storeFile = rootProject.file(keystoreProps.getProperty("storeFile"))
                 storePassword = keystoreProps.getProperty("storePassword")
                 keyAlias = keystoreProps.getProperty("keyAlias")
                 keyPassword = keystoreProps.getProperty("keyPassword")

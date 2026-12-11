@@ -1,1 +1,2 @@
 - [Two-machine workflow](two-machine-workflow.md) — home/office sync via GitHub, session+memory snapshot in .claude-session/
+- [Release keystore](release-keystore.md) — 50-year release key in project root (git-ignored), never commit; copy manually to the other machine
