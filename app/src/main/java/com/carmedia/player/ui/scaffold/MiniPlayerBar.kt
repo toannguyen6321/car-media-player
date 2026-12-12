@@ -107,12 +107,12 @@ fun MiniPlayerBar(
                     Text(subtitle, style = MaterialTheme.typography.bodySmall, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
-            // 2026-12-12: larger icons, more room between them, a smaller (square) Play.
+            // 2026-12-12: larger icons, more room between them; Play is icon-only like Previous/Next.
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(if (compact) 4.dp else 16.dp)) {
                 FavoriteButton(ui.favorite, vm::toggleFavorite, iconSize = 36.dp, enabled = enabled && ui.media != null)
                 if (!compact) ShuffleButton(p, vm.actions.shuffle, iconSize = 36.dp, enabled = enabled)
                 PreviousButton(vm.actions.previous, size = Dimens.TouchMin, iconSize = 48.dp, enabled = enabled)
-                PlayPauseButton(p, vm.actions.playPause, 64.dp, enabled)
+                PlayPauseButton(p, vm.actions.playPause, Dimens.TouchMin, enabled, iconSize = 48.dp)
                 NextButton(vm.actions.next, size = Dimens.TouchMin, iconSize = 48.dp, enabled = enabled)
                 if (!compact) RepeatButton(p, vm.actions.repeat, iconSize = 36.dp, enabled = enabled)
             }

@@ -99,7 +99,7 @@ fun SeekBar(
     }
     if (timesBeside) {
         Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            Text(formatDuration(shown), style = MaterialTheme.typography.labelLarge, color = timeColor)
+            Text(formatDuration(shown, withHours = duration >= 3_600_000), style = MaterialTheme.typography.labelLarge, color = timeColor)
             slider(Modifier.weight(1f))
             Text(formatDuration(duration), style = MaterialTheme.typography.labelLarge, color = timeColor)
         }
@@ -107,7 +107,7 @@ fun SeekBar(
         Column(modifier) {
             slider(Modifier)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(formatDuration(shown), style = MaterialTheme.typography.labelSmall, color = timeColor)
+                Text(formatDuration(shown, withHours = duration >= 3_600_000), style = MaterialTheme.typography.labelSmall, color = timeColor)
                 Text(formatDuration(duration), style = MaterialTheme.typography.labelSmall, color = timeColor)
             }
         }
@@ -123,29 +123,41 @@ data class TransportActions(
     val repeat: () -> Unit,
 )
 
+/**
+ * Play/Pause. Default (2026-12-12 car test): icon only, same size/colour as Previous/Next — pass
+ * the same [size]/[iconSize] as those. [filled] keeps the primary-coloured square (Driving Mode).
+ */
 @Composable
-fun PlayPauseButton(p: PlayerUiState, onClick: () -> Unit, size: Dp, enabled: Boolean = true) {
+fun PlayPauseButton(
+    p: PlayerUiState,
+    onClick: () -> Unit,
+    size: Dp,
+    enabled: Boolean = true,
+    iconSize: Dp = size * 0.6f,
+    tint: Color = CarColors.Text,
+    filled: Boolean = false,
+) {
     val playing = p.playWhenReady && p.hasMedia
     WithHint(stringResource(if (playing) R.string.hint_playing else R.string.hint_paused)) { hint ->
-        // Rounded square filled with the primary colour (2026-12-12: the big outlined circle was
-        // too heavy next to the other buttons).
-        val shape = RoundedCornerShape(size * 0.28f)
-        Box(
-            Modifier
-                .size(size)
-                .clip(shape)
-                .background(if (enabled) CarColors.Primary else CarColors.Border),
-            contentAlignment = Alignment.Center,
-        ) {
+        val button = @Composable {
             CarIconButton(
                 if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
                 stringResource(if (playing) R.string.cd_pause else R.string.cd_play),
                 { onClick(); hint() },
                 size = size,
-                iconSize = size * 0.6f,
-                tint = CarColors.OnPrimary,
+                iconSize = iconSize,
+                tint = if (filled) CarColors.OnPrimary else tint,
                 enabled = enabled,
             )
+        }
+        if (!filled) {
+            button()
+        } else {
+            val shape = RoundedCornerShape(size * 0.28f)
+            Box(
+                Modifier.size(size).clip(shape).background(if (enabled) CarColors.Primary else CarColors.Border),
+                contentAlignment = Alignment.Center,
+            ) { button() }
         }
     }
 }
@@ -222,14 +234,13 @@ fun TransportRow(
     p: PlayerUiState,
     actions: TransportActions,
     modifier: Modifier = Modifier,
-    playSize: Dp = Dimens.TouchLarge,
     iconSize: Dp = 40.dp,
     enabled: Boolean = true,
 ) {
     Row(modifier, horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
         ShuffleButton(p, actions.shuffle, iconSize = iconSize * 0.85f, enabled = enabled)
         PreviousButton(actions.previous, iconSize = iconSize, enabled = enabled)
-        PlayPauseButton(p, actions.playPause, playSize, enabled)
+        PlayPauseButton(p, actions.playPause, Dimens.TouchLarge, enabled, iconSize = iconSize)
         NextButton(actions.next, iconSize = iconSize, enabled = enabled)
         RepeatButton(p, actions.repeat, iconSize = iconSize * 0.85f, enabled = enabled)
     }

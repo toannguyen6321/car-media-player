@@ -1,4 +1,20 @@
 # Changelog
+## 2026-12-12 (4) — Nút Phát đồng bộ, phiên bản 1.0.0, icon app mới
+- Nút Phát/Tạm dừng **chỉ còn icon, cùng cỡ và màu với Trước/Sau** ở thanh phát mini (màn Danh sách và màn Quản lý), màn Phát, màn Audio/Video. Riêng màn Lái xe giữ nút vuông nền xanh lớn cho dễ bấm khi lái.
+- Phiên bản: `1.0.0` (versionCode 8), thay `0.6.0-phase06` — hiện ở Cài đặt › Thông tin, top bar, báo cáo chẩn đoán, tệp sao lưu.
+- Thời lượng: tệp ≥ 1 giờ hiện `hh:mm:ss` (vd. `01:20:00`, trước là `1:20:00`), ngắn hơn giữ `mm:ss`; vị trí phát của tệp dài cũng hiện có giờ (`00:45:12 / 01:20:00`) ở thanh tua và màn Lái xe, không đổi định dạng/độ rộng khi qua mốc 1 giờ. Thêm `FormatDurationTest`.
+- Icon app mới (adaptive): nút Play bo góc + 2 vạch sóng âm màu trắng trên nền gradient xanh (#3D7BF5 → #1B3F9E); có lớp monochrome cho icon theo chủ đề (Android 13+).
+## 2026-12-12 (3) — Góp ý sau lần thử trên xe: cỡ chữ, tab, âm lượng, thanh hệ thống, đồng hồ
+- Đặt tên màn hình: **màn Danh sách** (`PlayerModeScreen`, chọn bài theo tab), **màn Phát** (`FullscreenPlayer`, phát toàn màn hình), **màn Quản lý** (giao diện rail).
+- Cỡ chữ: Nhỏ 0,72 / Vừa (mặc định) 0,82 / Lớn 0,95 (trước 0,9 / 1,0 / 1,15) — Vừa mới nhỏ hơn Nhỏ cũ.
+- Màn Danh sách: tab trên cùng bớt đệm (10dp), icon 32dp (trước 24dp), chữ nhỏ hơn (`labelMedium`).
+- Màn Phát:
+  - Vuốt dọc nửa phải = **âm lượng thiết bị** (luồng nhạc của hệ thống) và hiện **bảng âm lượng của hệ thống** như khi bấm phím âm lượng; nửa màn hình = toàn dải. Thử `adjustSuggestedStreamVolume` (đi qua media session, bất đồng bộ) thì bị rơi/đảo nấc khi vuốt nhanh nên giữ cách đặt trực tiếp `setStreamVolume`. Emulator: vuốt 200px lên/xuống đổi đều ~5/15 nấc, đúng chiều.
+  - Vuốt từ mép trên/dưới: thanh hệ thống hiện hẳn (immersive không "transient"), cửa sổ co lại nên lớp điều khiển tự dịch lên/xuống không bị che; lớp điều khiển tự hiện khi thanh hệ thống hiện, và thanh hệ thống ẩn lại khi lớp điều khiển ẩn.
+  - Nút Phát/Tạm dừng chỉ còn icon (bỏ nền xanh).
+  - Nút Vừa khung/Phóng to (video) có chữ bên cạnh và nhãn khi bấm. Ghi chú: video 16:9 trên màn 16:9 thì hai chế độ trông giống nhau.
+  - Đồng hồ 24h (HH:mm) luôn hiện ở góc trên bên phải.
+- Test: build + unit test đạt; emulator 1920×1080: tab mới, đồng hồ, nút Phát chỉ icon, nút Vừa khung có chữ, vuốt từ mép dưới → thanh hệ thống hiện và điều khiển dịch lên trên thanh điều hướng. Chưa thử trên xe.
 ## 2026-12-12 (2) — Chuyển bài không méo hình, Previous chuyển bài ngay, nút điều khiển
 - **Video không còn bị kéo méo khi chuyển bài (PB-20)**, nhất là vào/ra video dọc. Trước đây giữa hai bài, kích thước video tạm là "chưa biết", khung video bị kéo kín khung chứa trong khi TextureView còn giữ khung cuối của bài cũ (hoặc khung đầu bài mới chưa có kích thước). Giờ `VideoSurfaceHost` nhớ kích thước của khung **đang hiển thị**. Lúc chuyển bài, khung cuối được chụp lại và hiện đúng tỷ lệ cũ, phủ lên TextureView. Chỉ khi bài mới đã vẽ khung đầu **và** báo kích thước thì mới bỏ lớp phủ và đổi tỷ lệ; có chốt an toàn 1s. Quay màn hình emulator (10 khung/giây) vào/ra video dọc: không còn khung méo. Lưu ý kỹ thuật: không được ẩn TextureView (alpha 0) — view không được vẽ thì không lấy khung ra, bộ giải mã treo và trình phát kẹt BUFFERING (đã gặp, phải khởi động lại `media.codec` của emulator).
 - **Previous luôn chuyển sang bài trước** (quyết định người dùng), kể cả khi bài đang phát được một đoạn; trước đây lần bấm đầu chỉ tua về đầu bài nếu đã quá 3s. Áp dụng cho nút trên màn hình và phím vô lăng. Không còn bài trước (đầu hàng đợi, không lặp) thì tua về đầu bài. Next vốn đã chuyển ngay.

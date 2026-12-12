@@ -6,6 +6,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import android.view.WindowManager
 import com.carmedia.player.data.settings.AppSettings
+import com.carmedia.player.data.settings.FontSize
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.graphics.toArgb
@@ -53,7 +54,7 @@ class MainActivity : AppCompatActivity() {
             SideEffect { applySystemBars(light) }
             val brightness = settings?.brightness
             LaunchedEffect(brightness) { if (brightness != null) applyBrightness(brightness) }
-            CarMediaTheme(light = light, fontScale = settings?.fontSize?.scale ?: 1f) {
+            CarMediaTheme(light = light, fontScale = (settings?.fontSize ?: FontSize.MEDIUM).scale) {
                 AppScaffold()
             }
         }

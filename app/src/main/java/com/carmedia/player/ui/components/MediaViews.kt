@@ -65,6 +65,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import coil.compose.SubcomposeAsyncImage
 import com.carmedia.player.R
@@ -135,7 +136,17 @@ fun Segmented(items: List<Triple<ImageVector, Boolean, () -> Unit>>) {
 
 /** Tab buttons with an icon and a label (Library / Favorites / History tabs). */
 @Composable
-fun TabButton(label: String, icon: ImageVector, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun TabButton(
+    label: String,
+    icon: ImageVector,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    iconSize: Dp = 24.dp,
+    paddingH: Dp = 18.dp,
+    gap: Dp = 10.dp,
+    textStyle: TextStyle = MaterialTheme.typography.labelLarge,
+) {
     val shape = RoundedCornerShape(Dimens.CornerSmall)
     Row(
         modifier
@@ -144,13 +155,15 @@ fun TabButton(label: String, icon: ImageVector, selected: Boolean, onClick: () -
             .background(if (selected) CarColors.Primary else CarColors.SurfaceHigh)
             .border(1.dp, if (selected) CarColors.Primary else CarColors.Border, shape)
             .clickable(role = Role.Tab, onClick = onClick)
-            .padding(horizontal = 18.dp),
+            .padding(horizontal = paddingH),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
     ) {
-        Icon(icon, null, tint = (if (selected) CarColors.OnPrimary else CarColors.Text), modifier = Modifier.size(24.dp))
-        Spacer(Modifier.width(10.dp))
-        Text(label, style = MaterialTheme.typography.labelLarge, color = (if (selected) CarColors.OnPrimary else CarColors.Text), maxLines = 1)
+        Icon(icon, null, tint = (if (selected) CarColors.OnPrimary else CarColors.Text), modifier = Modifier.size(iconSize))
+        if (label.isNotEmpty()) {
+            Spacer(Modifier.width(gap))
+            Text(label, style = textStyle, color = (if (selected) CarColors.OnPrimary else CarColors.Text), maxLines = 1)
+        }
     }
 }
 

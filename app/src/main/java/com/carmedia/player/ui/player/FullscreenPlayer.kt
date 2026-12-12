@@ -8,6 +8,16 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.runtime.produceState
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.unit.IntSize
+import com.carmedia.player.ui.components.WithHint
+import java.time.LocalTime
+import java.time.format.DateTimeFormatter
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -80,7 +90,10 @@ private const val SEEK_STEP_MS = 10_000L
  * while the overlay is hidden shows only the title on top for 5s. The video surface moves here
  * without touching the player (T10); Fit by default, Fit ↔ Zoom only (PB-20).
  * Gestures (UI 02): double tap left/right = −/+10s, vertical drag left = window brightness (A4),
- * right = media volume.
+ * right = device volume (same path as the volume keys, with the system's volume panel).
+ * System bars (2026-12-12 car test): a swipe from the top/bottom edge shows the bars for real
+ * (non-sticky immersive), so the window shrinks and the controls move clear of them; they are
+ * hidden again when the controls hide. A 24h clock stays in the top-right corner.
  */
 @Composable
 fun FullscreenPlayer(vm: NowPlayingViewModel = hiltViewModel()) {
@@ -100,13 +113,34 @@ fun FullscreenPlayer(vm: NowPlayingViewModel = hiltViewModel()) {
 
     BackHandler { host.fullscreen = false }
 
-    // Immersive while shown.
+    // Immersive while shown. BEHAVIOR_DEFAULT (not transient): an edge swipe really shows the bars,
+    // the window is resized and our controls move out from under them instead of being covered.
+    val barsController = remember {
+        (context as? Activity)?.window?.let { WindowCompat.getInsetsController(it, view) }
+    }
     DisposableEffect(Unit) {
-        val window = (context as? Activity)?.window
-        val insets = window?.let { WindowCompat.getInsetsController(it, view) }
-        insets?.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-        insets?.hide(WindowInsetsCompat.Type.systemBars())
-        onDispose { insets?.show(WindowInsetsCompat.Type.systemBars()) }
+        barsController?.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_DEFAULT
+        barsController?.hide(WindowInsetsCompat.Type.systemBars())
+        onDispose { barsController?.show(WindowInsetsCompat.Type.systemBars()) }
+    }
+    // Bars shown by a swipe = the window got smaller than the largest size seen.
+    var fullSize by remember { mutableStateOf(IntSize.Zero) }
+    var boxSize by remember { mutableStateOf(IntSize.Zero) }
+    val barsShown = boxSize != IntSize.Zero && (boxSize.width < fullSize.width || boxSize.height < fullSize.height)
+    // The bars are still up for a moment when the player opens: don't count that as a swipe.
+    var settled by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        delay(1_000)
+        settled = true
+    }
+    LaunchedEffect(barsShown, settled) {
+        if (barsShown && settled) {
+            controls = true
+            interaction++
+        }
+    }
+    LaunchedEffect(controls) {
+        if (!controls) barsController?.hide(WindowInsetsCompat.Type.systemBars())
     }
     // Nothing left to play (queue cleared): back to the list.
     LaunchedEffect(p.connected, ui.queue.isEmpty(), ui.status) {
@@ -150,6 +184,10 @@ fun FullscreenPlayer(vm: NowPlayingViewModel = hiltViewModel()) {
         Modifier
             .fillMaxSize()
             .background(Color.Black)
+            .onSizeChanged {
+                boxSize = it
+                fullSize = IntSize(maxOf(fullSize.width, it.width), maxOf(fullSize.height, it.height))
+            }
             .pointerInput(gestures) {
                 detectTapGestures(
                     onTap = { controls = !controls; banner = false; interaction++ },
@@ -164,7 +202,7 @@ fun FullscreenPlayer(vm: NowPlayingViewModel = hiltViewModel()) {
                 if (!gestures) return@pointerInput
                 var left = true
                 detectVerticalDragGestures(
-                    onDragStart = { left = it.x < size.width / 2 },
+                    onDragStart = { left = it.x < size.width / 2; volumeAccumulator[0] = 0f },
                     onVerticalDrag = { change, dy ->
                         change.consume()
                         val delta = -dy / size.height
@@ -198,6 +236,8 @@ fun FullscreenPlayer(vm: NowPlayingViewModel = hiltViewModel()) {
         AnimatedVisibility(banner && !controls, enter = fadeIn(), exit = fadeOut(), modifier = Modifier.align(Alignment.TopCenter)) {
             TitleBar(title, subtitle)
         }
+        // Always-on 24h clock, top right (the status bar is hidden here).
+        FullscreenClock(Modifier.align(Alignment.TopEnd).padding(horizontal = Dimens.GutterLarge, vertical = 20.dp))
 
         AnimatedVisibility(controls, enter = fadeIn(), exit = fadeOut(), modifier = Modifier.fillMaxSize()) {
             Box(Modifier.fillMaxSize()) {
@@ -226,17 +266,33 @@ fun FullscreenPlayer(vm: NowPlayingViewModel = hiltViewModel()) {
                         Spacer(Modifier.weight(1f))
                         PreviousButton({ vm.actions.previous(); interaction++ }, iconSize = 60.dp, tint = Color.White)
                         Spacer(Modifier.width(48.dp))
-                        PlayPauseButton(p, { vm.actions.playPause(); interaction++ }, 80.dp)
+                        PlayPauseButton(p, { vm.actions.playPause(); interaction++ }, Dimens.TouchLarge, iconSize = 60.dp, tint = Color.White)
                         Spacer(Modifier.width(48.dp))
                         NextButton({ vm.actions.next(); interaction++ }, iconSize = 60.dp, tint = Color.White)
                         Spacer(Modifier.weight(1f))
                         if (isVideo) {
-                            CarIconButton(
-                                if (host.scale == VideoScale.FIT) Icons.Outlined.AspectRatio else Icons.Outlined.CropFree,
-                                stringResource(if (host.scale == VideoScale.FIT) R.string.cd_scale_fit else R.string.cd_scale_zoom),
-                                { host.scale = if (host.scale == VideoScale.FIT) VideoScale.ZOOM else VideoScale.FIT; interaction++ },
-                                tint = if (host.scale == VideoScale.ZOOM) CarColors.Active else Color.White,
-                            )
+                            // PB-20 Fit ↔ Zoom. Labelled + hint: on a 16:9 video both look the same,
+                            // so the icon alone looked like it did nothing (2026-12-12 car test).
+                            WithHint(stringResource(if (host.scale == VideoScale.FIT) R.string.cd_scale_fit else R.string.cd_scale_zoom)) { hint ->
+                                Row(
+                                    Modifier
+                                        .clip(RoundedCornerShape(Dimens.CornerSmall))
+                                        .clickable {
+                                            host.scale = if (host.scale == VideoScale.FIT) VideoScale.ZOOM else VideoScale.FIT
+                                            interaction++
+                                            hint()
+                                        }
+                                        .heightIn(min = Dimens.TouchMin)
+                                        .padding(horizontal = 10.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    val zoom = host.scale == VideoScale.ZOOM
+                                    val tint = if (zoom) CarColors.Active else Color.White
+                                    Icon(if (zoom) Icons.Outlined.CropFree else Icons.Outlined.AspectRatio, null, tint = tint, modifier = Modifier.size(32.dp))
+                                    Spacer(Modifier.width(8.dp))
+                                    Text(stringResource(if (zoom) R.string.scale_zoom else R.string.scale_fit), color = tint, style = MaterialTheme.typography.labelLarge)
+                                }
+                            }
                         }
                         SpeedButton(p.speed, { vm.setSpeed(it); interaction++ }, tint = Color.White)
                     }
@@ -247,12 +303,31 @@ fun FullscreenPlayer(vm: NowPlayingViewModel = hiltViewModel()) {
 }
 
 @Composable
+private fun FullscreenClock(modifier: Modifier) {
+    val now by produceState(LocalTime.now()) {
+        while (true) {
+            value = LocalTime.now()
+            delay(1_000L - System.currentTimeMillis() % 1_000L)
+        }
+    }
+    Text(
+        now.format(CLOCK_24H),
+        modifier = modifier,
+        color = Color.White,
+        style = MaterialTheme.typography.headlineSmall.copy(shadow = Shadow(Color.Black, Offset(0f, 2f), 6f)),
+    )
+}
+
+private val CLOCK_24H = DateTimeFormatter.ofPattern("HH:mm")
+
+@Composable
 private fun TitleBar(title: String, subtitle: String) {
     Column(
         Modifier
             .fillMaxWidth()
             .background(Brush.verticalGradient(listOf(Color(0xCC000000), Color.Transparent)))
-            .padding(horizontal = Dimens.GutterLarge * 2, vertical = 20.dp),
+            // End padding leaves room for the clock.
+            .padding(start = Dimens.GutterLarge * 2, end = 160.dp, top = 20.dp, bottom = 20.dp),
     ) {
         Text(title, style = MaterialTheme.typography.headlineSmall, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
         if (subtitle.isNotEmpty()) {
@@ -297,19 +372,24 @@ private fun adjustBrightness(context: Context, delta: Float): GestureHint? {
     return GestureHint(Icons.Outlined.BrightnessMedium, "${(next * 100).roundToInt()}%")
 }
 
-/** Media volume of the device (D1: no in-app volume of its own). */
+/**
+ * Device volume (D1: no in-app volume of its own): the system's music stream, with the system's
+ * own volume panel shown (FLAG_SHOW_UI) like the volume keys do. The target is computed here and
+ * set directly: going through adjustSuggestedStreamVolume (async, via the media session) dropped
+ * or reordered steps during a drag. Half the screen height = the whole range.
+ */
 private val volumeAccumulator = FloatArray(1)
 
 private fun adjustVolume(context: Context, delta: Float): GestureHint? {
     val am = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return null
-    val max = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
-    volumeAccumulator[0] += delta * max
+    val max = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC).coerceAtLeast(1)
+    volumeAccumulator[0] += delta * max * 2
     val steps = volumeAccumulator[0].toInt()
     if (steps != 0) {
         volumeAccumulator[0] -= steps
         val target = (am.getStreamVolume(AudioManager.STREAM_MUSIC) + steps).coerceIn(0, max)
-        am.setStreamVolume(AudioManager.STREAM_MUSIC, target, 0)
+        am.setStreamVolume(AudioManager.STREAM_MUSIC, target, AudioManager.FLAG_SHOW_UI)
     }
     val now = am.getStreamVolume(AudioManager.STREAM_MUSIC)
-    return GestureHint(Icons.AutoMirrored.Outlined.VolumeUp, "${now * 100 / max.coerceAtLeast(1)}%")
+    return GestureHint(Icons.AutoMirrored.Outlined.VolumeUp, "${now * 100 / max}%")
 }

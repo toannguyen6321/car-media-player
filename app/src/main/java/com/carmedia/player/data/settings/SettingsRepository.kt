@@ -23,7 +23,8 @@ enum class PlayerListStyle { LIST, LARGE, GRID, TITLE }
 enum class PlayerLayout { SPLIT, MINI }
 
 /** A4 (P1): typography scale of the whole app. */
-enum class FontSize(val scale: Float) { SMALL(0.9f), MEDIUM(1f), LARGE(1.15f) }
+// 2026-12-12 (car test): the old Normal (1.0) and Small (0.9) were both too big on the head unit.
+enum class FontSize(val scale: Float) { SMALL(0.72f), MEDIUM(0.82f), LARGE(0.95f) }
 
 /** PB-20: never stretch. FIT is the default; ZOOM crops without distortion. */
 enum class VideoScale { FIT, ZOOM }

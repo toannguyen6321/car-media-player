@@ -143,11 +143,15 @@ fun PlayerModeScreen(
             } else {
                 Row(
                     Modifier.weight(1f).horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
+                    // 2026-12-12 (car test): less padding, bigger icon, smaller label.
                     PlayerTab.entries.forEach { t ->
-                        TabButton(if (compact) "" else stringResource(t.label), t.icon, ui.tab == t, { vm.selectTab(t) })
+                        TabButton(
+                            if (compact) "" else stringResource(t.label), t.icon, ui.tab == t, { vm.selectTab(t) },
+                            iconSize = 32.dp, paddingH = 10.dp, gap = 6.dp, textStyle = MaterialTheme.typography.labelMedium,
+                        )
                     }
                 }
                 CarIconButton(Icons.Outlined.Search, stringResource(R.string.pm_search), { searching = true }, iconSize = 32.dp)

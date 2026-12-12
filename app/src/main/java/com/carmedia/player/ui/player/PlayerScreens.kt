@@ -275,7 +275,7 @@ fun AudioPlayerScreen(nav: PlayerNav, vm: NowPlayingViewModel = hiltViewModel())
             }
             Spacer(Modifier.height(12.dp))
             SeekBar(ui.player, vm::seekTo, Modifier.fillMaxWidth(), timesBeside = true)
-            TransportRow(ui.player, vm.actions, Modifier.fillMaxWidth(), playSize = if (short) 72.dp else 96.dp, iconSize = if (short) 40.dp else 48.dp)
+            TransportRow(ui.player, vm.actions, Modifier.fillMaxWidth(), iconSize = if (short) 40.dp else 48.dp)
         }
     }
 }
@@ -369,7 +369,7 @@ fun VideoPlayerScreen(nav: PlayerNav, vm: NowPlayingViewModel = hiltViewModel())
                 Spacer(Modifier.weight(1f))
                 CarIconButton(Icons.Rounded.SkipPrevious, stringResource(R.string.cd_previous), vm.actions.previous, size = Dimens.TouchLarge, iconSize = 44.dp)
                 Spacer(Modifier.width(16.dp))
-                PlayPauseButton(ui.player, vm.actions.playPause, 80.dp)
+                PlayPauseButton(ui.player, vm.actions.playPause, Dimens.TouchLarge, iconSize = 44.dp)
                 Spacer(Modifier.width(16.dp))
                 CarIconButton(Icons.Rounded.SkipNext, stringResource(R.string.cd_next), vm.actions.next, size = Dimens.TouchLarge, iconSize = 44.dp)
                 Spacer(Modifier.weight(1f))

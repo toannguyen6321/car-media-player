@@ -124,7 +124,7 @@ fun DrivingScreen(nowPlaying: NowPlayingViewModel, vm: DrivingViewModel = hiltVi
                         drawStopIndicator = {},
                     )
                     Row(Modifier.fillMaxWidth().padding(top = 6.dp)) {
-                        Text(formatDuration(p.positionMs), style = MaterialTheme.typography.titleMedium, color = CarColors.TextSecondary, modifier = Modifier.weight(1f))
+                        Text(formatDuration(p.positionMs, withHours = p.durationMs >= 3_600_000), style = MaterialTheme.typography.titleMedium, color = CarColors.TextSecondary, modifier = Modifier.weight(1f))
                         Text(formatDuration(p.durationMs), style = MaterialTheme.typography.titleMedium, color = CarColors.TextSecondary)
                     }
                     Spacer(Modifier.height(if (short) 8.dp else 20.dp))
@@ -136,7 +136,7 @@ fun DrivingScreen(nowPlaying: NowPlayingViewModel, vm: DrivingViewModel = hiltVi
                     ) {
                         ShuffleButton(p, nowPlaying.actions.shuffle, iconSize = 44.dp, enabled = enabled)
                         CarIconButton(Icons.Rounded.SkipPrevious, stringResource(R.string.cd_previous), nowPlaying.actions.previous, size = big, iconSize = big * 0.6f, enabled = enabled)
-                        PlayPauseButton(p, nowPlaying.actions.playPause, big + 16.dp, enabled)
+                        PlayPauseButton(p, nowPlaying.actions.playPause, big + 16.dp, enabled, filled = true)
                         CarIconButton(Icons.Rounded.SkipNext, stringResource(R.string.cd_next), nowPlaying.actions.next, size = big, iconSize = big * 0.6f, enabled = enabled)
                         RepeatButton(p, nowPlaying.actions.repeat, iconSize = 44.dp, enabled = enabled)
                     }

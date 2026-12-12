@@ -204,12 +204,16 @@ fun PlaceholderScreen(title: String, icon: ImageVector, phase: String, modifier:
 }
 
 /** 3:05 / 1:02:03 — playback times in the player bars. */
-fun formatDuration(ms: Long): String {
+/**
+ * "mm:ss", or "hh:mm:ss" from one hour up. [withHours] forces the hour field, so a position in a
+ * file of 1 h or more reads "00:45:12" next to "01:20:00" (same format, no width jump at 1 h).
+ */
+fun formatDuration(ms: Long, withHours: Boolean = false): String {
     val total = (ms.coerceAtLeast(0) / 1000)
     val h = total / 3600
     val m = (total % 3600) / 60
     val s = total % 60
-    return if (h > 0) String.format(Locale.ROOT, "%d:%02d:%02d", h, m, s) else String.format(Locale.ROOT, "%02d:%02d", m, s)
+    return if (h > 0 || withHours) String.format(Locale.ROOT, "%02d:%02d:%02d", h, m, s) else String.format(Locale.ROOT, "%02d:%02d", m, s)
 }
 
 /** Total length of a list: "1 h 05 min" / "12 min" (playlist header). */
