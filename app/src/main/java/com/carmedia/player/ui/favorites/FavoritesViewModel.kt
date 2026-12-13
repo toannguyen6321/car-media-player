@@ -56,10 +56,19 @@ class FavoritesViewModel @Inject constructor(
     fun setSearch(q: String) { search.value = q }
     fun setViewMode(m: ViewMode) { viewMode.value = m }
 
-    /** False when the tapped favorite's source is not connected. */
+    /**
+     * False when the tapped favorite's source is not connected. The queue is the favorites of the
+     * current type tab WITHOUT the search words (2026-12-13, user decision: search only finds the
+     * item); the search is cleared afterwards.
+     */
     fun play(index: Int): Boolean {
-        val (ids, start) = playableSnapshot(ui.value.rows, index) ?: return false
+        val state = ui.value
+        val tapped = state.rows.getOrNull(index) ?: return false
+        val full = if (state.search.isBlank()) state.rows else state.all.filter { it.matches(state.tab) }
+        val fullIndex = if (full === state.rows) index else full.indexOfFirst { it.id == tapped.id }
+        val (ids, start) = playableSnapshot(full, fullIndex) ?: playableSnapshot(state.rows, index) ?: return false
         playback.playSnapshot(ids, start)
+        search.value = ""
         return true
     }
 

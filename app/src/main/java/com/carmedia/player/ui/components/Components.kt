@@ -67,6 +67,7 @@ fun CarButton(
     icon: ImageVector? = null,
     primary: Boolean = false,
     enabled: Boolean = true,
+    iconSize: Dp = 24.dp,
 ) {
     val shape = RoundedCornerShape(Dimens.CornerSmall)
     Row(
@@ -82,7 +83,7 @@ fun CarButton(
         horizontalArrangement = Arrangement.Center,
     ) {
         if (icon != null) {
-            Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(24.dp))
+            Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(iconSize))
             Spacer(Modifier.width(10.dp))
         }
         Text(text, style = MaterialTheme.typography.labelLarge, color = (if (primary) CarColors.OnPrimary else CarColors.Text), maxLines = 1)

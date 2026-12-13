@@ -1,5 +1,6 @@
 package com.carmedia.player.ui.library
 
+import com.carmedia.player.ui.keyboard.LocalCarKeyboard
 import android.text.format.Formatter
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -191,6 +192,7 @@ private fun Tabs(ui: LibraryUi, vm: LibraryViewModel) {
 
 @Composable
 private fun Filters(ui: LibraryUi, vm: LibraryViewModel) {
+    val keyboard = LocalCarKeyboard.current
     val p = ui.prefs
     val allSources = stringResource(R.string.lib_filter_all_sources)
     val sourceLabel = ui.sources.firstOrNull { it.id == p.storageId }?.label ?: allSources
@@ -251,7 +253,7 @@ private fun Filters(ui: LibraryUi, vm: LibraryViewModel) {
                 color = CarColors.TextSecondary,
             )
             Spacer(Modifier.width(12.dp))
-            CarButton(stringResource(R.string.lib_play_all), { vm.play(0) }, icon = Icons.Rounded.PlayArrow, primary = true, enabled = itemCount > 0)
+            CarButton(stringResource(R.string.lib_play_all), { keyboard?.close(); vm.playAll() }, icon = Icons.Rounded.PlayArrow, primary = true, enabled = itemCount > 0)
         }
     }
 }
@@ -274,7 +276,10 @@ private fun Content(ui: LibraryUi, vm: LibraryViewModel, onOpenStorageSettings: 
     val content = ui.content
     val actions = rememberMediaActions()
     val favorites by actions.vm.favoriteIds.collectAsStateWithLifecycle()
-    val menu = @Composable { index: Int, r: LibraryRow -> actions.menu(r, play = { vm.play(index) }, favorites = favorites) }
+    // Picking something to play ends the search: close the in-app keyboard too.
+    val keyboard = LocalCarKeyboard.current
+    val play = { index: Int -> keyboard?.close(); vm.play(index) }
+    val menu = @Composable { index: Int, r: LibraryRow -> actions.menu(r, play = { play(index) }, favorites = favorites) }
     MediaActionsDialogs(actions)
     Column(Modifier.fillMaxSize()) {
         ui.group?.let { g ->
@@ -292,8 +297,8 @@ private fun Content(ui: LibraryUi, vm: LibraryViewModel, onOpenStorageSettings: 
             is LibraryContent.Items -> key(ui.prefs, ui.search, ui.group) {
                 when {
                     content.rows.isEmpty() -> EmptyLibrary(ui, vm, onOpenStorageSettings)
-                    ui.prefs.viewMode == ViewMode.GRID -> MediaGrid(content.rows, vm::play, menu, favorites)
-                    else -> MediaList(content.rows, vm::play, menu, favorites)
+                    ui.prefs.viewMode == ViewMode.GRID -> MediaGrid(content.rows, play, menu, favorites)
+                    else -> MediaList(content.rows, play, menu, favorites)
                 }
             }
         }

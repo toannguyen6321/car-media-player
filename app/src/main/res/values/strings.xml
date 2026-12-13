@@ -455,8 +455,8 @@
     <string name="set_video_scale_desc">Video is never stretched. Fit shows the whole picture with black bars; Zoom fills the frame and crops the edges.</string>
     <string name="scale_fit">Fit</string>
     <string name="scale_zoom">Zoom</string>
-    <string name="set_gestures">Full-screen video gestures</string>
-    <string name="set_gestures_desc">Double-tap to skip ±10s, swipe for brightness (left) and volume (right).</string>
+    <string name="set_gestures">Full-screen double-tap to seek</string>
+    <string name="set_gestures_desc">Double-tap left/right to skip back/forward 10s.</string>
     <string name="set_live_mini">Live video in the mini player</string>
     <string name="set_live_mini_desc">Off: show the thumbnail instead.</string>
     <string name="set_auto_scan">Scan automatically</string>
@@ -531,4 +531,11 @@
     <string name="hint_repeat_one">Repeat: This song</string>
     <string name="hint_favorite_on">In favorites</string>
     <string name="hint_favorite_off">Not in favorites</string>
+    <!-- In-app keyboard (2026-12-13) -->
+    <string name="kb_telex">Vietnamese typing (Telex) on/off</string>
+    <string name="kb_hide">Hide keyboard</string>
+    <string name="kb_space">space</string>
+    <string name="kb_space_telex">Vietnamese · Telex</string>
+    <string name="kb_done">Done</string>
+    <string name="kb_backspace">Delete</string>
 </resources>

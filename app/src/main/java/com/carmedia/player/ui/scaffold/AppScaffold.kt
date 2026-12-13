@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.systemBars
@@ -25,6 +26,13 @@ import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
+import com.carmedia.player.ui.keyboard.CarKeyboard
+import com.carmedia.player.ui.keyboard.CarKeyboardState
+import com.carmedia.player.ui.keyboard.LocalCarKeyboard
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -171,7 +179,12 @@ fun AppScaffold(viewModel: ScaffoldViewModel = hiltViewModel()) {
         if (driving) activity?.moveTaskToBack(true) else mode = UiMode.PLAYER
     }
 
-    CompositionLocalProvider(LocalVideoSurface provides surface, LocalAppSettings provides settings) {
+    // The app's own keyboard (search fields): never in Driving Mode or under the full-screen player.
+    val keyboard = remember { CarKeyboardState() }
+    LaunchedEffect(driving, surface.fullscreen) { if (driving || surface.fullscreen) keyboard.close() }
+    val keyboardShown = keyboard.visible && !driving && !surface.fullscreen
+
+    CompositionLocalProvider(LocalVideoSurface provides surface, LocalAppSettings provides settings, LocalCarKeyboard provides keyboard) {
     Box(
         Modifier
             .fillMaxSize()
@@ -184,6 +197,15 @@ fun AppScaffold(viewModel: ScaffoldViewModel = hiltViewModel()) {
                     }
                 }
             },
+    ) {
+    // The keyboard sits under the screen (which shrinks, like an IME resize) and takes over the
+    // bottom system-bar inset while shown.
+    Column(Modifier.fillMaxSize()) {
+    Box(
+        Modifier
+            .weight(1f)
+            .fillMaxWidth()
+            .then(if (keyboardShown) Modifier.consumeWindowInsets(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom)) else Modifier),
     ) {
     if (driving) {
         DrivingScreen(nowPlaying)
@@ -235,7 +257,16 @@ fun AppScaffold(viewModel: ScaffoldViewModel = hiltViewModel()) {
                 AppNavHost(nav)
             }
         }
-        MiniPlayerBar(compact = compact, vm = nowPlaying, onExpand = openPlayer, onQueue = openPlayer)
+        // While typing, the results get the mini bar's room (as in the player list).
+        if (!keyboardShown) MiniPlayerBar(compact = compact, vm = nowPlaying, onExpand = openPlayer, onQueue = openPlayer)
+    }
+    }
+    }
+    if (keyboardShown) {
+        CarKeyboard(
+            keyboard,
+            Modifier.windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal)),
+        )
     }
     }
     // Over the player list and the management UI alike (never in Driving Mode).

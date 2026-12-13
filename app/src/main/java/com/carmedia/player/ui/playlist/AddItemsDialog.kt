@@ -43,7 +43,7 @@ fun AddItemsDialog(rows: List<LibraryRow>, onAdd: (List<Long>) -> Unit, onDismis
         title = { Text(stringResource(R.string.playlist_add_items), color = CarColors.Text) },
         text = {
             Column {
-                SearchField(search, { search = it }, stringResource(R.string.playlist_add_search), Modifier.fillMaxWidth())
+                SearchField(search, { search = it }, stringResource(R.string.playlist_add_search), Modifier.fillMaxWidth(), systemKeyboard = true)
                 Spacer(Modifier.height(10.dp))
                 Column(Modifier.heightIn(max = 460.dp)) {
                     MediaList(

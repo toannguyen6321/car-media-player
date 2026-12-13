@@ -9,6 +9,12 @@ object Dimens {
     // ~10% / ~12% of a 720dp-high window, matching the mockup proportions.
     val TopBarHeight = 72.dp
     val MiniBarHeight = 88.dp
+
+    /** Icon size of EVERY mini-bar button (2026-12-13: same as Play), in a TouchLarge box. */
+    val MiniBarIcon = 48.dp
+
+    /** Icon size of every button in the full-screen player controls (same as Play). */
+    val PlayerIcon = 60.dp
     val RailItemMax = 64.dp
     val RailItemMin = 48.dp
     val RailWidth = 220.dp

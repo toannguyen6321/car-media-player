@@ -35,6 +35,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -83,10 +84,10 @@ data class PlayerListUi(
 @HiltViewModel
 class PlayerModeViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
-    library: LibraryRepository,
-    favoriteDao: FavoriteDao,
-    libraryDao: LibraryDao,
-    playlistDao: PlaylistDao,
+    private val library: LibraryRepository,
+    private val favoriteDao: FavoriteDao,
+    private val libraryDao: LibraryDao,
+    private val playlistDao: PlaylistDao,
     private val registry: StorageRegistry,
     session: PlaybackSessionState,
     private val scanner: MediaScanner,
@@ -108,8 +109,12 @@ class PlayerModeViewModel @Inject constructor(
     }
 
     private val rows: Flow<List<LibraryRow>> = combine(tab, query.debounce(150), openFolder, openPlaylist, openArtist) { t, q, f, p, a -> Sel(t, q, f, p, a) }
-        .flatMapLatest { (t, q, f, p, a) ->
-            when (t) {
+        .flatMapLatest { rowsFor(it) }
+
+    /** The rows of a tab / opened folder / playlist / artist, filtered by the search words. */
+    private fun rowsFor(sel: Sel): Flow<List<LibraryRow>> {
+        val (t, q, f, p, a) = sel
+        return when (t) {
                 PlayerTab.ALL, PlayerTab.AUDIO, PlayerTab.VIDEO -> library.items(
                     LibraryFilter(
                         tab = when (t) { PlayerTab.AUDIO -> LibraryTab.AUDIO; PlayerTab.VIDEO -> LibraryTab.VIDEO; else -> LibraryTab.ALL },
@@ -125,7 +130,7 @@ class PlayerModeViewModel @Inject constructor(
                 PlayerTab.FOLDERS -> f?.let { libraryDao.observeFolder(it.storageId, it.path).map { l -> l.filter { r -> matchesSearch(r, q) } } } ?: flowOf(emptyList())
                 PlayerTab.PLAYLISTS -> p?.let { playlistDao.observeEntries(it.id).map { l -> l.map { e -> e.media }.filter { r -> matchesSearch(r, q) } } } ?: flowOf(emptyList())
             }
-        }
+    }
 
     private data class Sel(val tab: PlayerTab, val query: String, val folder: FolderEntry?, val playlist: PlaylistSummary?, val artist: String?)
     private data class Lists(val folders: List<FolderEntry>, val playlists: List<PlaylistSummary>, val artists: List<GroupRow>, val rows: List<LibraryRow>)
@@ -181,10 +186,29 @@ class PlayerModeViewModel @Inject constructor(
         else -> false
     }
 
-    /** Plays the displayed list from [index]; false if that item cannot play (its source is missing). */
+    /**
+     * Plays from the row at [index]; false if that item cannot play (its source is missing).
+     * The queue is the whole current list (tab / folder / playlist / artist) WITHOUT the search
+     * words (2026-12-13 car test, user decision): search only finds the song, so Next/Previous
+     * then move through the full list instead of a one-song queue.
+     */
     fun play(index: Int): Boolean {
-        val (ids, start) = playableSnapshot(ui.value.rows, index) ?: return false
-        playback.playSnapshot(ids, start)
+        val state = ui.value
+        val tapped = state.rows.getOrNull(index) ?: return false
+        if (!tapped.available) return false
+        if (state.query.isBlank()) {
+            val (ids, start) = playableSnapshot(state.rows, index) ?: return false
+            playback.playSnapshot(ids, start)
+            return true
+        }
+        val sel = Sel(state.tab, "", state.openFolder, state.openPlaylist, state.openArtist)
+        viewModelScope.launch {
+            val full = rowsFor(sel).first()
+            val snapshot = full.indexOfFirst { it.id == tapped.id }.takeIf { it >= 0 }?.let { playableSnapshot(full, it) }
+                ?: playableSnapshot(state.rows, index)
+                ?: return@launch
+            playback.playSnapshot(snapshot.first, snapshot.second)
+        }
         return true
     }
 

@@ -68,9 +68,6 @@ class PlaybackCoordinator(
      */
     private var historyRecorded = false
 
-    /** PB-19: video resume positions by media ID. */
-    private val bookmarks = HashMap<Long, Long>()
-
     /** Set by the service once the session player exists (repeat/shuffle events). */
     var modesListener: ((repeatChanged: Boolean, shuffleChanged: Boolean) -> Unit)? = null
 
@@ -119,9 +116,6 @@ class PlaybackCoordinator(
                 previous = now
                 if (lost.isNotEmpty()) onStoragesLost(lost)
             }
-        }
-        scope.launch {
-            repository.observeBookmarks().collect { bookmarks.clear(); bookmarks.putAll(it) }
         }
         scope.launch {
             mediaChanged.collect { ids -> refreshMedia(ids) }
@@ -407,7 +401,6 @@ class PlaybackCoordinator(
     private fun onCompletion() {
         if (exo.currentMediaItem == null) return // ENDED because the player was emptied
         recordHistory(finished = true)
-        queue.current?.let { cur -> if (media[cur.mediaId]?.type == MediaType.VIDEO) repository.clearBookmark(cur.mediaId) }
         val before = queue.currentEntryId
         val next = queue.onCompletion()
         when {
@@ -461,9 +454,13 @@ class PlaybackCoordinator(
         }
         val item = media[entry.mediaId]
         historyRecorded = false
-        // PB-19: a video started from the beginning resumes where it was last left.
-        val start = if (positionMs <= 0 && item?.type == MediaType.VIDEO) bookmarks[entry.mediaId] ?: 0 else positionMs
-        exo.setMediaItem(entry.toMediaItem(item), start.coerceAtLeast(0))
+        // 2026-12-13 car test (user decision): Next/Previous/picking an item ALWAYS starts at 0 —
+        // the per-video bookmark (PB-19) is no longer applied. Only the restore after an app
+        // restart passes a saved position (AR, `exactResume`).
+        exo.setMediaItem(entry.toMediaItem(item), positionMs.coerceAtLeast(0))
+        // The fallback position for this item while nothing is loaded (error, before restore):
+        // never let a restored position leak onto another item.
+        restoredPositionMs = positionMs.coerceAtLeast(0)
         exo.playWhenReady = playWhenReady
         exo.prepare()
         if (sessionState.status.value is PlaybackStatus.Error) sessionState.publishStatus(PlaybackStatus.Idle)
@@ -525,15 +522,6 @@ class PlaybackCoordinator(
         val position = exo.currentPosition
         recordHistory(finished = false)
         if (historyRecorded) repository.recordListened(entry.mediaId, position)
-        val item = media[entry.mediaId]
-        if (item?.type == MediaType.VIDEO) {
-            val duration = exo.duration
-            val nearEnd = duration > 0 && position > duration - BOOKMARK_END_MARGIN_MS
-            when {
-                position >= BOOKMARK_MIN_MS && !nearEnd -> if (bookmarks[entry.mediaId] != position) repository.saveBookmark(entry.mediaId, position)
-                nearEnd && bookmarks.containsKey(entry.mediaId) -> repository.clearBookmark(entry.mediaId)
-            }
-        }
     }
 
     fun release() {
@@ -565,7 +553,5 @@ class PlaybackCoordinator(
         const val RESTART_THRESHOLD_MS = 3_000L
         const val MOUNT_WAIT_MS = 30_000L
         const val HISTORY_MIN_MS = 30_000L
-        const val BOOKMARK_MIN_MS = 10_000L
-        const val BOOKMARK_END_MARGIN_MS = 10_000L
     }
 }

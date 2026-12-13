@@ -416,8 +416,8 @@
     <string name="set_video_scale_desc">Video không bao giờ bị kéo méo. Vừa khung: thấy trọn hình, có viền đen; Phóng to: lấp đầy khung, cắt bớt viền.</string>
     <string name="scale_fit">Vừa khung</string>
     <string name="scale_zoom">Phóng to</string>
-    <string name="set_gestures">Cử chỉ khi xem video toàn màn hình</string>
-    <string name="set_gestures_desc">Chạm đúp tua ±10s, vuốt dọc chỉnh độ sáng (trái) và âm lượng (phải).</string>
+    <string name="set_gestures">Chạm đúp để tua ở màn Phát</string>
+    <string name="set_gestures_desc">Chạm đúp bên trái/phải để tua lùi/tới 10s.</string>
     <string name="set_live_mini">Video trực tiếp ở thanh phát nhỏ</string>
     <string name="set_live_mini_desc">Tắt: hiện ảnh thu nhỏ thay cho video.</string>
     <string name="set_auto_scan">Tự động quét</string>
@@ -491,4 +491,11 @@
     <string name="hint_repeat_one">Lặp lại: Một bài</string>
     <string name="hint_favorite_on">Đã có trong Yêu thích</string>
     <string name="hint_favorite_off">Không có trong Yêu thích</string>
+    <!-- In-app keyboard (2026-12-13) -->
+    <string name="kb_telex">Bật/tắt gõ tiếng Việt (Telex)</string>
+    <string name="kb_hide">Ẩn bàn phím</string>
+    <string name="kb_space">dấu cách</string>
+    <string name="kb_space_telex">Tiếng Việt · Telex</string>
+    <string name="kb_done">Xong</string>
+    <string name="kb_backspace">Xóa</string>
 </resources>

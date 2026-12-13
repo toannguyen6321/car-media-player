@@ -1,8 +1,6 @@
 package com.carmedia.player.ui.player
 
 import android.app.Activity
-import android.content.Context
-import android.media.AudioManager
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -19,7 +17,6 @@ import com.carmedia.player.ui.components.WithHint
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -32,10 +29,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.VolumeUp
 import androidx.compose.material.icons.automirrored.outlined.QueueMusic
 import androidx.compose.material.icons.outlined.AspectRatio
-import androidx.compose.material.icons.outlined.BrightnessMedium
 import androidx.compose.material.icons.outlined.CropFree
 import androidx.compose.material.icons.outlined.FastForward
 import androidx.compose.material.icons.outlined.FastRewind
@@ -60,7 +55,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import com.carmedia.player.ui.components.LocalAppSettings
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import com.carmedia.player.ui.keyboard.LocalCarKeyboard
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -78,7 +75,6 @@ import com.carmedia.player.playback.session.PlaybackStatus
 import com.carmedia.player.ui.theme.CarColors
 import com.carmedia.player.ui.theme.Dimens
 import kotlinx.coroutines.delay
-import kotlin.math.roundToInt
 
 private const val HIDE_AFTER_MS = 5_000L
 private const val SEEK_STEP_MS = 10_000L
@@ -89,8 +85,9 @@ private const val SEEK_STEP_MS = 10_000L
  * "back to the list" at the bottom; hides 5s after the last touch while playing. A track change
  * while the overlay is hidden shows only the title on top for 5s. The video surface moves here
  * without touching the player (T10); Fit by default, Fit ↔ Zoom only (PB-20).
- * Gestures (UI 02): double tap left/right = −/+10s, vertical drag left = window brightness (A4),
- * right = device volume (same path as the volume keys, with the system's volume panel).
+ * Gestures (UI 02): double tap left/right = −/+10s. The vertical-swipe brightness/volume gestures
+ * were removed after the 2026-12-13 car test (touched by mistake too often; the head unit has its
+ * own volume/brightness controls).
  * System bars (2026-12-12 car test): a swipe from the top/bottom edge shows the bars for real
  * (non-sticky immersive), so the window shrinks and the controls move clear of them; they are
  * hidden again when the controls hide. A 24h clock stays in the top-right corner.
@@ -118,6 +115,9 @@ fun FullscreenPlayer(vm: NowPlayingViewModel = hiltViewModel()) {
     val barsController = remember {
         (context as? Activity)?.window?.let { WindowCompat.getInsetsController(it, view) }
     }
+    // Never leave a keyboard (e.g. from the list's search) under the player.
+    val keyboard = LocalCarKeyboard.current
+    LaunchedEffect(Unit) { keyboard?.close() }
     DisposableEffect(Unit) {
         barsController?.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_DEFAULT
         barsController?.hide(WindowInsetsCompat.Type.systemBars())
@@ -197,18 +197,6 @@ fun FullscreenPlayer(vm: NowPlayingViewModel = hiltViewModel()) {
                         gesture = GestureHint(if (forward) Icons.Outlined.FastForward else Icons.Outlined.FastRewind, "10s")
                     },
                 )
-            }
-            .pointerInput(gestures) {
-                if (!gestures) return@pointerInput
-                var left = true
-                detectVerticalDragGestures(
-                    onDragStart = { left = it.x < size.width / 2; volumeAccumulator[0] = 0f },
-                    onVerticalDrag = { change, dy ->
-                        change.consume()
-                        val delta = -dy / size.height
-                        gesture = if (left) adjustBrightness(context, delta) else adjustVolume(context, delta)
-                    },
-                )
             },
     ) {
         if (isVideo) {
@@ -251,24 +239,34 @@ fun FullscreenPlayer(vm: NowPlayingViewModel = hiltViewModel()) {
                         .padding(horizontal = Dimens.GutterLarge, vertical = 12.dp),
                 ) {
                     SeekBar(p, { vm.seekTo(it); interaction++ }, Modifier.fillMaxWidth(), timesBeside = true, timeColor = Color.White)
+                    // 2026-12-13 car test: every control is as big as Play/Previous/Next (72dp box,
+                    // 60dp icon) — shuffle/repeat/favorite/Fit-Zoom/speed were too small to hit
+                    // while driving. Narrow (1024-class) windows tighten the gaps and drop the
+                    // Fit/Zoom label so the row still fits.
+                    val narrow = LocalConfiguration.current.screenWidthDp < Dimens.COMPACT_WIDTH_DP
+                    val btn = Dimens.TouchLarge
+                    val icon = Dimens.PlayerIcon
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         CarButton(
                             stringResource(R.string.fs_back_to_list),
                             { host.fullscreen = false },
+                            modifier = Modifier.heightIn(min = btn),
                             icon = Icons.AutoMirrored.Outlined.QueueMusic,
+                            iconSize = 40.dp,
                         )
-                        Spacer(Modifier.width(24.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                            ShuffleButton(p, { vm.actions.shuffle(); interaction++ }, iconSize = 40.dp, tint = Color.White)
-                            RepeatButton(p, { vm.actions.repeat(); interaction++ }, iconSize = 40.dp, tint = Color.White)
-                            FavoriteButton(ui.favorite, { vm.toggleFavorite(); interaction++ }, iconSize = 40.dp, enabled = ui.media != null, tint = Color.White)
+                        Spacer(Modifier.width(if (narrow) 8.dp else 24.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(if (narrow) 0.dp else 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                            ShuffleButton(p, { vm.actions.shuffle(); interaction++ }, iconSize = icon, tint = Color.White, size = btn)
+                            RepeatButton(p, { vm.actions.repeat(); interaction++ }, iconSize = icon, tint = Color.White, size = btn)
+                            FavoriteButton(ui.favorite, { vm.toggleFavorite(); interaction++ }, iconSize = icon, enabled = ui.media != null, tint = Color.White, size = btn)
                         }
                         Spacer(Modifier.weight(1f))
-                        PreviousButton({ vm.actions.previous(); interaction++ }, iconSize = 60.dp, tint = Color.White)
-                        Spacer(Modifier.width(48.dp))
-                        PlayPauseButton(p, { vm.actions.playPause(); interaction++ }, Dimens.TouchLarge, iconSize = 60.dp, tint = Color.White)
-                        Spacer(Modifier.width(48.dp))
-                        NextButton({ vm.actions.next(); interaction++ }, iconSize = 60.dp, tint = Color.White)
+                        val gap = if (narrow) 16.dp else 48.dp
+                        PreviousButton({ vm.actions.previous(); interaction++ }, size = btn, iconSize = icon, tint = Color.White)
+                        Spacer(Modifier.width(gap))
+                        PlayPauseButton(p, { vm.actions.playPause(); interaction++ }, btn, iconSize = icon, tint = Color.White)
+                        Spacer(Modifier.width(gap))
+                        NextButton({ vm.actions.next(); interaction++ }, size = btn, iconSize = icon, tint = Color.White)
                         Spacer(Modifier.weight(1f))
                         if (isVideo) {
                             // PB-20 Fit ↔ Zoom. Labelled + hint: on a 16:9 video both look the same,
@@ -282,19 +280,22 @@ fun FullscreenPlayer(vm: NowPlayingViewModel = hiltViewModel()) {
                                             interaction++
                                             hint()
                                         }
-                                        .heightIn(min = Dimens.TouchMin)
-                                        .padding(horizontal = 10.dp),
+                                        .heightIn(min = btn)
+                                        .padding(horizontal = 6.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
                                     val zoom = host.scale == VideoScale.ZOOM
                                     val tint = if (zoom) CarColors.Active else Color.White
-                                    Icon(if (zoom) Icons.Outlined.CropFree else Icons.Outlined.AspectRatio, null, tint = tint, modifier = Modifier.size(32.dp))
-                                    Spacer(Modifier.width(8.dp))
-                                    Text(stringResource(if (zoom) R.string.scale_zoom else R.string.scale_fit), color = tint, style = MaterialTheme.typography.labelLarge)
+                                    // AspectRatio/CropFree draw smaller inside their box than the transport icons.
+                                    Icon(if (zoom) Icons.Outlined.CropFree else Icons.Outlined.AspectRatio, null, tint = tint, modifier = Modifier.size(icon - 8.dp))
+                                    if (!narrow) {
+                                        Spacer(Modifier.width(6.dp))
+                                        Text(stringResource(if (zoom) R.string.scale_zoom else R.string.scale_fit), color = tint, style = MaterialTheme.typography.labelLarge)
+                                    }
                                 }
                             }
                         }
-                        SpeedButton(p.speed, { vm.setSpeed(it); interaction++ }, tint = Color.White)
+                        SpeedButton(p.speed, { vm.setSpeed(it); interaction++ }, tint = Color.White, size = btn, iconSize = icon - 8.dp)
                     }
                 }
             }
@@ -360,36 +361,3 @@ private fun AudioArtwork(ui: NowPlayingUi, title: String, subtitle: String, modi
 }
 
 private data class GestureHint(val icon: ImageVector, val text: String)
-
-/** A4: brightness of this window only; the system setting is never changed. */
-private fun adjustBrightness(context: Context, delta: Float): GestureHint? {
-    val window = (context as? Activity)?.window ?: return null
-    val attrs = window.attributes
-    val current = attrs.screenBrightness.takeIf { it >= 0f } ?: 0.5f
-    val next = (current + delta).coerceIn(0.02f, 1f)
-    attrs.screenBrightness = next
-    window.attributes = attrs
-    return GestureHint(Icons.Outlined.BrightnessMedium, "${(next * 100).roundToInt()}%")
-}
-
-/**
- * Device volume (D1: no in-app volume of its own): the system's music stream, with the system's
- * own volume panel shown (FLAG_SHOW_UI) like the volume keys do. The target is computed here and
- * set directly: going through adjustSuggestedStreamVolume (async, via the media session) dropped
- * or reordered steps during a drag. Half the screen height = the whole range.
- */
-private val volumeAccumulator = FloatArray(1)
-
-private fun adjustVolume(context: Context, delta: Float): GestureHint? {
-    val am = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return null
-    val max = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC).coerceAtLeast(1)
-    volumeAccumulator[0] += delta * max * 2
-    val steps = volumeAccumulator[0].toInt()
-    if (steps != 0) {
-        volumeAccumulator[0] -= steps
-        val target = (am.getStreamVolume(AudioManager.STREAM_MUSIC) + steps).coerceIn(0, max)
-        am.setStreamVolume(AudioManager.STREAM_MUSIC, target, AudioManager.FLAG_SHOW_UI)
-    }
-    val now = am.getStreamVolume(AudioManager.STREAM_MUSIC)
-    return GestureHint(Icons.AutoMirrored.Outlined.VolumeUp, "${now * 100 / max}%")
-}

@@ -41,8 +41,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
+import com.carmedia.player.ui.keyboard.LocalCarKeyboard
 import androidx.compose.ui.unit.Dp
 import com.carmedia.player.data.settings.PlayerListStyle
 import com.carmedia.player.ui.components.MediaGrid
@@ -118,8 +117,23 @@ fun PlayerModeScreen(
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { vm.refreshPermission() }
     BackHandler { if (!vm.up()) onBackAtRoot() }
 
+    // 2026-12-13 car test: picking a song from the search results left the keyboard up over the
+    // player with no way to close it. Close the (in-app) keyboard before opening the player.
+    val keyboard = LocalCarKeyboard.current
+    // Search is only for finding a song: once one is picked the search closes, so back from the
+    // player the full list shows (with the playing song highlighted).
+    var searching by rememberSaveable { mutableStateOf(false) }
     val play = { index: Int ->
-        if (vm.play(index)) onOpenNowPlaying() else actions.vm.toastUnavailable()
+        keyboard?.close()
+        if (vm.play(index)) {
+            if (ui.query.isNotEmpty() || searching) {
+                vm.setQuery("")
+                searching = false
+            }
+            onOpenNowPlaying()
+        } else {
+            actions.vm.toastUnavailable()
+        }
     }
 
     Column(
@@ -129,16 +143,13 @@ fun PlayerModeScreen(
             .windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout)),
     ) {
         // Header: tabs (or the search field while searching) · search · view style · driving · management.
-        var searching by rememberSaveable { mutableStateOf(false) }
         val searchOpen = searching || ui.query.isNotEmpty()
         Row(
             Modifier.fillMaxWidth().padding(horizontal = Dimens.GutterLarge, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (searchOpen) {
-                val focus = remember { FocusRequester() }
-                SearchField(ui.query, vm::setQuery, stringResource(R.string.pm_search), Modifier.weight(1f).focusRequester(focus))
-                LaunchedEffect(Unit) { if (ui.query.isEmpty()) focus.requestFocus() }
+                SearchField(ui.query, vm::setQuery, stringResource(R.string.pm_search), Modifier.weight(1f), autoOpen = ui.query.isEmpty())
                 CarIconButton(Icons.Outlined.Close, stringResource(R.string.pm_search_close), { vm.setQuery(""); searching = false })
             } else {
                 Row(
@@ -232,7 +243,10 @@ fun PlayerModeScreen(
             }
         }
 
-        MiniPlayerBar(compact = compact, vm = nowPlaying, onExpand = onOpenNowPlaying, onQueue = onOpenNowPlaying)
+        // While typing, the results get the mini bar's room (the keyboard already takes ~40%).
+        if (keyboard?.visible != true) {
+            MiniPlayerBar(compact = compact, vm = nowPlaying, onExpand = onOpenNowPlaying, onQueue = onOpenNowPlaying)
+        }
     }
 }
 

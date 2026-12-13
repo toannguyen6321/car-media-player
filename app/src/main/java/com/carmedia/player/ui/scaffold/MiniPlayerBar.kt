@@ -107,25 +107,29 @@ fun MiniPlayerBar(
                     Text(subtitle, style = MaterialTheme.typography.bodySmall, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
-            // 2026-12-12: larger icons, more room between them; Play is icon-only like Previous/Next.
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(if (compact) 4.dp else 16.dp)) {
-                FavoriteButton(ui.favorite, vm::toggleFavorite, iconSize = 36.dp, enabled = enabled && ui.media != null)
-                if (!compact) ShuffleButton(p, vm.actions.shuffle, iconSize = 36.dp, enabled = enabled)
-                PreviousButton(vm.actions.previous, size = Dimens.TouchMin, iconSize = 48.dp, enabled = enabled)
-                PlayPauseButton(p, vm.actions.playPause, Dimens.TouchMin, enabled, iconSize = 48.dp)
-                NextButton(vm.actions.next, size = Dimens.TouchMin, iconSize = 48.dp, enabled = enabled)
-                if (!compact) RepeatButton(p, vm.actions.repeat, iconSize = 36.dp, enabled = enabled)
+            // 2026-12-13 car test: every button (favorite, shuffle, repeat, queue, full screen) is as
+            // big as Play/Previous/Next — the small ones were hard to hit while driving.
+            val btn = Dimens.TouchLarge
+            val icon = Dimens.MiniBarIcon
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(if (compact) 0.dp else 8.dp)) {
+                FavoriteButton(ui.favorite, vm::toggleFavorite, iconSize = icon, enabled = enabled && ui.media != null, size = btn)
+                if (!compact) ShuffleButton(p, vm.actions.shuffle, iconSize = icon, enabled = enabled, size = btn)
+                PreviousButton(vm.actions.previous, size = btn, iconSize = icon, enabled = enabled)
+                PlayPauseButton(p, vm.actions.playPause, btn, enabled, iconSize = icon)
+                NextButton(vm.actions.next, size = btn, iconSize = icon, enabled = enabled)
+                if (!compact) RepeatButton(p, vm.actions.repeat, iconSize = icon, enabled = enabled, size = btn)
             }
             if (!compact) {
                 Spacer(Modifier.width(24.dp))
                 SeekBar(p, vm::seekTo, Modifier.weight(1f))
             }
-            Spacer(Modifier.width(16.dp))
-            CarIconButton(Icons.AutoMirrored.Outlined.QueueMusic, stringResource(R.string.cd_queue), onQueue, enabled = enabled)
+            Spacer(Modifier.width(8.dp))
+            CarIconButton(Icons.AutoMirrored.Outlined.QueueMusic, stringResource(R.string.cd_queue), onQueue, size = Dimens.TouchLarge, iconSize = Dimens.MiniBarIcon, enabled = enabled)
             if (isVideo && p.hasMedia) {
-                CarIconButton(Icons.Outlined.Fullscreen, stringResource(R.string.cd_fullscreen), { host.fullscreen = true })
+                CarIconButton(Icons.Outlined.Fullscreen, stringResource(R.string.cd_fullscreen), { host.fullscreen = true }, size = Dimens.TouchLarge, iconSize = Dimens.MiniBarIcon)
             } else {
-                CarIconButton(Icons.Outlined.OpenInFull, stringResource(R.string.cd_expand), onExpand, iconSize = 26.dp, enabled = enabled)
+                // OpenInFull draws smaller than the others inside its box: a bit less icon size looks equal.
+                CarIconButton(Icons.Outlined.OpenInFull, stringResource(R.string.cd_expand), onExpand, size = Dimens.TouchLarge, iconSize = Dimens.MiniBarIcon - 8.dp, enabled = enabled)
             }
         }
     }

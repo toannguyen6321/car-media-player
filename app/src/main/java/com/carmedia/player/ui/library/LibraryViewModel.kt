@@ -32,6 +32,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
@@ -134,11 +135,40 @@ class LibraryViewModel @Inject constructor(
 
     fun rescan() = scanner.requestScan()
 
-    /** Snapshot of exactly what is listed, starting at [index] (T07). */
+    /**
+     * Snapshot of what is listed, starting at [index] (T07) — but the search words are not part of
+     * it (2026-12-13, user decision): search only finds the item, the queue is the list with the
+     * other filters (tab, source, type, time, group) and sort, so Next goes on to other items.
+     * The search is cleared afterwards.
+     */
     fun play(index: Int) {
         val rows = (ui.value.content as? LibraryContent.Items)?.rows ?: return
         if (rows.isEmpty()) return
-        playback.playSnapshot(rows.map { it.id }, index.coerceIn(0, rows.size - 1))
+        val i = index.coerceIn(0, rows.size - 1)
+        if (search.value.isBlank()) {
+            playback.playSnapshot(rows.map { it.id }, i)
+            return
+        }
+        val tapped = rows[i]
+        playUnsearched(fallback = { playback.playSnapshot(rows.map { it.id }, i) }) { full ->
+            full.indexOfFirst { it.id == tapped.id }.takeIf { it >= 0 }
+        }
+    }
+
+    /** "Play all": the whole list (without the search words) from the top. */
+    fun playAll() {
+        if (search.value.isBlank()) play(0) else playUnsearched(fallback = {}) { full -> 0.takeIf { full.isNotEmpty() } }
+    }
+
+    /** Loads the list without the search words and plays it from [start] (else [fallback]); clears the search. */
+    private fun playUnsearched(fallback: () -> Unit, start: (List<LibraryRow>) -> Int?) {
+        viewModelScope.launch {
+            val (f, sort) = filter.first()
+            val full = repository.items(f.copy(search = ""), sort).first()
+            val i = start(full)
+            if (i == null) fallback() else playback.playSnapshot(full.map { it.id }, i)
+            search.value = ""
+        }
     }
 
     private fun update(transform: (LibraryPrefsState) -> LibraryPrefsState) {

@@ -163,12 +163,13 @@ fun PlayPauseButton(
 }
 
 @Composable
-fun ShuffleButton(p: PlayerUiState, onClick: () -> Unit, iconSize: Dp = 30.dp, enabled: Boolean = true, tint: Color = CarColors.Text) =
+fun ShuffleButton(p: PlayerUiState, onClick: () -> Unit, iconSize: Dp = 30.dp, enabled: Boolean = true, tint: Color = CarColors.Text, size: Dp = Dimens.TouchMin) =
     WithHint(stringResource(if (p.shuffleEnabled) R.string.hint_shuffle_on else R.string.hint_shuffle_off)) { hint ->
         CarIconButton(
             Icons.Outlined.Shuffle,
             stringResource(R.string.cd_shuffle),
             { onClick(); hint() },
+            size = size,
             iconSize = iconSize,
             tint = if (p.shuffleEnabled) CarColors.Active else tint,
             enabled = enabled,
@@ -176,7 +177,7 @@ fun ShuffleButton(p: PlayerUiState, onClick: () -> Unit, iconSize: Dp = 30.dp, e
     }
 
 @Composable
-fun RepeatButton(p: PlayerUiState, onClick: () -> Unit, iconSize: Dp = 30.dp, enabled: Boolean = true, tint: Color = CarColors.Text) =
+fun RepeatButton(p: PlayerUiState, onClick: () -> Unit, iconSize: Dp = 30.dp, enabled: Boolean = true, tint: Color = CarColors.Text, size: Dp = Dimens.TouchMin) =
     WithHint(
         stringResource(
             when (p.repeatMode) {
@@ -196,6 +197,7 @@ fun RepeatButton(p: PlayerUiState, onClick: () -> Unit, iconSize: Dp = 30.dp, en
                 },
             ),
             { onClick(); hint() },
+            size = size,
             iconSize = iconSize,
             tint = if (p.repeatMode != RepeatMode.OFF) CarColors.Active else tint,
             enabled = enabled,
@@ -216,12 +218,13 @@ fun NextButton(onClick: () -> Unit, size: Dp = Dimens.TouchLarge, iconSize: Dp =
 
 /** Heart: shows whether the current item is a favorite; tap toggles it. */
 @Composable
-fun FavoriteButton(favorite: Boolean, onClick: () -> Unit, iconSize: Dp = 30.dp, enabled: Boolean = true, tint: Color = CarColors.Text) =
+fun FavoriteButton(favorite: Boolean, onClick: () -> Unit, iconSize: Dp = 30.dp, enabled: Boolean = true, tint: Color = CarColors.Text, size: Dp = Dimens.TouchMin) =
     WithHint(stringResource(if (favorite) R.string.hint_favorite_on else R.string.hint_favorite_off)) { hint ->
         CarIconButton(
             if (favorite) Icons.Rounded.Favorite else Icons.Outlined.FavoriteBorder,
             stringResource(if (favorite) R.string.cd_unfavorite else R.string.cd_favorite),
             { onClick(); hint() },
+            size = size,
             iconSize = iconSize,
             tint = if (favorite) CarColors.Favorite else tint,
             enabled = enabled,
@@ -277,13 +280,22 @@ fun formatSpeed(speed: Float): String = String.format(Locale.ROOT, "%sx", if (sp
 
 /** PB-15 playback speed menu. */
 @Composable
-fun SpeedButton(current: Float, onSelect: (Float) -> Unit, tint: Color = CarColors.Text, enabled: Boolean = true) {
+fun SpeedButton(
+    current: Float,
+    onSelect: (Float) -> Unit,
+    tint: Color = CarColors.Text,
+    enabled: Boolean = true,
+    size: Dp = Dimens.TouchMin,
+    iconSize: Dp = 30.dp,
+) {
     var open by remember { mutableStateOf(false) }
     Box {
         CarIconButton(
             Icons.Outlined.Speed,
             stringResource(R.string.cd_speed, formatSpeed(current)),
             { open = true },
+            size = size,
+            iconSize = iconSize,
             tint = if (current != 1f) CarColors.Active else tint,
             enabled = enabled,
         )

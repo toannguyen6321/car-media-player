@@ -1,5 +1,6 @@
 package com.carmedia.player.ui.favorites
 
+import com.carmedia.player.ui.keyboard.LocalCarKeyboard
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -53,7 +54,11 @@ fun FavoritesScreen(vm: FavoritesViewModel = hiltViewModel()) {
     val actions = rememberMediaActions()
     val favorites by actions.vm.favoriteIds.collectAsStateWithLifecycle()
     MediaActionsDialogs(actions)
-    val play = { index: Int -> if (!vm.play(index)) actions.vm.toastUnavailable() }
+    val keyboard = LocalCarKeyboard.current
+    val play = { index: Int ->
+        keyboard?.close()
+        if (!vm.play(index)) actions.vm.toastUnavailable()
+    }
     val menu = @Composable { index: Int, r: LibraryRow -> actions.menu(r, play = { play(index) }, favorites = favorites) }
 
     CarPanel(Modifier.fillMaxSize(), padding = PaddingValues(horizontal = Dimens.GutterLarge, vertical = Dimens.Gutter)) {

@@ -2,6 +2,9 @@ package com.carmedia.player.di
 
 import android.content.Context
 import androidx.datastore.core.DataStore
+import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
+import androidx.datastore.preferences.core.emptyPreferences
+import com.carmedia.player.core.util.AppLog
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStoreFile
@@ -42,5 +45,13 @@ object DataModule {
     @Provides
     @Singleton
     fun settingsDataStore(@ApplicationContext context: Context): DataStore<Preferences> =
-        PreferenceDataStoreFactory.create { context.preferencesDataStoreFile("settings") }
+        PreferenceDataStoreFactory.create(
+            // A power cut mid-write (car ACC off, 2026-12-13: seen on the emulator after a host
+            // crash) can leave the file unreadable; without this every start crashed. Fall back to
+            // default settings instead (the queue/library live in Room and are not affected).
+            corruptionHandler = ReplaceFileCorruptionHandler { e ->
+                AppLog.w("Settings", "settings DataStore corrupt, reset to defaults", e)
+                emptyPreferences()
+            },
+        ) { context.preferencesDataStoreFile("settings") }
 }

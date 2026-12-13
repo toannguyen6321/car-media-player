@@ -1,6 +1,17 @@
 package com.carmedia.player.ui.components
 
 import android.text.format.Formatter
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.keyframes
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberUpdatedState
+import com.carmedia.player.ui.keyboard.KeyboardTarget
+import com.carmedia.player.ui.keyboard.LocalCarKeyboard
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -60,6 +71,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
@@ -80,10 +92,80 @@ import com.carmedia.player.ui.theme.Dimens
  * Missing media (USB out / deleted) stay visible but dimmed with a "not connected" mark (FV-06).
  */
 
+/**
+ * Search box. Uses the app's own keyboard ([CarKeyboard], Telex) when one is provided
+ * (2026-12-13: the OS keyboard looked foreign and could stay up with no way to close it); tapping
+ * the box opens it, [autoOpen] opens it on first composition. [systemKeyboard] keeps a normal text
+ * field with the OS keyboard (dialogs, which sit above the in-app keyboard).
+ */
 @Composable
-fun SearchField(text: String, onChange: (String) -> Unit, hint: String, modifier: Modifier = Modifier) {
-    val focus = LocalFocusManager.current
+fun SearchField(
+    text: String,
+    onChange: (String) -> Unit,
+    hint: String,
+    modifier: Modifier = Modifier,
+    autoOpen: Boolean = false,
+    systemKeyboard: Boolean = false,
+) {
+    val carKeyboard = LocalCarKeyboard.current
     val shape = RoundedCornerShape(Dimens.CornerSmall)
+    if (systemKeyboard || carKeyboard == null) {
+        SystemSearchField(text, onChange, hint, modifier, shape)
+        return
+    }
+    val currentText by rememberUpdatedState(text)
+    val currentOnChange by rememberUpdatedState(onChange)
+    val target = remember { KeyboardTarget({ currentText }, { currentOnChange(it) }) }
+    val editing = carKeyboard.target === target
+    DisposableEffect(target) { onDispose { carKeyboard.close(target) } }
+    LaunchedEffect(target) { if (autoOpen) carKeyboard.open(target) }
+    Row(
+        modifier
+            .height(Dimens.TouchMin)
+            .clip(shape)
+            .background(CarColors.Background)
+            .border(if (editing) 2.dp else 1.dp, if (editing) CarColors.Active else CarColors.Border, shape)
+            .clickable { carKeyboard.open(target) }
+            .padding(horizontal = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(Icons.Outlined.Search, null, tint = CarColors.TextSecondary, modifier = Modifier.size(26.dp))
+        Spacer(Modifier.width(10.dp))
+        // Reverse scrolling keeps the end of a long query (where the cursor is) in view.
+        Row(
+            Modifier.weight(1f).horizontalScroll(rememberScrollState(), reverseScrolling = true),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (text.isNotEmpty()) {
+                Text(text, style = MaterialTheme.typography.bodyLarge, color = CarColors.Text, maxLines = 1, softWrap = false)
+            }
+            if (editing) BlinkingCursor()
+            if (text.isEmpty()) {
+                Text(hint, style = MaterialTheme.typography.bodyLarge, color = CarColors.TextSecondary, maxLines = 1, softWrap = false)
+            }
+        }
+        if (text.isNotEmpty()) {
+            CarIconButton(Icons.Outlined.Close, stringResource(R.string.lib_search_clear), { onChange("") }, size = 44.dp, iconSize = 22.dp)
+        }
+    }
+}
+
+@Composable
+private fun BlinkingCursor() {
+    val blink = rememberInfiniteTransition(label = "cursor")
+    val alpha by blink.animateFloat(
+        initialValue = 1f,
+        targetValue = 0f,
+        animationSpec = infiniteRepeatable(keyframes { durationMillis = 1000; 1f at 499; 0f at 500 }),
+        label = "cursorAlpha",
+    )
+    Box(Modifier.padding(horizontal = 1.dp).width(2.dp).height(26.dp).alpha(alpha).background(CarColors.Active))
+}
+
+@Composable
+private fun SystemSearchField(text: String, onChange: (String) -> Unit, hint: String, modifier: Modifier, shape: RoundedCornerShape) {
+    val focus = LocalFocusManager.current
+    val keyboard = LocalSoftwareKeyboardController.current
     Row(
         modifier
             .height(Dimens.TouchMin)
@@ -106,7 +188,7 @@ fun SearchField(text: String, onChange: (String) -> Unit, hint: String, modifier
                 textStyle = MaterialTheme.typography.bodyLarge.copy(color = CarColors.Text),
                 cursorBrush = SolidColor(CarColors.Active),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                keyboardActions = KeyboardActions(onSearch = { focus.clearFocus() }),
+                keyboardActions = KeyboardActions(onSearch = { focus.clearFocus(); keyboard?.hide() }),
                 modifier = Modifier.fillMaxWidth(),
             )
         }
