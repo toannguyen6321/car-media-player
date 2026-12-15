@@ -517,6 +517,7 @@
     <string name="fs_back_to_list">List</string>
     <string name="startup_player">Player (song list)</string>
     <string name="pm_tab_artists">Artists</string>
+    <string name="pm_search_in">Search in %1$s…</string>
     <string name="pm_search_close">Close search</string>
     <string name="pm_style_list">List</string>
     <string name="pm_style_large">Large thumbnails</string>

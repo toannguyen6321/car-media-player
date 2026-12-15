@@ -189,6 +189,7 @@ class BackupManager @Inject constructor(
                 lastMode = current.lastMode,
                 lastNowPlayingOpen = current.lastNowPlayingOpen,
                 playerListStyle = current.playerListStyle,
+                lastPlayerScope = current.lastPlayerScope,
             ) }
         // Folders no longer excluded come back, placeholders get matched.
         scanner.requestScan()

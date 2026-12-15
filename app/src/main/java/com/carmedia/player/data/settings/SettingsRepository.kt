@@ -62,6 +62,11 @@ data class AppSettings(
     val lastMode: UiMode = UiMode.PLAYER,
     val lastNowPlayingOpen: Boolean = false,
     val playerListStyle: PlayerListStyle = PlayerListStyle.LIST,
+    /**
+     * Car test 2026-12-15: the song list's tab + opened folder/playlist/artist, so after a restart
+     * the list (and its search) is still scoped to what was chosen. Encoded by PlayerModeViewModel.
+     */
+    val lastPlayerScope: String? = null,
 ) {
     companion object {
         const val BRIGHTNESS_SYSTEM = -1
@@ -99,6 +104,7 @@ class SettingsRepository @Inject constructor(
             prefs[K.lastNowPlaying] = next.lastNowPlayingOpen
             prefs[K.playerListStyle] = next.playerListStyle.name
             if (next.lastRoute == null) prefs.remove(K.lastRoute) else prefs[K.lastRoute] = next.lastRoute
+            if (next.lastPlayerScope == null) prefs.remove(K.lastPlayerScope) else prefs[K.lastPlayerScope] = next.lastPlayerScope
         }
     }
 
@@ -127,6 +133,7 @@ class SettingsRepository @Inject constructor(
             lastMode = enumOr(this[K.lastMode], d.lastMode),
             lastNowPlayingOpen = this[K.lastNowPlaying] ?: d.lastNowPlayingOpen,
             playerListStyle = enumOr(this[K.playerListStyle], d.playerListStyle),
+            lastPlayerScope = this[K.lastPlayerScope],
         )
     }
 
@@ -158,5 +165,6 @@ class SettingsRepository @Inject constructor(
         val lastMode = stringPreferencesKey("last_mode")
         val lastNowPlaying = booleanPreferencesKey("last_now_playing_open")
         val playerListStyle = stringPreferencesKey("player_list_style")
+        val lastPlayerScope = stringPreferencesKey("last_player_scope")
     }
 }

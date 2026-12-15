@@ -20,6 +20,8 @@ carmedia-release.jks
 # APK / bundles
 *.apk
 *.aab
+# Release APKs for side-loading on the head unit are kept in git (user decision 2026-12-15)
+!release/*.apk
 
 # OS
 .DS_Store

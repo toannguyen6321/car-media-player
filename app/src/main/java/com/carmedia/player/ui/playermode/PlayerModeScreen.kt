@@ -144,12 +144,21 @@ fun PlayerModeScreen(
     ) {
         // Header: tabs (or the search field while searching) · search · view style · driving · management.
         val searchOpen = searching || ui.query.isNotEmpty()
+        val unknown = stringResource(R.string.lib_unknown)
+        // What the list (and so the search) is limited to: the opened folder / playlist / artist,
+        // else the tab. Shown while searching, since the tabs are hidden then (car test 2026-12-15).
+        val scopeLabel = ui.openFolder?.name
+            ?: ui.openPlaylist?.name
+            ?: ui.openArtist?.let { if (it == PlayerModeViewModel.UNKNOWN_ARTIST) unknown else it }
+            ?: stringResource(ui.tab.label)
         Row(
             Modifier.fillMaxWidth().padding(horizontal = Dimens.GutterLarge, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (searchOpen) {
-                SearchField(ui.query, vm::setQuery, stringResource(R.string.pm_search), Modifier.weight(1f), autoOpen = ui.query.isEmpty())
+                SearchScope(ui.tab.icon, scopeLabel)
+                Spacer(Modifier.width(8.dp))
+                SearchField(ui.query, vm::setQuery, stringResource(R.string.pm_search_in, scopeLabel), Modifier.weight(1f), autoOpen = ui.query.isEmpty())
                 CarIconButton(Icons.Outlined.Close, stringResource(R.string.pm_search_close), { vm.setQuery(""); searching = false })
             } else {
                 Row(
@@ -179,7 +188,6 @@ fun PlayerModeScreen(
         }
 
         // Breadcrumb inside a folder / playlist.
-        val unknown = stringResource(R.string.lib_unknown)
         val inside = ui.openFolder?.let { "${it.storageLabel} › ${it.path.ifEmpty { "/" }}" }
             ?: ui.openPlaylist?.name
             ?: ui.openArtist?.let { if (it == PlayerModeViewModel.UNKNOWN_ARTIST) unknown else it }
@@ -247,6 +255,24 @@ fun PlayerModeScreen(
         if (keyboard?.visible != true) {
             MiniPlayerBar(compact = compact, vm = nowPlaying, onExpand = onOpenNowPlaying, onQueue = onOpenNowPlaying)
         }
+    }
+}
+
+/** The tab / folder / playlist / artist the search is limited to. */
+@Composable
+private fun SearchScope(icon: ImageVector, label: String) {
+    Row(
+        Modifier
+            .heightIn(min = Dimens.TouchMin)
+            .widthIn(max = 320.dp)
+            .clip(RoundedCornerShape(Dimens.CornerSmall))
+            .background(CarColors.Surface)
+            .padding(horizontal = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(icon, null, tint = CarColors.Active, modifier = Modifier.size(28.dp))
+        Spacer(Modifier.width(8.dp))
+        Text(label, style = MaterialTheme.typography.labelLarge, color = CarColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 

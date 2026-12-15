@@ -35,11 +35,13 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
 
 /** Tabs of the player-mode song list. */
@@ -163,7 +165,45 @@ class PlayerModeViewModel @Inject constructor(
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), PlayerListUi(loaded = false))
 
+    /** Set once the user changes the scope: the restore must not override their choice. */
+    private var scopeTouched = false
+
+    init {
+        // Car test 2026-12-15: keep the tab / opened folder / playlist / artist across restarts,
+        // so the list and its search stay scoped to what was chosen (and match the queue).
+        viewModelScope.launch {
+            restoreScope(PlayerScope.decode(settingsRepo.settings.first().lastPlayerScope))
+            combine(tab, openFolder, openPlaylist, openArtist) { t, f, p, a ->
+                PlayerScope(t, f?.storageId, f?.path, p?.id, a).encode()
+            }.distinctUntilChanged().collect { encoded ->
+                settingsRepo.update { if (it.lastPlayerScope == encoded) it else it.copy(lastPlayerScope = encoded) }
+            }
+        }
+    }
+
+    private suspend fun restoreScope(scope: PlayerScope) {
+        if (scopeTouched) return
+        tab.value = scope.tab
+        when (scope.tab) {
+            PlayerTab.FOLDERS -> if (scope.folderStorageId != null && scope.folderPath != null) {
+                // The USB may still be mounting at startup: wait a little for its folder.
+                val folder = withTimeoutOrNull(SCOPE_WAIT_MS) {
+                    folders.first { list -> list.any { it.storageId == scope.folderStorageId && it.path == scope.folderPath } }
+                        .first { it.storageId == scope.folderStorageId && it.path == scope.folderPath }
+                }
+                if (folder != null && !scopeTouched) openFolder.value = folder
+            }
+            PlayerTab.PLAYLISTS -> scope.playlistId?.let { id ->
+                val playlist = playlistDao.observeSummaries().first().firstOrNull { it.id == id }
+                if (playlist != null && !scopeTouched) openPlaylist.value = playlist
+            }
+            PlayerTab.ARTISTS -> openArtist.value = scope.artist
+            else -> Unit
+        }
+    }
+
     fun selectTab(t: PlayerTab) {
+        scopeTouched = true
         tab.value = t
         openFolder.value = null
         openPlaylist.value = null
@@ -171,9 +211,9 @@ class PlayerModeViewModel @Inject constructor(
     }
 
     fun setQuery(q: String) { query.value = q }
-    fun open(folder: FolderEntry) { openFolder.value = folder }
-    fun open(playlist: PlaylistSummary) { openPlaylist.value = playlist }
-    fun open(artist: GroupRow) { openArtist.value = artist.name ?: UNKNOWN_ARTIST }
+    fun open(folder: FolderEntry) { scopeTouched = true; openFolder.value = folder }
+    fun open(playlist: PlaylistSummary) { scopeTouched = true; openPlaylist.value = playlist }
+    fun open(artist: GroupRow) { scopeTouched = true; openArtist.value = artist.name ?: UNKNOWN_ARTIST }
     fun setStyle(style: PlayerListStyle) {
         viewModelScope.launch { settingsRepo.update { it.copy(playerListStyle = style) } }
     }
@@ -184,7 +224,7 @@ class PlayerModeViewModel @Inject constructor(
         openPlaylist.value != null -> { openPlaylist.value = null; true }
         openArtist.value != null -> { openArtist.value = null; true }
         else -> false
-    }
+    }.also { if (it) scopeTouched = true }
 
     /**
      * Plays from the row at [index]; false if that item cannot play (its source is missing).
@@ -226,6 +266,7 @@ class PlayerModeViewModel @Inject constructor(
     companion object {
         /** Key of the "Unknown artist" group (artist column NULL). */
         const val UNKNOWN_ARTIST = "\u0000unknown"
+        private const val SCOPE_WAIT_MS = 10_000L
     }
 
     private fun hasPermission() = StoragePermissions.granted(context).values.all { it }

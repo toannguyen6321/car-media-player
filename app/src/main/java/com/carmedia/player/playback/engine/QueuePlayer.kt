@@ -82,8 +82,12 @@ class QueuePlayer(
 
     override fun play() = coordinator.play()
 
+    // Pauses from controllers are the user's (UI, notification, steering-wheel key): they clear the
+    // "resume on next start" intent; the system's pauses (focus loss, noisy) go to ExoPlayer directly.
+    override fun pause() = coordinator.userPause("pause")
+
     override fun setPlayWhenReady(playWhenReady: Boolean) {
-        if (playWhenReady) coordinator.play() else super.setPlayWhenReady(false)
+        if (playWhenReady) coordinator.play() else coordinator.userPause("setPlayWhenReady")
     }
 
     override fun prepare() = coordinator.prepareCurrent()

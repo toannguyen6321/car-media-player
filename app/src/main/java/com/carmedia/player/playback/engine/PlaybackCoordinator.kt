@@ -39,8 +39,10 @@ import kotlinx.coroutines.launch
  * - Failed items are skipped with a bounded [ErrorSkipPolicy] (PB-12, T09).
  * - Queue changes persist queue + state in one transaction; position is checkpointed every 5s
  *   and on pause / track change (AR-01..05).
- * - Restore waits up to 30s for the source to become readable and never auto-plays unless the
- *   user enabled it and playback was running (AR-06..09, A7).
+ * - Restore waits up to 30s for the source to become readable and auto-plays (setting on) when
+ *   the user had left it playing (AR-06..09). What is saved is the user's intent ([resumeIntent]),
+ *   not ExoPlayer's playWhenReady: the pause the system does when the car / app shuts down
+ *   (focus loss, audio becoming noisy) must not count as "the user paused" (car test 2026-12-15).
  *
  * Audio focus is handled only by ExoPlayer (handleAudioFocus = true), never here.
  */
@@ -67,6 +69,15 @@ class PlaybackCoordinator(
      * every load / repeat-one restart; a play counts after 30s or when a short item finishes.
      */
     private var historyRecorded = false
+
+    /**
+     * Car test 2026-12-15 (user decision): "it was playing" for the next start. True once the user
+     * plays; false only when the USER pauses (UI, notification, steering-wheel key via
+     * [userPause]), the queue ends, playback stops on errors or the queue is cleared. Pauses by
+     * the system (audio focus loss, becoming noisy at power-off, USB removed) keep it, so turning
+     * the car off while playing resumes on the next start.
+     */
+    private var resumeIntent = false
 
     /** Set by the service once the session player exists (repeat/shuffle events). */
     var modesListener: ((repeatChanged: Boolean, shuffleChanged: Boolean) -> Unit)? = null
@@ -172,7 +183,7 @@ class PlaybackCoordinator(
                 queue.first()?.let { queue.select(it.entryId) }
                 load(queue.current, 0, playWhenReady = false)
             } else {
-                load(queue.current, 0, playWhenReady = exo.playWhenReady)
+                load(queue.current, 0, playWhenReady = exo.playWhenReady, intent = resumeIntent)
             }
         }
         publishQueue()
@@ -183,6 +194,7 @@ class PlaybackCoordinator(
     fun clearQueue() {
         cancelRestore()
         queue.clear()
+        resumeIntent = false
         exo.stop()
         exo.clearMediaItems()
         publishQueue()
@@ -214,7 +226,7 @@ class PlaybackCoordinator(
         errors.reset()
         val entry = queue.skipToNext() ?: return
         cancelRestore()
-        load(entry, 0, playWhenReady = exo.playWhenReady)
+        load(entry, 0, playWhenReady = exo.playWhenReady, intent = resumeIntent)
     }
 
     /**
@@ -229,11 +241,12 @@ class PlaybackCoordinator(
             return
         }
         cancelRestore()
-        load(queue.skipToPrevious(), 0, playWhenReady = exo.playWhenReady)
+        load(queue.skipToPrevious(), 0, playWhenReady = exo.playWhenReady, intent = resumeIntent)
     }
 
     fun play() {
         errors.reset()
+        resumeIntent = true
         if (needsLoad()) {
             cancelRestore()
             load(queue.current, lastKnownPosition(), playWhenReady = true)
@@ -246,10 +259,17 @@ class PlaybackCoordinator(
         }
     }
 
+    /** A pause asked for by a controller (our UI, the notification, a steering-wheel key). */
+    fun userPause(source: String) {
+        AppLog.i(TAG, "User pause ($source)")
+        resumeIntent = false
+        exo.playWhenReady = false
+    }
+
     fun prepareCurrent() {
         if (needsLoad()) {
             cancelRestore()
-            load(queue.current, lastKnownPosition(), playWhenReady = exo.playWhenReady)
+            load(queue.current, lastKnownPosition(), playWhenReady = exo.playWhenReady, intent = resumeIntent)
         } else if (exo.playbackState == Player.STATE_IDLE) {
             exo.prepare()
         }
@@ -324,7 +344,7 @@ class PlaybackCoordinator(
             val autoPlay = prefs.autoPlayOnStart && saved.state.playWhenReady
             sessionState.publishStatus(PlaybackStatus.Idle)
             restoreJob = null
-            load(entry, restoredPositionMs, autoPlay)
+            load(entry, restoredPositionMs, autoPlay, intent = saved.state.playWhenReady)
         }
     }
 
@@ -439,12 +459,15 @@ class PlaybackCoordinator(
     private fun stopWithError(message: String, allFailed: Boolean) {
         AppLog.w(TAG, "Stopped on error (allFailed=$allFailed): $message")
         exo.playWhenReady = false
+        resumeIntent = false
         publishCurrent()
         sessionState.publishStatus(PlaybackStatus.Error(message, allFailed))
         saveState()
     }
 
-    private fun load(entry: QueueEntry?, positionMs: Long, playWhenReady: Boolean) {
+    /** [intent]: the saved "keep playing" intent; by default what was asked here. */
+    private fun load(entry: QueueEntry?, positionMs: Long, playWhenReady: Boolean, intent: Boolean = playWhenReady) {
+        resumeIntent = intent
         if (entry == null) {
             exo.stop()
             exo.clearMediaItems()
@@ -504,7 +527,7 @@ class PlaybackCoordinator(
     private fun currentState() = SavedState(
         currentEntryId = queue.currentEntryId,
         positionMs = if (exo.currentMediaItem != null) exo.currentPosition else restoredPositionMs,
-        playWhenReady = exo.playWhenReady,
+        playWhenReady = resumeIntent,
         repeatMode = queue.repeatMode,
         shuffleEnabled = queue.shuffleEnabled,
     )
