@@ -499,4 +499,27 @@
     <string name="kb_space_telex">Tiếng Việt · Telex</string>
     <string name="kb_done">Xong</string>
     <string name="kb_backspace">Xóa</string>
+    <!-- Thống kê (2026-12-18) -->
+    <string name="nav_stats">Thống kê</string>
+    <string name="stats_least">Ít nghe</string>
+    <string name="stats_most">Nghe nhiều</string>
+    <string name="stats_never">Chưa nghe</string>
+    <string name="stats_hide_new">Ẩn bài mới (&lt; %1$d ngày)</string>
+    <string name="stats_never_played">Chưa nghe</string>
+    <string name="stats_note">Một lượt = nghe từ 30 giây trở lên hoặc hết bài. Chạm vào dòng để chọn; ⋮ để phát.</string>
+    <string name="stats_select_all">Chọn tất cả</string>
+    <string name="stats_clear_selection">Bỏ chọn</string>
+    <string name="stats_delete_n">Xóa (%1$d)</string>
+    <string name="stats_skipped_playing">Đã bỏ qua tệp đang phát</string>
+    <string name="stats_empty">Không có mục nào</string>
+    <string name="stats_empty_detail">Thử bộ lọc khác. Bài mới thêm đang bị ẩn bởi bộ lọc \"Ẩn bài mới\".</string>
+    <plurals name="stats_count">
+        <item quantity="other">%1$d mục</item>
+    </plurals>
+    <plurals name="stats_never_count">
+        <item quantity="other">%1$d chưa nghe lần nào</item>
+    </plurals>
+    <plurals name="stats_read_only">
+        <item quantity="other">%1$d tệp ở nơi chỉ đọc (chọn thư mục đó trong Cài đặt › Lưu trữ)</item>
+    </plurals>
 </resources>

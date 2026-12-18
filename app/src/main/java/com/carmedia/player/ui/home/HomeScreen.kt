@@ -26,6 +26,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.QueueMusic
+import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.MusicNote
@@ -69,6 +70,7 @@ data class HomeNav(
     val openFavorites: () -> Unit,
     val openPlaylists: () -> Unit,
     val openHistory: () -> Unit,
+    val openStats: () -> Unit,
 )
 
 /** P03-01 Home (Dashboard.png). */
@@ -85,6 +87,8 @@ fun HomeScreen(nav: HomeNav, vm: HomeViewModel = hiltViewModel()) {
                 Shortcut(R.string.lib_tab_audio, Icons.Outlined.MusicNote, Color(0xFF2FA35A), Color(0xFF1C6B3D)) { vm.openLibrary(LibraryTab.AUDIO); nav.openLibrary() },
                 Shortcut(R.string.nav_favorites, Icons.Outlined.FavoriteBorder, Color(0xFFE08A2B), Color(0xFF9C5513), nav.openFavorites),
                 Shortcut(R.string.nav_playlists, Icons.AutoMirrored.Outlined.QueueMusic, Color(0xFF8E4BD9), Color(0xFF5B2A99), nav.openPlaylists),
+                // 2026-12-18: play counts (the rail has no room for a 10th item).
+                Shortcut(R.string.nav_stats, Icons.Outlined.BarChart, Color(0xFF2A9FB0), Color(0xFF176675), nav.openStats),
             )
             cards.forEach { ShortcutCard(it, Modifier.weight(1f).fillMaxHeight()) }
         }

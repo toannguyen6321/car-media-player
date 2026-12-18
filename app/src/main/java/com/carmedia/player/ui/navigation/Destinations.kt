@@ -42,6 +42,8 @@ enum class RailDestination(
 /** Screens reachable from inside other screens, not from the rail. */
 object Routes {
     const val HISTORY = "history"
+    /** Play counts, to find and delete what is rarely played (2026-12-18); Home tile. */
+    const val STATS = "stats"
     const val DIAGNOSTICS = "diagnostics"
     const val STORAGE_SETTINGS = "settings/storage"
 }

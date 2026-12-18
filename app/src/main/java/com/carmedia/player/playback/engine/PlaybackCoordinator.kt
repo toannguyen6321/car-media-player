@@ -71,6 +71,13 @@ class PlaybackCoordinator(
     private var historyRecorded = false
 
     /**
+     * Where the current play started. 2026-12-18 (stats screen): the 30s are counted from here,
+     * not from 0 — a restore at a saved position past 30s added a play on every app start, even
+     * while paused.
+     */
+    private var historyFromMs = 0L
+
+    /**
      * Car test 2026-12-15 (user decision): "it was playing" for the next start. True once the user
      * plays; false only when the USER pauses (UI, notification, steering-wheel key via
      * [userPause]), the queue ends, playback stops on errors or the queue is cleared. Pauses by
@@ -432,6 +439,7 @@ class PlaybackCoordinator(
             }
             next.entryId == before -> { // repeat one
                 historyRecorded = false
+                historyFromMs = 0
                 exo.seekTo(0)
                 exo.play()
             }
@@ -477,6 +485,7 @@ class PlaybackCoordinator(
         }
         val item = media[entry.mediaId]
         historyRecorded = false
+        historyFromMs = positionMs.coerceAtLeast(0)
         // 2026-12-13 car test (user decision): Next/Previous/picking an item ALWAYS starts at 0 —
         // the per-video bookmark (PB-19) is no longer applied. Only the restore after an app
         // restart passes a saved position (AR, `exactResume`).
@@ -519,7 +528,7 @@ class PlaybackCoordinator(
     private fun recordHistory(finished: Boolean) {
         val entry = queue.current ?: return
         if (historyRecorded || exo.currentMediaItem == null) return
-        if (!finished && exo.currentPosition < HISTORY_MIN_MS) return
+        if (!finished && exo.currentPosition - historyFromMs < HISTORY_MIN_MS) return
         historyRecorded = true
         repository.recordPlay(entry.mediaId)
     }

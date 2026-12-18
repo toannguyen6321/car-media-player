@@ -23,6 +23,7 @@ import com.carmedia.player.ui.player.VideoPlayerScreen
 import com.carmedia.player.ui.scaffold.navigateToRail
 import com.carmedia.player.ui.settings.SettingsScreen
 import com.carmedia.player.ui.settings.SettingsSection
+import com.carmedia.player.ui.stats.StatsScreen
 
 @Composable
 fun AppNavHost(nav: NavHostController) {
@@ -49,6 +50,7 @@ fun AppNavHost(nav: NavHostController) {
                     openFavorites = { nav.navigateToRail(RailDestination.FAVORITES) },
                     openPlaylists = { nav.navigateToRail(RailDestination.PLAYLISTS) },
                     openHistory = { nav.navigate(Routes.HISTORY) },
+                    openStats = { nav.navigate(Routes.STATS) },
                 ),
             )
         }
@@ -76,6 +78,9 @@ fun AppNavHost(nav: NavHostController) {
         }
         composable(Routes.HISTORY) {
             HistoryScreen(onBack = { if (!nav.popBackStack()) nav.navigateToRail(RailDestination.HOME) })
+        }
+        composable(Routes.STATS) {
+            StatsScreen(onBack = { if (!nav.popBackStack()) nav.navigateToRail(RailDestination.HOME) })
         }
         composable(Routes.DIAGNOSTICS) {
             DiagnosticsScreen(onBack = { nav.popBackStack() })

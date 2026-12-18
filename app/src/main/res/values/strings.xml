@@ -539,4 +539,30 @@
     <string name="kb_space_telex">Vietnamese · Telex</string>
     <string name="kb_done">Done</string>
     <string name="kb_backspace">Delete</string>
+    <!-- Stats (2026-12-18) -->
+    <string name="nav_stats">Statistics</string>
+    <string name="stats_least">Least</string>
+    <string name="stats_most">Most</string>
+    <string name="stats_never">Never played</string>
+    <string name="stats_hide_new">Hide new (&lt; %1$d d)</string>
+    <string name="stats_never_played">Not played</string>
+    <string name="stats_note">A play = listened 30 s or more, or to the end. Tap a row to select it; ⋮ to play.</string>
+    <string name="stats_select_all">Select all</string>
+    <string name="stats_clear_selection">Clear</string>
+    <string name="stats_delete_n">Delete (%1$d)</string>
+    <string name="stats_skipped_playing">The file that is playing was skipped</string>
+    <string name="stats_empty">Nothing to show</string>
+    <string name="stats_empty_detail">Try other filters. Media added recently are hidden by the \"Hide new\" filter.</string>
+    <plurals name="stats_count">
+        <item quantity="one">%1$d item</item>
+        <item quantity="other">%1$d items</item>
+    </plurals>
+    <plurals name="stats_never_count">
+        <item quantity="one">%1$d never played</item>
+        <item quantity="other">%1$d never played</item>
+    </plurals>
+    <plurals name="stats_read_only">
+        <item quantity="one">%1$d file is on read-only storage (pick its folder in Settings › Storage)</item>
+        <item quantity="other">%1$d files are on read-only storage (pick their folder in Settings › Storage)</item>
+    </plurals>
 </resources>
