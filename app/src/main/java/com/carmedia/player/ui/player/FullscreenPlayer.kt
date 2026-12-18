@@ -53,7 +53,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.material.icons.automirrored.outlined.PlaylistAdd
+import com.carmedia.player.ui.components.MediaActionsDialogs
+import com.carmedia.player.ui.components.rememberMediaActions
+import kotlin.math.abs
 import com.carmedia.player.ui.components.LocalAppSettings
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -91,6 +97,9 @@ private const val SEEK_STEP_MS = 10_000L
  * System bars (2026-12-12 car test): a swipe from the top/bottom edge shows the bars for real
  * (non-sticky immersive), so the window shrinks and the controls move clear of them; they are
  * hidden again when the controls hide. A 24h clock stays in the top-right corner.
+ * 2026-12-18 car test: the bars vanished too fast after a swipe. A vertical swipe anywhere (or
+ * the bars appearing by an edge swipe) now pins them with an explicit show() and they are hidden
+ * only after [HIDE_AFTER_MS] without any touch, whatever the ROM's own transient-bar timeout.
  */
 @Composable
 fun FullscreenPlayer(vm: NowPlayingViewModel = hiltViewModel()) {
@@ -133,14 +142,44 @@ fun FullscreenPlayer(vm: NowPlayingViewModel = hiltViewModel()) {
         delay(1_000)
         settled = true
     }
+    // Bars pinned on screen until HIDE_AFTER_MS without a touch.
+    var barsPinned by remember { mutableStateOf(false) }
+    fun showBars() {
+        barsController?.show(WindowInsetsCompat.Type.systemBars())
+        barsPinned = true
+        controls = true
+        interaction++
+    }
     LaunchedEffect(barsShown, settled) {
-        if (barsShown && settled) {
-            controls = true
-            interaction++
+        if (barsShown && settled) showBars()
+    }
+    // API < 30: an edge swipe in (non-sticky) immersive mode clears the hide flags even when the
+    // head unit's bars overlay the window instead of resizing it.
+    DisposableEffect(Unit) {
+        val decor = (context as? Activity)?.window?.decorView
+        @Suppress("DEPRECATION")
+        decor?.setOnSystemUiVisibilityChangeListener { vis ->
+            val hideFlags = android.view.View.SYSTEM_UI_FLAG_FULLSCREEN or android.view.View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+            if (settled && vis and hideFlags != hideFlags) showBars()
+        }
+        @Suppress("DEPRECATION")
+        onDispose { decor?.setOnSystemUiVisibilityChangeListener(null) }
+    }
+    // Add to playlist (2026-12-18): same picker/create dialogs as the ⋮ menus.
+    val mediaActions = rememberMediaActions()
+    val dialogOpen = mediaActions.pickPlaylistFor != null || mediaActions.createPlaylistFor != null
+    LaunchedEffect(barsPinned, interaction, dialogOpen) {
+        if (barsPinned && !dialogOpen) {
+            delay(HIDE_AFTER_MS)
+            barsPinned = false
+            barsController?.hide(WindowInsetsCompat.Type.systemBars())
         }
     }
     LaunchedEffect(controls) {
-        if (!controls) barsController?.hide(WindowInsetsCompat.Type.systemBars())
+        if (!controls) {
+            barsPinned = false
+            barsController?.hide(WindowInsetsCompat.Type.systemBars())
+        }
     }
     // Nothing left to play (queue cleared): back to the list.
     LaunchedEffect(p.connected, ui.queue.isEmpty(), ui.status) {
@@ -163,8 +202,8 @@ fun FullscreenPlayer(vm: NowPlayingViewModel = hiltViewModel()) {
         }
     }
     // Auto-hide 5s after the last touch while playing.
-    LaunchedEffect(controls, interaction, p.isPlaying) {
-        if (controls && p.isPlaying) {
+    LaunchedEffect(controls, interaction, p.isPlaying, dialogOpen) {
+        if (controls && p.isPlaying && !dialogOpen) {
             delay(HIDE_AFTER_MS)
             controls = false
         }
@@ -187,6 +226,41 @@ fun FullscreenPlayer(vm: NowPlayingViewModel = hiltViewModel()) {
             .onSizeChanged {
                 boxSize = it
                 fullSize = IntSize(maxOf(fullSize.width, it.width), maxOf(fullSize.height, it.height))
+            }
+            // Every touch restarts the hide timers; a vertical swipe shows the system bars.
+            // Initial pass, nothing consumed: buttons/seek bar/taps below still get the events.
+            .pointerInput(Unit) {
+                val swipe = 48.dp.toPx()
+                awaitPointerEventScope {
+                    var start: Offset? = null
+                    var fired = false
+                    while (true) {
+                        val e = awaitPointerEvent(PointerEventPass.Initial)
+                        val c = e.changes.firstOrNull() ?: continue
+                        when (e.type) {
+                            PointerEventType.Press -> {
+                                start = c.position
+                                fired = false
+                                interaction++
+                            }
+                            PointerEventType.Move -> start?.let { s0 ->
+                                val dx = c.position.x - s0.x
+                                val dy = c.position.y - s0.y
+                                if (!fired && abs(dy) > swipe && abs(dy) > abs(dx) * 1.5f) {
+                                    fired = true
+                                    showBars()
+                                }
+                                // detectTapGestures ignores movement: without this the lift
+                                // would count as a tap and toggle the controls (and bars) off.
+                                if (fired) c.consume()
+                            }
+                            PointerEventType.Release -> {
+                                if (fired) c.consume()
+                                start = null
+                            }
+                        }
+                    }
+                }
             }
             .pointerInput(gestures) {
                 detectTapGestures(
@@ -259,6 +333,15 @@ fun FullscreenPlayer(vm: NowPlayingViewModel = hiltViewModel()) {
                             ShuffleButton(p, { vm.actions.shuffle(); interaction++ }, iconSize = icon, tint = Color.White, size = btn)
                             RepeatButton(p, { vm.actions.repeat(); interaction++ }, iconSize = icon, tint = Color.White, size = btn)
                             FavoriteButton(ui.favorite, { vm.toggleFavorite(); interaction++ }, iconSize = icon, enabled = ui.media != null, tint = Color.White, size = btn)
+                            CarIconButton(
+                                Icons.AutoMirrored.Outlined.PlaylistAdd,
+                                stringResource(R.string.menu_add_to_playlist),
+                                { ui.media?.let { mediaActions.pickPlaylistFor = listOf(it.id) }; interaction++ },
+                                size = btn,
+                                iconSize = icon,
+                                tint = Color.White,
+                                enabled = ui.media != null,
+                            )
                         }
                         Spacer(Modifier.weight(1f))
                         val gap = if (narrow) 16.dp else 48.dp
@@ -301,6 +384,7 @@ fun FullscreenPlayer(vm: NowPlayingViewModel = hiltViewModel()) {
             }
         }
     }
+    MediaActionsDialogs(mediaActions)
 }
 
 @Composable
