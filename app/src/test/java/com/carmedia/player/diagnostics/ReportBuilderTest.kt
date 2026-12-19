@@ -26,6 +26,7 @@ class ReportBuilderTest {
         safTests = emptyList(),
         mountEvents = emptyList(),
         formats = listOf(FormatSupport("HEVC", "video/hevc", emptyList())),
+        videoSupport = listOf(VideoFormatSupport("H.265 / HEVC", mapOf(VideoTier.UHD_4K to TierSupport(30, true)), tenBit = true)),
         playbackTests = listOf(PlaybackTestItem("file:///a.flac", "a.flac", TestStatus.PASS, "audio/flac 44100Hz 2ch")),
         pickerAvailable = false,
         keyEvents = listOf("10:00:00.000  Activity KEYCODE_MEDIA_NEXT (87)"),
@@ -46,6 +47,7 @@ class ReportBuilderTest {
         assertTrue(md.contains("READ_EXTERNAL_STORAGE: granted"))
         assertTrue(md.contains("Document picker available: no"))
         assertTrue("missing decoder must stand out", md.contains("| HEVC | video/hevc | **none** |"))
+        assertTrue(md.contains("Maximum: 4K (2160p) 30 fps, HW (H.265 / HEVC)"))
         assertTrue(md.contains("| a.flac | PASS | audio/flac 44100Hz 2ch |"))
         assertTrue(md.contains("KEYCODE_MEDIA_NEXT"))
     }

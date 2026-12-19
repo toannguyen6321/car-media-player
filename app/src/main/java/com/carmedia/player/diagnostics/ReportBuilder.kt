@@ -12,6 +12,7 @@ data class DiagnosticsSnapshot(
     val safTests: List<SafTest>,
     val mountEvents: List<String>,
     val formats: List<FormatSupport>,
+    val videoSupport: List<VideoFormatSupport>,
     val playbackTests: List<PlaybackTestItem>,
     val pickerAvailable: Boolean?,
     val keyEvents: List<String>,
@@ -106,6 +107,19 @@ object ReportBuilder {
                     if (f.decoders.isEmpty()) "**none**" else f.decoders.joinToString { it.name + " (" + hwLabel(it) + ")" },
                     f.decoders.mapNotNull { it.supports1080p30 }.let { v -> if (v.isEmpty()) "—" else yesNo(v.any { it }) },
                 )
+            },
+        )
+
+        appendLine("## Video support (declared by the decoders)")
+        val max = VideoSupport.max(s.videoSupport)
+        appendLine("Maximum: " + (max?.let { "${it.tier.label} ${it.fps} fps, ${if (it.hardware) "HW" else "SW"} (${it.formats.joinToString()})" } ?: "none"))
+        appendLine()
+        table(
+            listOf("Format") + VideoTier.entries.map { it.label } + "10-bit",
+            s.videoSupport.map { f ->
+                listOf(f.label) +
+                    VideoTier.entries.map { t -> f.tiers[t]?.let { "${it.fps} fps ${if (it.hardware) "HW" else "SW"}" } ?: "no" } +
+                    yesNo(f.tenBit)
             },
         )
 

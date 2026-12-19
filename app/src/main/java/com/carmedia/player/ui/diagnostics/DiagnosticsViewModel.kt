@@ -21,6 +21,8 @@ import com.carmedia.player.diagnostics.SafTest
 import com.carmedia.player.diagnostics.StoragePermissions
 import com.carmedia.player.diagnostics.StorageProbe
 import com.carmedia.player.diagnostics.TestStatus
+import com.carmedia.player.diagnostics.VideoFormatSupport
+import com.carmedia.player.diagnostics.VideoSupport
 import com.carmedia.player.diagnostics.VolumeTest
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -46,6 +48,7 @@ data class DiagnosticsUiState(
     val safTests: List<SafTest> = emptyList(),
     val pickerAvailable: Boolean? = null,
     val formats: List<FormatSupport> = emptyList(),
+    val videoSupport: List<VideoFormatSupport> = emptyList(),
     val decoderCount: Int = 0,
     val playbackItems: List<PlaybackTestItem> = emptyList(),
     val playbackRunning: Boolean = false,
@@ -76,8 +79,9 @@ class DiagnosticsViewModel @Inject constructor(
         viewModelScope.launch {
             val device = withContext(Dispatchers.Default) { DeviceInfoCollector.collect(context) }
             val decoders = withContext(Dispatchers.Default) { CodecInventory.allDecoders() }
+            val video = withContext(Dispatchers.Default) { VideoSupport.collect() }
             _state.update {
-                it.copy(device = device, formats = CodecInventory.keyFormats(decoders), decoderCount = decoders.size)
+                it.copy(device = device, formats = CodecInventory.keyFormats(decoders), videoSupport = video, decoderCount = decoders.size)
             }
             AppLog.i(TAG, "Device: $device")
         }
@@ -212,6 +216,7 @@ class DiagnosticsViewModel @Inject constructor(
                 safTests = s.safTests,
                 mountEvents = mountEvents.value,
                 formats = s.formats,
+                videoSupport = s.videoSupport,
                 playbackTests = s.playbackItems,
                 pickerAvailable = s.pickerAvailable,
                 keyEvents = keyEvents.value,

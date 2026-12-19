@@ -565,4 +565,15 @@
         <item quantity="one">%1$d file is on read-only storage (pick its folder in Settings › Storage)</item>
         <item quantity="other">%1$d files are on read-only storage (pick their folder in Settings › Storage)</item>
     </plurals>
+    <string name="video_support_title">Video playback support</string>
+    <string name="video_support_max">Plays up to %1$s at %2$d fps (%3$s)</string>
+    <string name="video_support_max_software">Up to %1$s at %2$d fps by software only, may stutter (%3$s)</string>
+    <string name="video_support_none">No video decoder found</string>
+    <string name="video_support_format">Format</string>
+    <string name="video_support_ten_bit">10-bit / HDR</string>
+    <string name="video_support_fps">%1$d fps</string>
+    <string name="video_support_software">May stutter</string>
+    <string name="video_support_no">No</string>
+    <string name="video_support_yes">Yes</string>
+    <string name="video_support_note">fps = highest frame rate the hardware decoder declares. \"May stutter\" = no hardware decoder, the CPU does the work. Figures are declared by the device, not measured: very high bitrates or a slow USB drive can still stutter. Video larger than the screen is scaled down to the screen resolution. To be sure, try a real file in Diagnostics › Playback test.</string>
 </resources>

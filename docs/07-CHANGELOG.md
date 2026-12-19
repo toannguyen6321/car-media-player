@@ -1,4 +1,9 @@
 # Changelog
+## 2026-12-19 (2) — Thông tin khả năng phát video 2K/4K của thiết bị (1.0.6)
+- **Mục "Khả năng phát video"** (yêu cầu người dùng) ở Cài đặt › Chẩn đoán › tab Thiết bị và Cài đặt › Thông tin: một dòng kết luận (vd. "Phát được tối đa 4K (2160p), 60 fps (H.265 / HEVC)") và bảng H.264 / H.265 / VP9 / AV1 × 720p / 1080p / 2K / 4K / 8K, thêm cột 10-bit/HDR. Ô xanh = số fps cao nhất (60/30/24) bộ giải mã phần cứng công bố; "Có thể giật" = chỉ có giải mã phần mềm; "Không" = không hỗ trợ. Kết luận chỉ tính phần cứng, trừ khi máy không có bộ giải mã phần cứng nào. Báo cáo chẩn đoán có thêm phần "Video support".
+- Giới hạn: đây là thông số bộ giải mã tự công bố (`VideoCapabilities.areSizeAndRateSupported`), không phải đo thực tế. Android 9 không cho biết bộ giải mã là phần cứng hay phần mềm nên app đoán theo tên.
+- Phiên bản `1.0.6` (versionCode 14). APK release: `release/CarMediaPlayer-1.0.6.apk` (cùng khóa ký, cài đè được).
+- Test: unit test đạt (thêm `VideoSupportTest`). Emulator 1920×1080 (bản debug): bảng hiện đúng ở cả hai màn (tiếng Việt ở Chẩn đoán, tiếng Anh ở Thông tin); emulator chỉ có giải mã phần mềm nên chưa thấy trường hợp phần cứng/4K trên máy thật. Chưa chạy bản release, chưa thử trên xe, chưa thử màn 1024×600.
 ## 2026-12-19 — Góp ý sau lần thử trên xe (5): thanh hệ thống không ẩn khi đang thao tác (1.0.5)
 - **Màn Phát: đang bấm âm lượng trên thanh hệ thống Android thì thanh không ẩn giữa chừng nữa**; 5s được tính lại từ thao tác cuối. Android không báo cho app các cú chạm nằm trên thanh hệ thống, nên app nhận biết qua kết quả của thao tác (`SystemBarActivityEffect`): âm lượng/tắt tiếng đổi, độ sáng đổi (kể cả khi máy lưu âm lượng riêng trong Settings), hoặc phím do nút trên thanh gửi tới. Kéo bảng thông báo/cài đặt nhanh xuống thì không ẩn, đóng lại mới đếm 5s.
 - Chạm màn Phát khi thanh hệ thống đang hiện: chỉ tính lại 5s (trước đây chạm vào vùng trống làm ẩn ngay). Đang giữ ngón tay (vd. kéo thanh tua) thì không ẩn.

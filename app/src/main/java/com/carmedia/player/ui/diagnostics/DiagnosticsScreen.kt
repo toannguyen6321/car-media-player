@@ -162,6 +162,7 @@ fun DiagnosticsScreen(onBack: () -> Unit, vm: DiagnosticsViewModel = hiltViewMod
 private fun DeviceTab(state: DiagnosticsUiState) {
     val d = state.device ?: return
     LazyColumn {
+        item { VideoSupportSection(state.videoSupport, Modifier.padding(bottom = 16.dp)) }
         item {
             KeyValueRow(stringResource(R.string.diag_device_model), "${d.manufacturer} ${d.model} (${d.device})")
             KeyValueRow(stringResource(R.string.diag_android), "${d.androidRelease} · API ${d.sdkInt} · ${d.securityPatch}")

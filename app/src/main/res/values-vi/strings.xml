@@ -522,4 +522,15 @@
     <plurals name="stats_read_only">
         <item quantity="other">%1$d tệp ở nơi chỉ đọc (chọn thư mục đó trong Cài đặt › Lưu trữ)</item>
     </plurals>
+    <string name="video_support_title">Khả năng phát video</string>
+    <string name="video_support_max">Phát được tối đa %1$s, %2$d fps (%3$s)</string>
+    <string name="video_support_max_software">Tối đa %1$s, %2$d fps, chỉ giải mã bằng phần mềm nên có thể giật (%3$s)</string>
+    <string name="video_support_none">Không có bộ giải mã video</string>
+    <string name="video_support_format">Định dạng</string>
+    <string name="video_support_ten_bit">10-bit / HDR</string>
+    <string name="video_support_fps">%1$d fps</string>
+    <string name="video_support_software">Có thể giật</string>
+    <string name="video_support_no">Không</string>
+    <string name="video_support_yes">Có</string>
+    <string name="video_support_note">fps (số hình mỗi giây) là mức cao nhất mà bộ giải mã phần cứng công bố. \"Có thể giật\" = không có bộ giải mã phần cứng, CPU phải tự xử lý. Đây là thông số thiết bị tự công bố, không phải đo thực tế: video bitrate quá cao hoặc USB chậm vẫn có thể giật. Video lớn hơn màn hình được thu về độ phân giải màn hình. Muốn chắc chắn, hãy thử tệp thật ở Chẩn đoán › Phát thử.</string>
 </resources>

@@ -30,6 +30,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -52,10 +53,13 @@ import com.carmedia.player.data.backup.BackupManager
 import com.carmedia.player.data.backup.RestoreResult
 import com.carmedia.player.data.settings.AppSettings
 import com.carmedia.player.data.settings.SettingsRepository
+import com.carmedia.player.diagnostics.VideoFormatSupport
+import com.carmedia.player.diagnostics.VideoSupport
 import com.carmedia.player.ui.components.CarButton
 import com.carmedia.player.ui.components.ConfirmDialog
 import com.carmedia.player.ui.components.FilterDropdown
 import com.carmedia.player.ui.components.KeyValueRow
+import com.carmedia.player.ui.diagnostics.VideoSupportSection
 import com.carmedia.player.ui.theme.CarColors
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -264,6 +268,9 @@ fun AboutPane() {
             st.totalBytes to (st.totalBytes - st.availableBytes)
         }.getOrNull()
     }
+    val video by produceState(emptyList<VideoFormatSupport>()) {
+        value = withContext(Dispatchers.Default) { VideoSupport.collect() }
+    }
     PaneColumn(R.string.settings_about) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             androidx.compose.material3.Icon(Icons.Outlined.Info, null, tint = CarColors.Primary, modifier = Modifier.size(48.dp))
@@ -290,6 +297,10 @@ fun AboutPane() {
             )
         }
         Divider()
+        if (video.isNotEmpty()) {
+            VideoSupportSection(video)
+            Divider()
+        }
         Text(stringResource(R.string.about_offline), style = MaterialTheme.typography.bodySmall, color = CarColors.TextSecondary)
         Text(stringResource(R.string.about_licenses), style = MaterialTheme.typography.bodySmall, color = CarColors.TextSecondary)
     }

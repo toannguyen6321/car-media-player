@@ -49,10 +49,17 @@ object CodecInventory {
             FormatSupport(label, mime, all.filter { d -> d.types.any { it.equals(mime, ignoreCase = true) } })
         }
 
+    fun isHardware(info: MediaCodecInfo): Boolean =
+        if (Build.VERSION.SDK_INT >= 29) info.isHardwareAccelerated else looksLikeHardware(info.name)
+
+    private fun looksLikeHardware(name: String): Boolean {
+        val lower = name.lowercase()
+        return !(lower.startsWith("omx.google.") || lower.startsWith("c2.android.") || lower.contains(".sw.") || lower.contains("ffmpeg"))
+    }
+
     private fun MediaCodecInfo.toDecoderInfo(): DecoderInfo {
         val hw = if (Build.VERSION.SDK_INT >= 29) isHardwareAccelerated else null
-        val lower = name.lowercase()
-        val guess = !(lower.startsWith("omx.google.") || lower.startsWith("c2.android.") || lower.contains(".sw.") || lower.contains("ffmpeg"))
+        val guess = looksLikeHardware(name)
         val videoType = supportedTypes.firstOrNull { it.startsWith("video/") }
         var maxSize: String? = null
         var fullHd: Boolean? = null
