@@ -65,6 +65,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import com.carmedia.player.ui.keyboard.LocalCarKeyboard
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -100,6 +101,8 @@ private const val SEEK_STEP_MS = 10_000L
  * 2026-12-18 car test: the bars vanished too fast after a swipe. A vertical swipe anywhere (or
  * the bars appearing by an edge swipe) now pins them with an explicit show() and they are hidden
  * only after [HIDE_AFTER_MS] without any touch, whatever the ROM's own transient-bar timeout.
+ * 2026-12-19 car test: using the bars (volume buttons...) restarts that timer too, see
+ * [SystemBarActivityEffect]; while they are up a tap on the player restarts it instead of hiding.
  */
 @Composable
 fun FullscreenPlayer(vm: NowPlayingViewModel = hiltViewModel()) {
@@ -168,8 +171,14 @@ fun FullscreenPlayer(vm: NowPlayingViewModel = hiltViewModel()) {
     // Add to playlist (2026-12-18): same picker/create dialogs as the ⋮ menus.
     val mediaActions = rememberMediaActions()
     val dialogOpen = mediaActions.pickPlaylistFor != null || mediaActions.createPlaylistFor != null
-    LaunchedEffect(barsPinned, interaction, dialogOpen) {
-        if (barsPinned && !dialogOpen) {
+    SystemBarActivityEffect { if (barsPinned) interaction++ }
+    // No countdown while a finger is down, a dialog is open, or the notification shade / quick
+    // settings pulled from the bars has the focus; it starts over afterwards.
+    var touching by remember { mutableStateOf(false) }
+    val windowFocused = LocalWindowInfo.current.isWindowFocused
+    val holdOverlay = touching || dialogOpen || (barsPinned && !windowFocused)
+    LaunchedEffect(barsPinned, interaction, holdOverlay) {
+        if (barsPinned && !holdOverlay) {
             delay(HIDE_AFTER_MS)
             barsPinned = false
             barsController?.hide(WindowInsetsCompat.Type.systemBars())
@@ -202,8 +211,8 @@ fun FullscreenPlayer(vm: NowPlayingViewModel = hiltViewModel()) {
         }
     }
     // Auto-hide 5s after the last touch while playing.
-    LaunchedEffect(controls, interaction, p.isPlaying, dialogOpen) {
-        if (controls && p.isPlaying && !dialogOpen) {
+    LaunchedEffect(controls, interaction, p.isPlaying, holdOverlay) {
+        if (controls && p.isPlaying && !holdOverlay) {
             delay(HIDE_AFTER_MS)
             controls = false
         }
@@ -236,6 +245,7 @@ fun FullscreenPlayer(vm: NowPlayingViewModel = hiltViewModel()) {
                     var fired = false
                     while (true) {
                         val e = awaitPointerEvent(PointerEventPass.Initial)
+                        touching = e.changes.any { it.pressed }
                         val c = e.changes.firstOrNull() ?: continue
                         when (e.type) {
                             PointerEventType.Press -> {
@@ -264,7 +274,11 @@ fun FullscreenPlayer(vm: NowPlayingViewModel = hiltViewModel()) {
             }
             .pointerInput(gestures) {
                 detectTapGestures(
-                    onTap = { controls = !controls; banner = false; interaction++ },
+                    onTap = {
+                        if (!barsPinned) controls = !controls
+                        banner = false
+                        interaction++
+                    },
                     onDoubleTap = if (!gestures) null else { pos ->
                         val forward = pos.x > size.width / 2
                         vm.seekBy(if (forward) SEEK_STEP_MS else -SEEK_STEP_MS)
