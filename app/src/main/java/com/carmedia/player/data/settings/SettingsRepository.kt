@@ -20,6 +20,13 @@ enum class UiMode { PLAYER, MANAGE }
 
 /** Player-mode song list: normal rows, large thumbnails, a grid of large thumbnails, titles only. */
 enum class PlayerListStyle { LIST, LARGE, GRID, TITLE }
+
+/**
+ * Song-list order in player mode (2026-12-26, user request). NAME = A→Z as before; ADDED_* =
+ * when the app first saw the file (media_items.created_at — Android gives no real file creation
+ * time); MOST_PLAYED / RECENTLY_PLAYED come from play_history; SHORTEST = duration.
+ */
+enum class PlayerListSort { NAME, ADDED_NEWEST, ADDED_OLDEST, MOST_PLAYED, RECENTLY_PLAYED, SHORTEST }
 enum class PlayerLayout { SPLIT, MINI }
 
 /** A4 (P1): typography scale of the whole app. */
@@ -62,6 +69,7 @@ data class AppSettings(
     val lastMode: UiMode = UiMode.PLAYER,
     val lastNowPlayingOpen: Boolean = false,
     val playerListStyle: PlayerListStyle = PlayerListStyle.LIST,
+    val playerListSort: PlayerListSort = PlayerListSort.NAME,
     /**
      * Car test 2026-12-15: the song list's tab + opened folder/playlist/artist, so after a restart
      * the list (and its search) is still scoped to what was chosen. Encoded by PlayerModeViewModel.
@@ -103,6 +111,7 @@ class SettingsRepository @Inject constructor(
             prefs[K.lastMode] = next.lastMode.name
             prefs[K.lastNowPlaying] = next.lastNowPlayingOpen
             prefs[K.playerListStyle] = next.playerListStyle.name
+            prefs[K.playerListSort] = next.playerListSort.name
             if (next.lastRoute == null) prefs.remove(K.lastRoute) else prefs[K.lastRoute] = next.lastRoute
             if (next.lastPlayerScope == null) prefs.remove(K.lastPlayerScope) else prefs[K.lastPlayerScope] = next.lastPlayerScope
         }
@@ -133,6 +142,7 @@ class SettingsRepository @Inject constructor(
             lastMode = enumOr(this[K.lastMode], d.lastMode),
             lastNowPlayingOpen = this[K.lastNowPlaying] ?: d.lastNowPlayingOpen,
             playerListStyle = enumOr(this[K.playerListStyle], d.playerListStyle),
+            playerListSort = enumOr(this[K.playerListSort], d.playerListSort),
             lastPlayerScope = this[K.lastPlayerScope],
         )
     }
@@ -165,6 +175,7 @@ class SettingsRepository @Inject constructor(
         val lastMode = stringPreferencesKey("last_mode")
         val lastNowPlaying = booleanPreferencesKey("last_now_playing_open")
         val playerListStyle = stringPreferencesKey("player_list_style")
+        val playerListSort = stringPreferencesKey("player_list_sort")
         val lastPlayerScope = stringPreferencesKey("last_player_scope")
     }
 }

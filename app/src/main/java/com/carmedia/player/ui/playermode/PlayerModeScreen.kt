@@ -37,12 +37,19 @@ import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.ViewAgenda
+import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.NewReleases
+import androidx.compose.material.icons.outlined.SortByAlpha
+import androidx.compose.material.icons.outlined.Timer
+import androidx.compose.material.icons.automirrored.outlined.TrendingUp
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import com.carmedia.player.ui.keyboard.LocalCarKeyboard
 import androidx.compose.ui.unit.Dp
+import com.carmedia.player.data.settings.PlayerListSort
 import com.carmedia.player.data.settings.PlayerListStyle
 import com.carmedia.player.ui.components.MediaGrid
 import com.carmedia.player.ui.components.MenuButton
@@ -177,9 +184,19 @@ fun PlayerModeScreen(
                 CarIconButton(Icons.Outlined.Search, stringResource(R.string.pm_search), { searching = true }, iconSize = 32.dp)
             }
             Spacer(Modifier.width(4.dp))
+            // 2026-12-26 (user request): order of the song list. Favorites / Playlists keep their own.
+            if (PlayerListSorter.appliesTo(ui.tab)) {
+                MenuButton(
+                    PlayerListSort.entries.map { o ->
+                        MenuItem(stringResource(o.label), o.icon, selected = o == ui.sort, onClick = { vm.setSort(o) })
+                    },
+                    icon = ui.sort.icon,
+                    description = stringResource(R.string.pm_sort),
+                )
+            }
             MenuButton(
                 PlayerListStyle.entries.map { st ->
-                    MenuItem(stringResource(st.label), st.icon, onClick = { vm.setStyle(st) })
+                    MenuItem(stringResource(st.label), st.icon, selected = st == ui.style, onClick = { vm.setStyle(st) })
                 },
                 icon = ui.style.icon,
             )
@@ -245,7 +262,7 @@ fun PlayerModeScreen(
                     stringResource(if (ui.query.isBlank()) R.string.pm_empty else R.string.pm_no_match),
                     icon = Icons.Outlined.SearchOff,
                 )
-                else -> SongList(ui.rows, ui.currentMediaId, favorites, ui.style, play) { index, r ->
+                else -> SongList(ui.rows, ui.currentMediaId, favorites, ui.style, ui.sort, play) { index, r ->
                     actions.menu(r, play = { play(index) }, favorites = favorites)
                 }
             }
@@ -282,12 +299,18 @@ private fun SongList(
     currentId: Long?,
     favorites: Set<Long>,
     style: PlayerListStyle,
+    sort: PlayerListSort,
     onPlay: (Int) -> Unit,
     menu: @Composable (Int, LibraryRow) -> List<MenuItem>,
 ) {
     val key = { i: Int, r: LibraryRow -> "$i:${r.id}" }
+    // A new order chosen by the user starts at the top (not on first show: then the playing
+    // item is brought into view as before).
+    var shownSort by rememberSaveable { mutableStateOf(sort) }
+    val sortChanged = shownSort != sort
     if (style == PlayerListStyle.GRID) {
         val state = rememberLazyGridState()
+        LaunchedEffect(sort, rows) { if (sortChanged) { state.scrollToItem(0); shownSort = sort } }
         LaunchedEffect(rows.isNotEmpty(), currentId) {
             val i = rows.indexOfFirst { it.id == currentId }
             if (i >= 0 && state.layoutInfo.visibleItemsInfo.none { it.index == i }) state.animateScrollToItem(i)
@@ -296,6 +319,7 @@ private fun SongList(
         return
     }
     val state = rememberLazyListState()
+    LaunchedEffect(sort, rows) { if (sortChanged) { state.scrollToItem(0); shownSort = sort } }
     // Keep what is playing in view (on open, and when the track changes) unless it already is.
     LaunchedEffect(rows.isNotEmpty(), currentId) {
         val i = rows.indexOfFirst { it.id == currentId }
@@ -396,4 +420,24 @@ private val PlayerListStyle.icon: ImageVector
         PlayerListStyle.LARGE -> Icons.Outlined.ViewAgenda
         PlayerListStyle.GRID -> Icons.Outlined.GridView
         PlayerListStyle.TITLE -> Icons.AutoMirrored.Outlined.FormatListBulleted
+    }
+
+private val PlayerListSort.label: Int
+    get() = when (this) {
+        PlayerListSort.NAME -> R.string.pm_sort_name
+        PlayerListSort.ADDED_NEWEST -> R.string.pm_sort_newest
+        PlayerListSort.ADDED_OLDEST -> R.string.pm_sort_oldest
+        PlayerListSort.MOST_PLAYED -> R.string.pm_sort_most_played
+        PlayerListSort.RECENTLY_PLAYED -> R.string.pm_sort_recent
+        PlayerListSort.SHORTEST -> R.string.pm_sort_shortest
+    }
+
+private val PlayerListSort.icon: ImageVector
+    get() = when (this) {
+        PlayerListSort.NAME -> Icons.Outlined.SortByAlpha
+        PlayerListSort.ADDED_NEWEST -> Icons.Outlined.NewReleases
+        PlayerListSort.ADDED_OLDEST -> Icons.Outlined.Schedule
+        PlayerListSort.MOST_PLAYED -> Icons.AutoMirrored.Outlined.TrendingUp
+        PlayerListSort.RECENTLY_PLAYED -> Icons.Outlined.History
+        PlayerListSort.SHORTEST -> Icons.Outlined.Timer
     }

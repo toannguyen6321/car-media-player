@@ -39,6 +39,13 @@ data class PlayStatRow(
     @ColumnInfo(name = "last_played") val lastPlayed: Long?,
 )
 
+/** Plays of one media (play_history rows = counted plays), for the song-list sort. */
+data class MediaPlays(
+    @ColumnInfo(name = "media_id") val mediaId: Long,
+    val plays: Int,
+    @ColumnInfo(name = "last_played") val lastPlayed: Long,
+)
+
 @Dao
 interface HistoryDao {
     @Insert suspend fun insert(row: PlayHistoryEntity): Long
@@ -87,6 +94,9 @@ interface HistoryDao {
             "CASE WHEN :mostPlayed THEN -COALESCE(h.last_played, 0) ELSE COALESCE(h.last_played, 0) END, m.created_at, m.id",
     )
     fun observePlayStats(type: String?, addedBefore: Long, neverOnly: Boolean, mostPlayed: Boolean): Flow<List<PlayStatRow>>
+
+    @Query("SELECT media_id, COUNT(*) AS plays, MAX(played_at) AS last_played FROM play_history GROUP BY media_id")
+    suspend fun playsPerMedia(): List<MediaPlays>
 
     @Query("DELETE FROM play_history") suspend fun clear()
 }

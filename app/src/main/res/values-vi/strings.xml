@@ -483,6 +483,13 @@
     <string name="pm_style_large">Ảnh lớn</string>
     <string name="pm_style_grid">Lưới ảnh lớn</string>
     <string name="pm_style_title">Chỉ tên bài</string>
+    <string name="pm_sort">Sắp xếp</string>
+    <string name="pm_sort_name">A → Z</string>
+    <string name="pm_sort_newest">Mới thêm trước</string>
+    <string name="pm_sort_oldest">Thêm sớm nhất trước</string>
+    <string name="pm_sort_most_played">Nghe nhiều nhất</string>
+    <string name="pm_sort_recent">Nghe gần đây</string>
+    <string name="pm_sort_shortest">Ngắn nhất trước</string>
     <string name="hint_playing">Đang phát</string>
     <string name="hint_paused">Đã tạm dừng</string>
     <string name="hint_shuffle_on">Phát ngẫu nhiên: Bật</string>

@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.carmedia.player.core.model.MediaType
 import com.carmedia.player.data.database.dao.FavoriteDao
+import com.carmedia.player.data.database.dao.HistoryDao
 import com.carmedia.player.data.database.dao.LibraryDao
 import com.carmedia.player.data.database.dao.LibraryRow
 import com.carmedia.player.data.database.dao.PlaylistDao
@@ -12,6 +13,7 @@ import com.carmedia.player.data.database.dao.PlaylistSummary
 import com.carmedia.player.data.repository.LibraryFilter
 import com.carmedia.player.data.repository.GroupSelection
 import com.carmedia.player.data.database.dao.GroupRow
+import com.carmedia.player.data.settings.PlayerListSort
 import com.carmedia.player.data.settings.PlayerListStyle
 import com.carmedia.player.data.settings.SettingsRepository
 import kotlinx.coroutines.launch
@@ -36,6 +38,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
@@ -63,6 +67,7 @@ data class PlayerListUi(
     /** Selected artist; [UNKNOWN_ARTIST] for songs without one. */
     val openArtist: String? = null,
     val style: PlayerListStyle = PlayerListStyle.LIST,
+    val sort: PlayerListSort = PlayerListSort.NAME,
     val currentMediaId: Long? = null,
     val permissionGranted: Boolean = true,
     val loaded: Boolean = false,
@@ -90,6 +95,7 @@ class PlayerModeViewModel @Inject constructor(
     private val favoriteDao: FavoriteDao,
     private val libraryDao: LibraryDao,
     private val playlistDao: PlaylistDao,
+    private val historyDao: HistoryDao,
     private val registry: StorageRegistry,
     session: PlaybackSessionState,
     private val scanner: MediaScanner,
@@ -110,11 +116,30 @@ class PlayerModeViewModel @Inject constructor(
             .sortedWith(compareBy({ it.storageLabel.lowercase() }, { it.path.lowercase() }))
     }
 
-    private val rows: Flow<List<LibraryRow>> = combine(tab, query.debounce(150), openFolder, openPlaylist, openArtist) { t, q, f, p, a -> Sel(t, q, f, p, a) }
-        .flatMapLatest { rowsFor(it) }
+    private val sort = settingsRepo.settings.map { it.playerListSort }.distinctUntilChanged()
 
-    /** The rows of a tab / opened folder / playlist / artist, filtered by the search words. */
-    private fun rowsFor(sel: Sel): Flow<List<LibraryRow>> {
+    private val rows: Flow<List<LibraryRow>> = combine(
+        combine(tab, query.debounce(150), openFolder, openPlaylist, openArtist) { t, q, f, p, a -> Sel(t, q, f, p, a) },
+        sort,
+    ) { sel, s -> sel to s }
+        .flatMapLatest { (sel, s) -> rowsFor(sel, s) }
+
+    /**
+     * The rows of a tab / opened folder / playlist / artist, filtered by the search words, in the
+     * chosen order (2026-12-26). Play counts are read once per list/order change, not live: a
+     * list that reorders itself 30s into a song (when its play is counted) is hard to use driving.
+     */
+    private fun rowsFor(sel: Sel, order: PlayerListSort): Flow<List<LibraryRow>> {
+        val base = baseRowsFor(sel)
+        if (order == PlayerListSort.NAME || !PlayerListSorter.appliesTo(sel.tab)) return base
+        if (!PlayerListSorter.needsPlays(order)) return base.map { PlayerListSorter.sort(it, order) }
+        return flow {
+            val plays = historyDao.playsPerMedia().associateBy { it.mediaId }
+            emitAll(base.map { PlayerListSorter.sort(it, order, plays) })
+        }
+    }
+
+    private fun baseRowsFor(sel: Sel): Flow<List<LibraryRow>> {
         val (t, q, f, p, a) = sel
         return when (t) {
                 PlayerTab.ALL, PlayerTab.AUDIO, PlayerTab.VIDEO -> library.items(
@@ -159,6 +184,7 @@ class PlayerModeViewModel @Inject constructor(
             openPlaylist = sel.playlist,
             openArtist = sel.artist,
             style = settings.playerListStyle,
+            sort = settings.playerListSort,
             currentMediaId = current,
             permissionGranted = granted,
             loaded = true,
@@ -218,6 +244,10 @@ class PlayerModeViewModel @Inject constructor(
         viewModelScope.launch { settingsRepo.update { it.copy(playerListStyle = style) } }
     }
 
+    fun setSort(order: PlayerListSort) {
+        viewModelScope.launch { settingsRepo.update { it.copy(playerListSort = order) } }
+    }
+
     /** Back inside the list (folder / playlist → their list). False when already at the top. */
     fun up(): Boolean = when {
         openFolder.value != null -> { openFolder.value = null; true }
@@ -243,7 +273,7 @@ class PlayerModeViewModel @Inject constructor(
         }
         val sel = Sel(state.tab, "", state.openFolder, state.openPlaylist, state.openArtist)
         viewModelScope.launch {
-            val full = rowsFor(sel).first()
+            val full = rowsFor(sel, state.sort).first()
             val snapshot = full.indexOfFirst { it.id == tapped.id }.takeIf { it >= 0 }?.let { playableSnapshot(full, it) }
                 ?: playableSnapshot(state.rows, index)
                 ?: return@launch

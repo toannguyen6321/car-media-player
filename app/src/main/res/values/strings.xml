@@ -523,6 +523,13 @@
     <string name="pm_style_large">Large thumbnails</string>
     <string name="pm_style_grid">Thumbnail grid</string>
     <string name="pm_style_title">Titles only</string>
+    <string name="pm_sort">Sort</string>
+    <string name="pm_sort_name">A → Z</string>
+    <string name="pm_sort_newest">Newest added first</string>
+    <string name="pm_sort_oldest">Oldest added first</string>
+    <string name="pm_sort_most_played">Most played</string>
+    <string name="pm_sort_recent">Recently played</string>
+    <string name="pm_sort_shortest">Shortest first</string>
     <string name="hint_playing">Playing</string>
     <string name="hint_paused">Paused</string>
     <string name="hint_shuffle_on">Shuffle: On</string>
