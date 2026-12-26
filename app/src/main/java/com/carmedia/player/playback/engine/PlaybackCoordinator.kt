@@ -3,6 +3,7 @@
 package com.carmedia.player.playback.engine
 
 import android.net.Uri
+import android.os.SystemClock
 import androidx.annotation.OptIn
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
@@ -65,17 +66,23 @@ class PlaybackCoordinator(
     private var publishedRevision = -1L
 
     /**
-     * P04-04: the current play of the current entry was already written to play_history. Reset on
-     * every load / repeat-one restart; a play counts after 30s or when a short item finishes.
+     * P04-04: when the current play counts in play_history. Restarted on every load / repeat-one
+     * restart from the start position (2026-12-18: a restore past 30s used to add a play on every
+     * app start); 30s of continuous playback, a seek restarts the count (2026-12-26).
      */
-    private var historyRecorded = false
+    private val playCount = PlayCountRule(HISTORY_MIN_MS)
 
-    /**
-     * Where the current play started. 2026-12-18 (stats screen): the 30s are counted from here,
-     * not from 0 — a restore at a saved position past 30s added a play on every app start, even
-     * while paused.
-     */
-    private var historyFromMs = 0L
+    /** Car test 2026-12-26: pauses not from our UI keep "it was playing" for a while ([AutoPauseRule]). */
+    private val autoPause = AutoPauseRule(AUTO_PAUSE_GRACE_MS)
+
+    /** The next PLAY_PAUSE command comes from our own UI / notification ([noteCommandFromUi]). */
+    private var uiCommandPending = false
+
+    /** Re-tries auto-play for a few seconds after a restore or wake ([ensureStarted]). */
+    private var startJob: Job? = null
+
+    /** Uptime when the screen went off, or -1. */
+    private var screenOffAt = -1L
 
     /**
      * Car test 2026-12-15 (user decision): "it was playing" for the next start. True once the user
@@ -112,7 +119,15 @@ class PlaybackCoordinator(
         override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
             // P05-01 / T12: focus loss/duck shows up here (reason 2 = focus loss) — kept in the log for the car test.
             AppLog.i(TAG, "playWhenReady=$playWhenReady reason=$reason")
+            // Paused by the system (focus loss, noisy) while the user wants it playing.
+            if (!playWhenReady && resumeIntent) autoPause.onAutoPause(SystemClock.uptimeMillis())
             saveState()
+        }
+
+        override fun onPositionDiscontinuity(oldPosition: Player.PositionInfo, newPosition: Player.PositionInfo, reason: Int) {
+            if (reason == Player.DISCONTINUITY_REASON_SEEK || reason == Player.DISCONTINUITY_REASON_SEEK_ADJUSTMENT) {
+                playCount.onSeek(newPosition.positionMs)
+            }
         }
 
         override fun onPlaybackSuppressionReasonChanged(reason: Int) {
@@ -142,6 +157,19 @@ class PlaybackCoordinator(
             while (isActive) {
                 delay(CHECKPOINT_MS)
                 if (exo.isPlaying) saveState()
+            }
+        }
+        // Deep sleep (head unit "off" without losing power): uptime stops, elapsed realtime does not.
+        scope.launch {
+            var lastUptime = SystemClock.uptimeMillis()
+            var lastGap = SystemClock.elapsedRealtime() - lastUptime
+            while (isActive) {
+                delay(SLEEP_TICK_MS)
+                val uptime = SystemClock.uptimeMillis()
+                val gap = SystemClock.elapsedRealtime() - uptime
+                if (gap - lastGap > SLEEP_MIN_MS) onWake("deep sleep ${(gap - lastGap) / 1000}s", lastUptime)
+                lastUptime = uptime
+                lastGap = gap
             }
         }
     }
@@ -202,6 +230,7 @@ class PlaybackCoordinator(
         cancelRestore()
         queue.clear()
         resumeIntent = false
+        autoPause.clear()
         exo.stop()
         exo.clearMediaItems()
         publishQueue()
@@ -253,7 +282,9 @@ class PlaybackCoordinator(
 
     fun play() {
         errors.reset()
+        uiCommandPending = false
         resumeIntent = true
+        autoPause.clear()
         if (needsLoad()) {
             cancelRestore()
             load(queue.current, lastKnownPosition(), playWhenReady = true)
@@ -266,11 +297,78 @@ class PlaybackCoordinator(
         }
     }
 
-    /** A pause asked for by a controller (our UI, the notification, a steering-wheel key). */
+    /** Called by the session before a PLAY_PAUSE command: whether our own UI / notification sent it. */
+    fun noteCommandFromUi(fromUi: Boolean) {
+        uiCommandPending = fromUi
+    }
+
+    /**
+     * A pause asked for by a controller. From our UI or the notification it is the user's: the
+     * next start stays paused. From a media key or another app's controller it may be the head
+     * unit pausing at power-off (car test 2026-12-26): the saved state keeps "playing" for
+     * [AUTO_PAUSE_GRACE_MS], then becomes paused. A steering-wheel Pause followed by turning the car
+     * off within that time therefore resumes on the next start.
+     */
     fun userPause(source: String) {
-        AppLog.i(TAG, "User pause ($source)")
+        val fromUi = uiCommandPending
+        uiCommandPending = false
+        AppLog.i(TAG, "User pause ($source, ${if (fromUi) "app" else "key/external"})")
+        startJob?.cancel()
+        if (!fromUi && resumeIntent) {
+            autoPause.onAutoPause(SystemClock.uptimeMillis())
+            scope.launch {
+                delay(AUTO_PAUSE_GRACE_MS + 500)
+                saveState()
+            }
+        } else if (fromUi) {
+            autoPause.clear()
+        }
         resumeIntent = false
         exo.playWhenReady = false
+    }
+
+    fun onScreenOff() {
+        screenOffAt = SystemClock.uptimeMillis()
+        AppLog.i(TAG, "Screen off (playing=${exo.isPlaying})")
+    }
+
+    fun onScreenOn() {
+        val off = screenOffAt
+        screenOffAt = -1
+        AppLog.i(TAG, "Screen on")
+        if (off >= 0) onWake("screen on", off)
+    }
+
+    /**
+     * The head unit woke up (screen on after off, or a deep sleep ended) without restarting the
+     * app: resume if it was paused by the system / a key around the time it went to sleep.
+     */
+    private fun onWake(what: String, sleptAtUptime: Long) {
+        val resume = autoPause.resumeAfterSleep(sleptAtUptime)
+        AppLog.i(TAG, "Wake ($what): playWhenReady=${exo.playWhenReady} resumeIntent=$resumeIntent autoPausedAt=${autoPause.pausedAt} sleptAt=$sleptAtUptime -> resume=$resume")
+        if (!resume || exo.playWhenReady || queue.isEmpty || restoring()) return
+        if (!settings.value.autoPlayOnStart) return
+        play()
+        ensureStarted(what)
+    }
+
+    /**
+     * Car test 2026-12-26: right after power-on the head unit's own apps may hold audio focus, so
+     * ExoPlayer's first request can be denied (it then sets playWhenReady false) or another app
+     * may take focus away. Re-try a few times while the user still wants it playing.
+     */
+    private fun ensureStarted(why: String) {
+        startJob?.cancel()
+        startJob = scope.launch {
+            repeat(START_RETRIES) { attempt ->
+                delay(START_RETRY_MS)
+                if (!resumeIntent || exo.currentMediaItem == null || exo.playerError != null) return@launch
+                if (!exo.playWhenReady) {
+                    AppLog.i(TAG, "Auto-play not running after $why; retry ${attempt + 1}/$START_RETRIES")
+                    exo.play()
+                }
+            }
+        }
     }
 
     fun prepareCurrent() {
@@ -352,6 +450,7 @@ class PlaybackCoordinator(
             sessionState.publishStatus(PlaybackStatus.Idle)
             restoreJob = null
             load(entry, restoredPositionMs, autoPlay, intent = saved.state.playWhenReady)
+            if (autoPlay) ensureStarted("restore")
         }
     }
 
@@ -438,8 +537,7 @@ class PlaybackCoordinator(
                 load(first, 0, playWhenReady = false)
             }
             next.entryId == before -> { // repeat one
-                historyRecorded = false
-                historyFromMs = 0
+                playCount.start(0)
                 exo.seekTo(0)
                 exo.play()
             }
@@ -468,6 +566,7 @@ class PlaybackCoordinator(
         AppLog.w(TAG, "Stopped on error (allFailed=$allFailed): $message")
         exo.playWhenReady = false
         resumeIntent = false
+        autoPause.clear()
         publishCurrent()
         sessionState.publishStatus(PlaybackStatus.Error(message, allFailed))
         saveState()
@@ -476,6 +575,7 @@ class PlaybackCoordinator(
     /** [intent]: the saved "keep playing" intent; by default what was asked here. */
     private fun load(entry: QueueEntry?, positionMs: Long, playWhenReady: Boolean, intent: Boolean = playWhenReady) {
         resumeIntent = intent
+        if (playWhenReady || !intent) autoPause.clear()
         if (entry == null) {
             exo.stop()
             exo.clearMediaItems()
@@ -484,8 +584,7 @@ class PlaybackCoordinator(
             return
         }
         val item = media[entry.mediaId]
-        historyRecorded = false
-        historyFromMs = positionMs.coerceAtLeast(0)
+        playCount.start(positionMs)
         // 2026-12-13 car test (user decision): Next/Previous/picking an item ALWAYS starts at 0 —
         // the per-video bookmark (PB-19) is no longer applied. Only the restore after an app
         // restart passes a saved position (AR, `exactResume`).
@@ -527,16 +626,15 @@ class PlaybackCoordinator(
 
     private fun recordHistory(finished: Boolean) {
         val entry = queue.current ?: return
-        if (historyRecorded || exo.currentMediaItem == null) return
-        if (!finished && exo.currentPosition - historyFromMs < HISTORY_MIN_MS) return
-        historyRecorded = true
+        if (exo.currentMediaItem == null) return
+        if (!playCount.shouldRecord(exo.currentPosition, finished)) return
         repository.recordPlay(entry.mediaId)
     }
 
     private fun currentState() = SavedState(
         currentEntryId = queue.currentEntryId,
         positionMs = if (exo.currentMediaItem != null) exo.currentPosition else restoredPositionMs,
-        playWhenReady = resumeIntent,
+        playWhenReady = autoPause.savedIntent(resumeIntent, SystemClock.uptimeMillis()),
         repeatMode = queue.repeatMode,
         shuffleEnabled = queue.shuffleEnabled,
     )
@@ -553,7 +651,7 @@ class PlaybackCoordinator(
         if (exo.currentMediaItem == null || exo.playerError != null) return
         val position = exo.currentPosition
         recordHistory(finished = false)
-        if (historyRecorded) repository.recordListened(entry.mediaId, position)
+        if (playCount.recorded) repository.recordListened(entry.mediaId, position)
     }
 
     fun release() {
@@ -585,5 +683,10 @@ class PlaybackCoordinator(
         const val RESTART_THRESHOLD_MS = 3_000L
         const val MOUNT_WAIT_MS = 30_000L
         const val HISTORY_MIN_MS = 30_000L
+        const val AUTO_PAUSE_GRACE_MS = 30_000L
+        const val START_RETRIES = 5
+        const val START_RETRY_MS = 3_000L
+        const val SLEEP_TICK_MS = 2_000L
+        const val SLEEP_MIN_MS = 10_000L
     }
 }

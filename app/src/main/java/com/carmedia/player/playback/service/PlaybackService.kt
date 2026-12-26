@@ -3,11 +3,16 @@
 package com.carmedia.player.playback.service
 
 import android.app.PendingIntent
+import android.content.BroadcastReceiver
+import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.os.Bundle
 import androidx.annotation.OptIn
+import androidx.core.content.ContextCompat
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
+import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
@@ -96,6 +101,26 @@ class PlaybackService : MediaSessionService() {
             .build()
 
         coordinator.restore { settingsRepository.settings.first() }
+
+        ContextCompat.registerReceiver(
+            this,
+            screenReceiver,
+            IntentFilter().apply {
+                addAction(Intent.ACTION_SCREEN_OFF)
+                addAction(Intent.ACTION_SCREEN_ON)
+            },
+            ContextCompat.RECEIVER_NOT_EXPORTED,
+        )
+    }
+
+    /** Car test 2026-12-26: a head unit that sleeps at ACC off turns the screen off/on (resume on wake). */
+    private val screenReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            when (intent.action) {
+                Intent.ACTION_SCREEN_OFF -> coordinator.onScreenOff()
+                Intent.ACTION_SCREEN_ON -> coordinator.onScreenOn()
+            }
+        }
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = session
@@ -107,6 +132,7 @@ class PlaybackService : MediaSessionService() {
 
     override fun onDestroy() {
         AppLog.i(TAG, "Service destroyed")
+        runCatching { unregisterReceiver(screenReceiver) }
         coordinator.release()
         session?.release()
         session = null
@@ -134,6 +160,32 @@ class PlaybackService : MediaSessionService() {
                 )
             }
             return builder.build()
+        }
+
+        /** Set by a media key event; the play/pause it turns into is then not the UI's. */
+        private var mediaKeyPending = false
+
+        /** Media keys (steering wheel, head unit) reach the session here before becoming commands. */
+        override fun onMediaButtonEvent(session: MediaSession, controllerInfo: MediaSession.ControllerInfo, intent: Intent): Boolean {
+            mediaKeyPending = true
+            return false // default handling
+        }
+
+        /**
+         * Tells the coordinator whether a play/pause comes from our own UI or the notification
+         * (Media3 controllers of this app) or from a media key / another app, which may be the
+         * head unit pausing at power-off (car test 2026-12-26). Media3 delivers media keys under
+         * this app's own controller info, hence [onMediaButtonEvent].
+         */
+        override fun onPlayerCommandRequest(session: MediaSession, controller: MediaSession.ControllerInfo, playerCommand: Int): Int {
+            if (playerCommand == Player.COMMAND_PLAY_PAUSE) {
+                val fromUi = !mediaKeyPending && controller.packageName == packageName &&
+                    controller.controllerVersion != MediaSession.ControllerInfo.LEGACY_CONTROLLER_VERSION
+                if (!fromUi) AppLog.i(TAG, "Play/pause by ${if (mediaKeyPending) "media key" else controller.packageName}")
+                coordinator.noteCommandFromUi(fromUi)
+            }
+            mediaKeyPending = false
+            return SessionResult.RESULT_SUCCESS
         }
 
         override fun onCustomCommand(
