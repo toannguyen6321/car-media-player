@@ -27,8 +27,10 @@ class PlayerListSorterTest {
         assertEquals(listOf(1L, 3, 2, 4), ids(PlayerListSorter.sort(rows, PlayerListSort.ADDED_OLDEST)))
     }
 
-    @Test fun shortestFirstUnknownDurationLast() =
+    @Test fun durationBothWaysUnknownLast() {
         assertEquals(listOf(3L, 4, 1, 2), ids(PlayerListSorter.sort(rows, PlayerListSort.SHORTEST)))
+        assertEquals(listOf(1L, 4, 3, 2), ids(PlayerListSorter.sort(rows, PlayerListSort.LONGEST)))
+    }
 
     @Test fun playsOrders() {
         val plays = listOf(MediaPlays(3, 5, 10), MediaPlays(2, 5, 50), MediaPlays(4, 1, 90)).associateBy { it.mediaId }

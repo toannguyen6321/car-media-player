@@ -27,5 +27,6 @@ object PlayerListSorter {
         PlayerListSort.RECENTLY_PLAYED -> rows.sortedByDescending { plays[it.id]?.lastPlayed ?: 0L }
         // Unknown duration (not read yet) goes last.
         PlayerListSort.SHORTEST -> rows.sortedBy { it.durationMs?.takeIf { d -> d > 0 } ?: Long.MAX_VALUE }
+        PlayerListSort.LONGEST -> rows.sortedByDescending { it.durationMs?.takeIf { d -> d > 0 } ?: Long.MIN_VALUE }
     }
 }

@@ -24,9 +24,9 @@ enum class PlayerListStyle { LIST, LARGE, GRID, TITLE }
 /**
  * Song-list order in player mode (2026-12-26, user request). NAME = A→Z as before; ADDED_* =
  * when the app first saw the file (media_items.created_at — Android gives no real file creation
- * time); MOST_PLAYED / RECENTLY_PLAYED come from play_history; SHORTEST = duration.
+ * time); MOST_PLAYED / RECENTLY_PLAYED come from play_history; SHORTEST / LONGEST = duration.
  */
-enum class PlayerListSort { NAME, ADDED_NEWEST, ADDED_OLDEST, MOST_PLAYED, RECENTLY_PLAYED, SHORTEST }
+enum class PlayerListSort { NAME, ADDED_NEWEST, ADDED_OLDEST, MOST_PLAYED, RECENTLY_PLAYED, SHORTEST, LONGEST }
 enum class PlayerLayout { SPLIT, MINI }
 
 /** A4 (P1): typography scale of the whole app. */

@@ -37,12 +37,6 @@ import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.ViewAgenda
-import androidx.compose.material.icons.outlined.Schedule
-import androidx.compose.material.icons.outlined.History
-import androidx.compose.material.icons.outlined.NewReleases
-import androidx.compose.material.icons.outlined.SortByAlpha
-import androidx.compose.material.icons.outlined.Timer
-import androidx.compose.material.icons.automirrored.outlined.TrendingUp
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -192,6 +186,10 @@ fun PlayerModeScreen(
                     },
                     icon = ui.sort.icon,
                     description = stringResource(R.string.pm_sort),
+                    iconSize = 32.dp,
+                    // Same text size as the tab buttons (user feedback 2026-12-26).
+                    textStyle = MaterialTheme.typography.labelMedium,
+                    compact = true,
                 )
             }
             MenuButton(
@@ -430,14 +428,7 @@ private val PlayerListSort.label: Int
         PlayerListSort.MOST_PLAYED -> R.string.pm_sort_most_played
         PlayerListSort.RECENTLY_PLAYED -> R.string.pm_sort_recent
         PlayerListSort.SHORTEST -> R.string.pm_sort_shortest
+        PlayerListSort.LONGEST -> R.string.pm_sort_longest
     }
 
-private val PlayerListSort.icon: ImageVector
-    get() = when (this) {
-        PlayerListSort.NAME -> Icons.Outlined.SortByAlpha
-        PlayerListSort.ADDED_NEWEST -> Icons.Outlined.NewReleases
-        PlayerListSort.ADDED_OLDEST -> Icons.Outlined.Schedule
-        PlayerListSort.MOST_PLAYED -> Icons.AutoMirrored.Outlined.TrendingUp
-        PlayerListSort.RECENTLY_PLAYED -> Icons.Outlined.History
-        PlayerListSort.SHORTEST -> Icons.Outlined.Timer
-    }
+private val PlayerListSort.icon: ImageVector get() = SortIcons.of(this)

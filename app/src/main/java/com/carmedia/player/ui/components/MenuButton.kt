@@ -1,7 +1,9 @@
 package com.carmedia.player.ui.components
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.MoreVert
@@ -11,6 +13,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -18,7 +21,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.carmedia.player.R
 import com.carmedia.player.ui.theme.CarColors
@@ -35,27 +41,34 @@ data class MenuItem(
 )
 
 @Composable
-fun MenuButton(items: List<MenuItem>, modifier: Modifier = Modifier, icon: ImageVector = Icons.Outlined.MoreVert, description: String? = null) {
+fun MenuButton(items: List<MenuItem>, modifier: Modifier = Modifier, icon: ImageVector = Icons.Outlined.MoreVert, description: String? = null, iconSize: Dp = 26.dp, textStyle: TextStyle? = null,
+    /** Denser rows (40dp, below the 48dp touch minimum by user decision 2026-12-26) and a smaller ✓ — for the Sort list. */
+    compact: Boolean = false,
+) {
     if (items.isEmpty()) return
     var open by remember { mutableStateOf(false) }
+    // The menu is a popup window, which takes its density from its own view, not from
+    // CarMediaTheme: re-provide the app's density so the font-size setting applies here too.
+    val density = LocalDensity.current
     Box(modifier) {
-        CarIconButton(icon, description ?: stringResource(R.string.cd_more), { open = true }, size = 48.dp, iconSize = 26.dp)
+        CarIconButton(icon, description ?: stringResource(R.string.cd_more), { open = true }, size = 48.dp, iconSize = iconSize)
         DropdownMenu(expanded = open, onDismissRequest = { open = false }, containerColor = CarColors.SurfaceHigh) {
-            items.forEach { item ->
+            CompositionLocalProvider(LocalDensity provides density) { items.forEach { item ->
                 val color = when {
                     item.destructive -> CarColors.Error
                     item.selected -> CarColors.Active
                     else -> CarColors.Text
                 }
                 DropdownMenuItem(
-                    text = { Text(item.label, style = MaterialTheme.typography.bodyLarge, color = color) },
+                    text = { Text(item.label, style = textStyle ?: MaterialTheme.typography.bodyLarge, color = color) },
                     leadingIcon = { Icon(item.icon, null, tint = color) },
-                    trailingIcon = if (item.selected) ({ Icon(Icons.Outlined.Check, null, tint = color) }) else null,
+                    trailingIcon = if (item.selected) ({ Icon(Icons.Outlined.Check, null, tint = color, modifier = Modifier.size(if (compact) 18.dp else 24.dp)) }) else null,
                     onClick = { open = false; item.onClick() },
                     enabled = item.enabled,
-                    modifier = Modifier.heightIn(min = Dimens.TouchMin).alpha(if (item.enabled) 1f else 0.4f),
+                    // DropdownMenuItem has its own 48dp minimum: a fixed height is needed to go below it.
+                    modifier = (if (compact) Modifier.height(40.dp) else Modifier.heightIn(min = Dimens.TouchMin)).alpha(if (item.enabled) 1f else 0.4f),
                 )
-            }
+            } }
         }
     }
 }
