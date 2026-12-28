@@ -1,0 +1,35 @@
+{
+  "format": 1,
+  "id": "dark",
+  "name": "Dark",
+  "name_vi": "Tối",
+  "author": "Car Media Player",
+  "version": "1.0",
+  "dark": {
+    "colors": {
+      "background": "#10141C",
+      "surface": "#1B2330",
+      "surfaceHigh": "#232D3D",
+      "border": "#2E3A4D",
+      "primary": "#397FF0",
+      "onPrimary": "#FFFFFF",
+      "active": "#6EB6FF",
+      "text": "#F3F6FC",
+      "textSecondary": "#98A5B8",
+      "favorite": "#F16C83",
+      "success": "#4FC08D",
+      "warning": "#F1B46C",
+      "error": "#F26D6D",
+      "folder": "#F1C14E",
+      "videoFile": "#B18CFF"
+    },
+    "homeTiles": {
+      "allMedia": ["#3B5FD9", "#2A3F94"],
+      "video": ["#D9475F", "#8E2A44"],
+      "audio": ["#2FA35A", "#1C6B3D"],
+      "favorites": ["#E08A2B", "#9C5513"],
+      "playlists": ["#8E4BD9", "#5B2A99"],
+      "stats": ["#2A9FB0", "#176675"]
+    }
+  }
+}

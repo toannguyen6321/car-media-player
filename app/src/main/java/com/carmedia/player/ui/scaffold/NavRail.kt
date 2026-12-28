@@ -79,7 +79,8 @@ private fun RailItem(dest: RailDestination, selected: Boolean, compact: Boolean,
             .fillMaxWidth()
             .height(height)
             .clip(RoundedCornerShape(Dimens.CornerSmall))
-            .background(if (selected) CarColors.Primary else CarColors.Background)
+            // Transparent when not selected: the theme background image shows through (docs/10).
+            .background(if (selected) CarColors.Primary else androidx.compose.ui.graphics.Color.Transparent)
             .clickable(role = Role.Tab, onClickLabel = label, onClick = onClick)
             .padding(horizontal = if (compact) 0.dp else 20.dp),
         verticalAlignment = Alignment.CenterVertically,

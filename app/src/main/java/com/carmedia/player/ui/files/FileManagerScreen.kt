@@ -428,7 +428,7 @@ private fun EntryRow(e: FsEntry, ui: FileManagerUi, vm: FileManagerViewModel, on
         TableCheckbox(checked, { vm.toggle(e.path) })
         Box(Modifier.size(width = THUMB_W, height = 46.dp), contentAlignment = Alignment.Center) {
             when {
-                e.isDirectory -> Icon(Icons.Rounded.Folder, null, tint = Color(0xFFF1C14E), modifier = Modifier.size(38.dp))
+                e.isDirectory -> Icon(Icons.Rounded.Folder, null, tint = CarColors.Folder, modifier = Modifier.size(38.dp))
                 media != null -> MediaThumbnail(media, Modifier.fillMaxSize(), showBadges = false)
                 else -> Icon(Icons.AutoMirrored.Outlined.InsertDriveFile, null, tint = CarColors.TextSecondary, modifier = Modifier.size(32.dp))
             }

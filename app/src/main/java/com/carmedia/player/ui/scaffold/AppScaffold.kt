@@ -62,6 +62,7 @@ import com.carmedia.player.ui.navigation.AppNavHost
 import com.carmedia.player.ui.navigation.RailDestination
 import com.carmedia.player.ui.navigation.Routes
 import com.carmedia.player.ui.theme.CarColors
+import com.carmedia.player.ui.theme.themeBackground
 import com.carmedia.player.ui.theme.Dimens
 
 /** Top bar + rail + content + global mini player, as in every mockup. */
@@ -222,7 +223,7 @@ fun AppScaffold(viewModel: ScaffoldViewModel = hiltViewModel()) {
     Column(
         Modifier
             .fillMaxSize()
-            .background(CarColors.Background)
+            .themeBackground()
             // Not the IME: the keyboard overlays the bottom instead of squeezing rail and content.
             .windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout)),
     ) {

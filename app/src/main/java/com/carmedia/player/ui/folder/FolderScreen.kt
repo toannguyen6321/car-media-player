@@ -210,7 +210,7 @@ private fun ContentPane(ui: FolderUi, vm: FolderViewModel, actions: MediaActions
             ) {
                 Spacer(Modifier.width(Dimens.TouchMin))
                 Box(Modifier.size(width = THUMB_W, height = 50.dp), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Rounded.Folder, null, tint = Color(0xFFF1C14E), modifier = Modifier.size(40.dp))
+                    Icon(Icons.Rounded.Folder, null, tint = CarColors.Folder, modifier = Modifier.size(40.dp))
                 }
                 Spacer(Modifier.width(12.dp))
                 Text(n.name, style = MaterialTheme.typography.titleSmall, color = CarColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))

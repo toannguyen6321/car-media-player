@@ -238,7 +238,7 @@ private fun DestinationPicker(
                         items(folders, key = { it.path }) { f ->
                             // A folder can't go into itself.
                             val blocked = move && here.locationKey == ui.current?.locationKey && ui.selected.any { FileNames.isSameOrUnder(f.path, it) }
-                            if (!blocked) PickRow(f.name, Icons.Rounded.Folder, Color(0xFFF1C14E)) { at = here.copy(path = f.path) }
+                            if (!blocked) PickRow(f.name, Icons.Rounded.Folder, CarColors.Folder) { at = here.copy(path = f.path) }
                         }
                     }
                 }

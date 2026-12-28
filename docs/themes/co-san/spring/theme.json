@@ -1,0 +1,64 @@
+{
+  "format": 1,
+  "id": "spring",
+  "name": "Spring",
+  "name_vi": "Mùa xuân",
+  "author": "Car Media Player",
+  "version": "1.0",
+  "dark": {
+    "colors": {
+      "background": "#0F1712",
+      "surface": "#18231C",
+      "surfaceHigh": "#213027",
+      "border": "#2F4236",
+      "primary": "#2F9A5E",
+      "onPrimary": "#FFFFFF",
+      "active": "#8EE0A8",
+      "text": "#EEF7F0",
+      "textSecondary": "#9DB3A5",
+      "favorite": "#F59AC0",
+      "success": "#7FD69B",
+      "warning": "#F1C76C",
+      "error": "#F27C7C",
+      "folder": "#F1C14E",
+      "videoFile": "#B18CFF"
+    },
+    "homeTiles": {
+      "allMedia": ["#2F9A5E", "#1C6B3D"],
+      "video": ["#D9628E", "#8E3A5C"],
+      "audio": ["#5AAE3A", "#35701F"],
+      "favorites": ["#E07AA0", "#9C4468"],
+      "playlists": ["#8A6BD0", "#56409A"],
+      "stats": ["#2E9C9A", "#1A6664"]
+    },
+    "heroGradient": ["#1F5C45", "#4E8A5E", "#C9708E"]
+  },
+  "light": {
+    "colors": {
+      "background": "#F1F8F0",
+      "surface": "#FFFFFF",
+      "surfaceHigh": "#E1F0E2",
+      "border": "#C3DCC6",
+      "primary": "#2A7F50",
+      "onPrimary": "#FFFFFF",
+      "active": "#1F6E42",
+      "text": "#13261A",
+      "textSecondary": "#4F6656",
+      "favorite": "#C43B78",
+      "success": "#23845A",
+      "warning": "#9A5A00",
+      "error": "#C0322A",
+      "folder": "#F1C14E",
+      "videoFile": "#B18CFF"
+    },
+    "homeTiles": {
+      "allMedia": ["#2F9A5E", "#1C6B3D"],
+      "video": ["#D9628E", "#8E3A5C"],
+      "audio": ["#5AAE3A", "#35701F"],
+      "favorites": ["#E07AA0", "#9C4468"],
+      "playlists": ["#8A6BD0", "#56409A"],
+      "stats": ["#2E9C9A", "#1A6664"]
+    },
+    "heroGradient": ["#1F5C45", "#4E8A5E", "#C9708E"]
+  }
+}

@@ -8,6 +8,7 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import com.carmedia.player.data.theme.DEFAULT_THEME_ID
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -42,6 +43,8 @@ enum class VideoScale { FIT, ZOOM }
  */
 data class AppSettings(
     val theme: ThemeMode = ThemeMode.DARK,
+    /** 2026-12-28: built-in or imported theme (docs/10); Dark/Light/Auto picks its variant. */
+    val themeId: String = DEFAULT_THEME_ID,
     val startupScreen: StartupScreen = StartupScreen.LAST,
     val playerLayout: PlayerLayout = PlayerLayout.SPLIT,
     val liveMiniVideo: Boolean = true,
@@ -91,6 +94,7 @@ class SettingsRepository @Inject constructor(
         store.edit { prefs ->
             val next = transform(prefs.toSettings())
             prefs[K.theme] = next.theme.name
+            prefs[K.themeId] = next.themeId
             prefs[K.startup] = next.startupScreen.name
             prefs[K.layout] = next.playerLayout.name
             prefs[K.liveMini] = next.liveMiniVideo
@@ -121,6 +125,8 @@ class SettingsRepository @Inject constructor(
         val d = AppSettings()
         return AppSettings(
             theme = enumOr(this[K.theme], d.theme),
+            // Before themes existed the look was only Dark/Light: keep Light users on the Light theme.
+            themeId = this[K.themeId] ?: if (enumOr(this[K.theme], d.theme) == ThemeMode.LIGHT) "light" else d.themeId,
             startupScreen = enumOr(this[K.startup], d.startupScreen),
             playerLayout = enumOr(this[K.layout], d.playerLayout),
             liveMiniVideo = this[K.liveMini] ?: d.liveMiniVideo,
@@ -152,6 +158,7 @@ class SettingsRepository @Inject constructor(
 
     private object K {
         val theme = stringPreferencesKey("theme")
+        val themeId = stringPreferencesKey("theme_id")
         val startup = stringPreferencesKey("startup_screen")
         val layout = stringPreferencesKey("player_layout")
         val liveMini = booleanPreferencesKey("live_mini_video")

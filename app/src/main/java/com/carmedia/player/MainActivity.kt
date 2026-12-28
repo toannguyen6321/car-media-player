@@ -13,8 +13,13 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.carmedia.player.data.settings.SettingsRepository
+import com.carmedia.player.data.theme.BuiltInThemes
+import com.carmedia.player.data.theme.ThemeResolver
+import com.carmedia.player.data.theme.ThemeStore
+import com.carmedia.player.ui.theme.CarPalette
 import com.carmedia.player.ui.theme.DarkPalette
-import com.carmedia.player.ui.theme.LightPalette
+import com.carmedia.player.ui.theme.ThemeImages
+import androidx.compose.runtime.remember
 import com.carmedia.player.ui.theme.ThemeRules
 import kotlinx.coroutines.delay
 import java.time.LocalTime
@@ -37,6 +42,7 @@ class MainActivity : AppCompatActivity() {
 
     @Inject lateinit var playback: PlaybackStateHolder
     @Inject lateinit var settingsRepo: SettingsRepository
+    @Inject lateinit var themes: ThemeStore
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -51,10 +57,18 @@ class MainActivity : AppCompatActivity() {
                 }
             }
             val light = settings?.let { ThemeRules.isLight(it.theme, systemNight, hour) } ?: false
-            SideEffect { applySystemBars(light) }
+            // 2026-12-28 (docs/10): an imported theme; unknown / deleted / unreadable → built-in.
+            val installed by themes.installed.collectAsStateWithLifecycle()
+            val id = settings?.themeId
+            // An imported theme with a built-in id overrides that built-in (2026-12-29).
+            val imported = id?.let { i -> installed.firstOrNull { it.spec.id == i } }
+            val spec = imported?.spec ?: id?.let { BuiltInThemes.find(it) }?.spec
+            val palette = remember(spec, light) { spec?.let { ThemeResolver.palette(it, light) } ?: DarkPalette }
+            val images = remember(imported, light) { imported?.let { ThemeResolver.images(it.spec, light, it.dir) } ?: ThemeImages.None }
+            SideEffect { applySystemBars(palette) }
             val brightness = settings?.brightness
             LaunchedEffect(brightness) { if (brightness != null) applyBrightness(brightness) }
-            CarMediaTheme(light = light, fontScale = (settings?.fontSize ?: FontSize.MEDIUM).scale) {
+            CarMediaTheme(palette = palette, images = images, lightMode = light, fontScale = (settings?.fontSize ?: FontSize.MEDIUM).scale) {
                 AppScaffold()
             }
         }
@@ -71,8 +85,9 @@ class MainActivity : AppCompatActivity() {
         window.attributes = attrs
     }
 
-    private fun applySystemBars(light: Boolean) {
-        val bg = (if (light) LightPalette else DarkPalette).background.toArgb()
+    private fun applySystemBars(palette: CarPalette) {
+        val light = palette.isLight
+        val bg = palette.background.toArgb()
         @Suppress("DEPRECATION")
         window.statusBarColor = bg
         @Suppress("DEPRECATION")

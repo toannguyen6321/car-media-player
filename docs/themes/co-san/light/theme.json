@@ -1,0 +1,35 @@
+{
+  "format": 1,
+  "id": "light",
+  "name": "Light",
+  "name_vi": "Sáng",
+  "author": "Car Media Player",
+  "version": "1.0",
+  "light": {
+    "colors": {
+      "background": "#EEF2F8",
+      "surface": "#FFFFFF",
+      "surfaceHigh": "#E3E9F2",
+      "border": "#CBD4E1",
+      "primary": "#2F6FE0",
+      "onPrimary": "#FFFFFF",
+      "active": "#1A5BC8",
+      "text": "#121826",
+      "textSecondary": "#556070",
+      "favorite": "#D9405A",
+      "success": "#23845A",
+      "warning": "#A86400",
+      "error": "#C93A3A",
+      "folder": "#F1C14E",
+      "videoFile": "#B18CFF"
+    },
+    "homeTiles": {
+      "allMedia": ["#3B5FD9", "#2A3F94"],
+      "video": ["#D9475F", "#8E2A44"],
+      "audio": ["#2FA35A", "#1C6B3D"],
+      "favorites": ["#E08A2B", "#9C5513"],
+      "playlists": ["#8E4BD9", "#5B2A99"],
+      "stats": ["#2A9FB0", "#176675"]
+    }
+  }
+}

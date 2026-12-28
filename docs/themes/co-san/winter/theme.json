@@ -1,0 +1,64 @@
+{
+  "format": 1,
+  "id": "winter",
+  "name": "Winter",
+  "name_vi": "Mùa đông",
+  "author": "Car Media Player",
+  "version": "1.0",
+  "dark": {
+    "colors": {
+      "background": "#0E1318",
+      "surface": "#172029",
+      "surfaceHigh": "#202B36",
+      "border": "#2F3D4B",
+      "primary": "#3F84B8",
+      "onPrimary": "#FFFFFF",
+      "active": "#A8D8F0",
+      "text": "#F2F7FB",
+      "textSecondary": "#9FB0BF",
+      "favorite": "#E58FB0",
+      "success": "#6CC7A6",
+      "warning": "#EFC56E",
+      "error": "#F28080",
+      "folder": "#F1C14E",
+      "videoFile": "#B18CFF"
+    },
+    "homeTiles": {
+      "allMedia": ["#3F84B8", "#25547A"],
+      "video": ["#6A6FC0", "#40448A"],
+      "audio": ["#3A9CA8", "#226670"],
+      "favorites": ["#B86A92", "#7A3E5E"],
+      "playlists": ["#5A7A9C", "#3A5068"],
+      "stats": ["#4A8C8C", "#2C5A5A"]
+    },
+    "heroGradient": ["#1B2A41", "#3E5C76", "#7FA3C2"]
+  },
+  "light": {
+    "colors": {
+      "background": "#F2F6FA",
+      "surface": "#FFFFFF",
+      "surfaceHigh": "#E3EBF3",
+      "border": "#C9D6E3",
+      "primary": "#2F6E9E",
+      "onPrimary": "#FFFFFF",
+      "active": "#245A84",
+      "text": "#111D28",
+      "textSecondary": "#4E5F6E",
+      "favorite": "#B83C6E",
+      "success": "#1E7A55",
+      "warning": "#8F5A00",
+      "error": "#B8322A",
+      "folder": "#F1C14E",
+      "videoFile": "#B18CFF"
+    },
+    "homeTiles": {
+      "allMedia": ["#3F84B8", "#25547A"],
+      "video": ["#6A6FC0", "#40448A"],
+      "audio": ["#3A9CA8", "#226670"],
+      "favorites": ["#B86A92", "#7A3E5E"],
+      "playlists": ["#5A7A9C", "#3A5068"],
+      "stats": ["#4A8C8C", "#2C5A5A"]
+    },
+    "heroGradient": ["#1B2A41", "#3E5C76", "#7FA3C2"]
+  }
+}

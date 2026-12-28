@@ -5,8 +5,27 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
+import java.io.File
 
-/** One set of UI colours. Dark is docs/02; Light is the P05-04 (CAR-10) day palette. */
+/** Gradient (from → to) of one Home shortcut tile. */
+@Immutable
+data class TileColors(val from: Color, val to: Color)
+
+/** The six Home shortcut tiles, in screen order (theme keys in docs/10-THEME-FORMAT.md). */
+@Immutable
+data class HomeTiles(
+    val allMedia: TileColors,
+    val video: TileColors,
+    val audio: TileColors,
+    val favorites: TileColors,
+    val playlists: TileColors,
+    val stats: TileColors,
+)
+
+/**
+ * One set of UI colours. Dark is docs/02; Light is the P05-04 (CAR-10) day palette; imported
+ * themes (2026-12-28, docs/10) override any of these, the rest stays the built-in value.
+ */
 @Immutable
 data class CarPalette(
     val isLight: Boolean,
@@ -22,7 +41,43 @@ data class CarPalette(
     val success: Color,
     val warning: Color,
     val error: Color,
+    /** Text/icons on a Primary (selected) background. */
+    val onPrimary: Color = Color.White,
+    val folder: Color = Color(0xFFF1C14E),
+    val videoFile: Color = Color(0xFFB18CFF),
+    val homeTiles: HomeTiles = DefaultHomeTiles,
+    /** Home hero background (top → bottom) when the theme has no hero image. */
+    val heroGradient: List<Color> = DefaultHeroGradient,
+    /** Decorative hills + road on the hero (far, near, road). */
+    val heroHills: List<Color> = DefaultHeroHills,
 )
+
+val DefaultHomeTiles = HomeTiles(
+    allMedia = TileColors(Color(0xFF3B5FD9), Color(0xFF2A3F94)),
+    video = TileColors(Color(0xFFD9475F), Color(0xFF8E2A44)),
+    audio = TileColors(Color(0xFF2FA35A), Color(0xFF1C6B3D)),
+    favorites = TileColors(Color(0xFFE08A2B), Color(0xFF9C5513)),
+    playlists = TileColors(Color(0xFF8E4BD9), Color(0xFF5B2A99)),
+    stats = TileColors(Color(0xFF2A9FB0), Color(0xFF176675)),
+)
+val DefaultHeroGradient = listOf(Color(0xFF1D2A5C), Color(0xFF6B3A7A), Color(0xFFD9774A))
+val DefaultHeroHills = listOf(Color(0xFF3A2A55), Color(0xFF241B38), Color(0xFF15131F))
+
+/** Hills over a theme's own hero gradient: translucent black, so they suit any colour. */
+val NeutralHeroHills = listOf(Color(0x59000000), Color(0x8C000000), Color(0xB3000000))
+
+/**
+ * Images of the current theme (absolute files in the app's theme folder). [background] is drawn
+ * behind the song list and the management screens under a layer of the background colour at
+ * [backgroundDim] opacity, so text stays readable.
+ */
+@Immutable
+data class ThemeImages(val hero: File? = null, val background: File? = null, val backgroundDim: Float = DEFAULT_BACKGROUND_DIM) {
+    companion object {
+        const val DEFAULT_BACKGROUND_DIM = 0.6f
+        val None = ThemeImages()
+    }
+}
 
 val DarkPalette = CarPalette(
     isLight = false,
@@ -65,6 +120,11 @@ val LightPalette = CarPalette(
 object CarColors {
     var palette: CarPalette by mutableStateOf(DarkPalette)
         internal set
+    var images: ThemeImages by mutableStateOf(ThemeImages.None)
+        internal set
+    /** Dark/Light/Auto resolved to light — differs from [isLight] when a theme has one variant. */
+    var lightMode: Boolean by mutableStateOf(false)
+        internal set
 
     val isLight: Boolean get() = palette.isLight
     val Background: Color get() = palette.background
@@ -80,8 +140,10 @@ object CarColors {
     val Warning: Color get() = palette.warning
     val Error: Color get() = palette.error
 
-    /** Text/icons on a Primary (selected) background: white in both themes. */
-    val OnPrimary: Color = Color.White
+    /** Text/icons on a Primary (selected) background: white in the built-in themes. */
+    val OnPrimary: Color get() = palette.onPrimary
+    val Folder: Color get() = palette.folder
+    val VideoFile: Color get() = palette.videoFile
 
     /** Video is always on black (PB-20 letterbox), whatever the theme. */
     val VideoBackground = Color.Black

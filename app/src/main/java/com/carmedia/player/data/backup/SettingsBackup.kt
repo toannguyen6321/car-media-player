@@ -9,6 +9,8 @@ import com.carmedia.player.data.settings.AppSettings
 object SettingsBackup {
     fun toMap(s: AppSettings): Map<String, String> = linkedMapOf(
         "theme" to s.theme.name,
+        // Only which theme is chosen (user decision 2026-12-28): the theme files are not backed up.
+        "themeId" to s.themeId,
         "startupScreen" to s.startupScreen.name,
         "playerLayout" to s.playerLayout.name,
         "liveMiniVideo" to s.liveMiniVideo.toString(),
@@ -34,6 +36,8 @@ object SettingsBackup {
         fun int(k: String, def: Int, range: IntRange) = m[k]?.toIntOrNull()?.takeIf { it in range } ?: def
         return base.copy(
             theme = enumOr(m["theme"], d.theme),
+            // Restored even if the theme is not installed here: the app then shows the default.
+            themeId = m["themeId"]?.takeIf { THEME_ID.matches(it) } ?: d.themeId,
             startupScreen = enumOr(m["startupScreen"], d.startupScreen),
             playerLayout = enumOr(m["playerLayout"], d.playerLayout),
             liveMiniVideo = bool("liveMiniVideo", d.liveMiniVideo),
@@ -58,4 +62,5 @@ object SettingsBackup {
     private inline fun <reified E : Enum<E>> enumOr(name: String?, default: E): E =
         enumValues<E>().firstOrNull { it.name == name } ?: default
 
+    private val THEME_ID = Regex("[a-z0-9-]{3,40}")
 }

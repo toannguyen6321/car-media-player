@@ -158,6 +158,8 @@ fun DisplayPane(vm: CarSettingsViewModel = hiltViewModel()) {
             }
         }
         Divider()
+        ThemeSection()
+        Divider()
         val saverLabel = @Composable { m: Int -> if (m == 0) stringResource(R.string.set_off) else pluralStringResource(R.plurals.minutes, m, m) }
         SettingRow(Icons.Outlined.Bedtime, stringResource(R.string.set_screen_saver), stringResource(R.string.set_screen_saver_desc)) {
             val options = SAVER_MINUTES.map { m -> saverLabel(m) to { vm.update { it.copy(screenSaverMinutes = m) } } }

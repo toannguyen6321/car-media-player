@@ -63,6 +63,10 @@ import com.carmedia.player.ui.player.ArtShape
 import com.carmedia.player.ui.player.MediaArt
 import com.carmedia.player.ui.scaffold.AppLogo
 import com.carmedia.player.ui.theme.CarColors
+import com.carmedia.player.ui.theme.TileColors
+import coil.compose.rememberAsyncImagePainter
+import androidx.compose.ui.draw.paint
+import androidx.compose.ui.layout.ContentScale
 import com.carmedia.player.ui.theme.Dimens
 
 data class HomeNav(
@@ -81,14 +85,15 @@ fun HomeScreen(nav: HomeNav, vm: HomeViewModel = hiltViewModel()) {
         Hero(ui, vm::resume, Modifier.fillMaxWidth().weight(1f))
         Spacer(Modifier.height(Dimens.Gutter))
         Row(Modifier.fillMaxWidth().height(80.dp), horizontalArrangement = Arrangement.spacedBy(Dimens.Gutter)) {
+            val tiles = CarColors.palette.homeTiles
             val cards = listOf(
-                Shortcut(R.string.home_all_media, Icons.Outlined.VideoLibrary, Color(0xFF3B5FD9), Color(0xFF2A3F94)) { vm.openLibrary(LibraryTab.ALL); nav.openLibrary() },
-                Shortcut(R.string.lib_tab_video, Icons.Rounded.PlayArrow, Color(0xFFD9475F), Color(0xFF8E2A44)) { vm.openLibrary(LibraryTab.VIDEO); nav.openLibrary() },
-                Shortcut(R.string.lib_tab_audio, Icons.Outlined.MusicNote, Color(0xFF2FA35A), Color(0xFF1C6B3D)) { vm.openLibrary(LibraryTab.AUDIO); nav.openLibrary() },
-                Shortcut(R.string.nav_favorites, Icons.Outlined.FavoriteBorder, Color(0xFFE08A2B), Color(0xFF9C5513), nav.openFavorites),
-                Shortcut(R.string.nav_playlists, Icons.AutoMirrored.Outlined.QueueMusic, Color(0xFF8E4BD9), Color(0xFF5B2A99), nav.openPlaylists),
+                Shortcut(R.string.home_all_media, Icons.Outlined.VideoLibrary, tiles.allMedia) { vm.openLibrary(LibraryTab.ALL); nav.openLibrary() },
+                Shortcut(R.string.lib_tab_video, Icons.Rounded.PlayArrow, tiles.video) { vm.openLibrary(LibraryTab.VIDEO); nav.openLibrary() },
+                Shortcut(R.string.lib_tab_audio, Icons.Outlined.MusicNote, tiles.audio) { vm.openLibrary(LibraryTab.AUDIO); nav.openLibrary() },
+                Shortcut(R.string.nav_favorites, Icons.Outlined.FavoriteBorder, tiles.favorites, nav.openFavorites),
+                Shortcut(R.string.nav_playlists, Icons.AutoMirrored.Outlined.QueueMusic, tiles.playlists, nav.openPlaylists),
                 // 2026-12-18: play counts (the rail has no room for a 10th item).
-                Shortcut(R.string.nav_stats, Icons.Outlined.BarChart, Color(0xFF2A9FB0), Color(0xFF176675), nav.openStats),
+                Shortcut(R.string.nav_stats, Icons.Outlined.BarChart, tiles.stats, nav.openStats),
             )
             cards.forEach { ShortcutCard(it, Modifier.weight(1f).fillMaxHeight()) }
         }
@@ -133,25 +138,26 @@ private fun Hero(ui: HomeUi, onResume: () -> Unit, modifier: Modifier) {
     Box(
         modifier
             .clip(RoundedCornerShape(Dimens.Corner))
-            .background(Brush.verticalGradient(listOf(Color(0xFF1D2A5C), Color(0xFF6B3A7A), Color(0xFFD9774A)))),
+            .heroBackground(),
     ) {
-        // Decorative hills + road (no bitmap asset; cheap to draw).
-        Canvas(Modifier.fillMaxSize()) {
+        // Decorative hills + road (no bitmap asset; cheap to draw); a theme's hero image replaces them.
+        val palette = CarColors.palette
+        if (CarColors.images.hero == null) Canvas(Modifier.fillMaxSize()) {
             val w = size.width
             val h = size.height
             val far = Path().apply {
                 moveTo(w * 0.35f, h); lineTo(w * 0.5f, h * 0.62f); lineTo(w * 0.62f, h * 0.7f); lineTo(w * 0.78f, h * 0.45f)
                 lineTo(w * 0.9f, h * 0.58f); lineTo(w, h * 0.5f); lineTo(w, h); close()
             }
-            drawPath(far, Color(0xFF3A2A55))
+            drawPath(far, palette.heroHills[0])
             val near = Path().apply {
                 moveTo(w * 0.45f, h); lineTo(w * 0.7f, h * 0.78f); lineTo(w * 0.85f, h * 0.7f); lineTo(w, h * 0.75f); lineTo(w, h); close()
             }
-            drawPath(near, Color(0xFF241B38))
+            drawPath(near, palette.heroHills[1])
             val road = Path().apply {
                 moveTo(w * 0.62f, h); lineTo(w * 0.8f, h * 0.76f); lineTo(w * 0.82f, h * 0.76f); lineTo(w * 0.74f, h); close()
             }
-            drawPath(road, Color(0xFF15131F))
+            drawPath(road, palette.heroHills[2])
         }
         Row(Modifier.fillMaxSize().padding(horizontal = 40.dp), verticalAlignment = Alignment.CenterVertically) {
             AppLogo(Modifier.size(72.dp))
@@ -168,7 +174,17 @@ private fun Hero(ui: HomeUi, onResume: () -> Unit, modifier: Modifier) {
     }
 }
 
-private data class Shortcut(val label: Int, val icon: ImageVector, val from: Color, val to: Color, val onClick: () -> Unit)
+/** Theme hero image (cropped, with a dark scrim behind the white text) or the theme's gradient. */
+@Composable
+private fun Modifier.heroBackground(): Modifier {
+    val file = CarColors.images.hero ?: return background(Brush.verticalGradient(CarColors.palette.heroGradient))
+    val painter = rememberAsyncImagePainter(file)
+    return background(Color.Black)
+        .paint(painter, sizeToIntrinsics = false, contentScale = ContentScale.Crop)
+        .background(Brush.horizontalGradient(0f to Color(0x99000000), 0.6f to Color(0x33000000), 1f to Color.Transparent))
+}
+
+private data class Shortcut(val label: Int, val icon: ImageVector, val colors: TileColors, val onClick: () -> Unit)
 
 @Composable
 private fun ShortcutCard(s: Shortcut, modifier: Modifier) {
@@ -179,7 +195,7 @@ private fun ShortcutCard(s: Shortcut, modifier: Modifier) {
         Modifier
             .fillMaxSize()
             .clip(RoundedCornerShape(Dimens.Corner))
-            .background(Brush.horizontalGradient(listOf(s.from, s.to)))
+            .background(Brush.horizontalGradient(listOf(s.colors.from, s.colors.to)))
             .clickable(role = Role.Button, onClick = s.onClick)
             .padding(horizontal = if (narrow) 10.dp else 14.dp),
         verticalAlignment = Alignment.CenterVertically,

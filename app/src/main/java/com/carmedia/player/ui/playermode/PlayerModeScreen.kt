@@ -94,6 +94,7 @@ import com.carmedia.player.ui.components.rememberMediaActions
 import com.carmedia.player.ui.player.NowPlayingViewModel
 import com.carmedia.player.ui.scaffold.MiniPlayerBar
 import com.carmedia.player.ui.theme.CarColors
+import com.carmedia.player.ui.theme.themeBackground
 import com.carmedia.player.ui.theme.Dimens
 
 /**
@@ -140,7 +141,7 @@ fun PlayerModeScreen(
     Column(
         Modifier
             .fillMaxSize()
-            .background(CarColors.Background)
+            .themeBackground()
             .windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout)),
     ) {
         // Header: tabs (or the search field while searching) · search · view style · driving · management.

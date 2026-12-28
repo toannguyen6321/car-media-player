@@ -1,0 +1,64 @@
+{
+  "format": 1,
+  "id": "autumn",
+  "name": "Autumn",
+  "name_vi": "Mùa thu",
+  "author": "Car Media Player",
+  "version": "1.0",
+  "dark": {
+    "colors": {
+      "background": "#16110C",
+      "surface": "#221A13",
+      "surfaceHigh": "#2E2319",
+      "border": "#463526",
+      "primary": "#B85E18",
+      "onPrimary": "#FFFFFF",
+      "active": "#F2A65A",
+      "text": "#F8F1E8",
+      "textSecondary": "#B5A390",
+      "favorite": "#E86A6A",
+      "success": "#8CC77A",
+      "warning": "#F2C15C",
+      "error": "#FF7B6E",
+      "folder": "#F1C14E",
+      "videoFile": "#B18CFF"
+    },
+    "homeTiles": {
+      "allMedia": ["#B85E18", "#7A3A0C"],
+      "video": ["#A83A2A", "#6A2014"],
+      "audio": ["#8C8A2A", "#5A5814"],
+      "favorites": ["#D9892A", "#94560F"],
+      "playlists": ["#8A4A6E", "#5A2A44"],
+      "stats": ["#9C6A3A", "#64401C"]
+    },
+    "heroGradient": ["#3B1F14", "#7A3418", "#C27A28"]
+  },
+  "light": {
+    "colors": {
+      "background": "#FBF4EA",
+      "surface": "#FFFFFF",
+      "surfaceHigh": "#F3E4CF",
+      "border": "#E2CBAE",
+      "primary": "#A14E18",
+      "onPrimary": "#FFFFFF",
+      "active": "#8C4314",
+      "text": "#2A1C10",
+      "textSecondary": "#6B5440",
+      "favorite": "#B83A3A",
+      "success": "#3F7A2E",
+      "warning": "#8F5A00",
+      "error": "#B8322A",
+      "folder": "#F1C14E",
+      "videoFile": "#B18CFF"
+    },
+    "homeTiles": {
+      "allMedia": ["#B85E18", "#7A3A0C"],
+      "video": ["#A83A2A", "#6A2014"],
+      "audio": ["#8C8A2A", "#5A5814"],
+      "favorites": ["#D9892A", "#94560F"],
+      "playlists": ["#8A4A6E", "#5A2A44"],
+      "stats": ["#9C6A3A", "#64401C"]
+    },
+    "heroGradient": ["#3B1F14", "#7A3418", "#C27A28"]
+  }
+}

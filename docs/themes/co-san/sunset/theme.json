@@ -1,0 +1,64 @@
+{
+  "format": 1,
+  "id": "sunset",
+  "name": "Sunset",
+  "name_vi": "Hoàng hôn",
+  "author": "Car Media Player",
+  "version": "1.0",
+  "dark": {
+    "colors": {
+      "background": "#140E12",
+      "surface": "#221820",
+      "surfaceHigh": "#2E2129",
+      "border": "#45323D",
+      "primary": "#E0703A",
+      "onPrimary": "#1A0E08",
+      "active": "#FFAA70",
+      "text": "#F8EEF0",
+      "textSecondary": "#B49FA8",
+      "favorite": "#FF7A94",
+      "success": "#6CC79A",
+      "warning": "#F5C26B",
+      "error": "#FF7B6E",
+      "folder": "#F1C14E",
+      "videoFile": "#B18CFF"
+    },
+    "homeTiles": {
+      "allMedia": ["#E0703A", "#8F3A1C"],
+      "video": ["#C9405A", "#7A2238"],
+      "audio": ["#C9506A", "#7A2840"],
+      "favorites": ["#E89A3A", "#9C5A13"],
+      "playlists": ["#7A4BA8", "#4A2A70"],
+      "stats": ["#B8566E", "#6E2A44"]
+    },
+    "heroGradient": ["#2A1436", "#8E3A59", "#E0703A"]
+  },
+  "light": {
+    "colors": {
+      "background": "#FDF1EA",
+      "surface": "#FFFFFF",
+      "surfaceHigh": "#F6DFD2",
+      "border": "#E5C3B2",
+      "primary": "#B9471A",
+      "onPrimary": "#FFFFFF",
+      "active": "#9C3D16",
+      "text": "#2B1610",
+      "textSecondary": "#6A4A3E",
+      "favorite": "#C8335C",
+      "success": "#23845A",
+      "warning": "#9A5A00",
+      "error": "#C0322A",
+      "folder": "#F1C14E",
+      "videoFile": "#B18CFF"
+    },
+    "homeTiles": {
+      "allMedia": ["#E0703A", "#8F3A1C"],
+      "video": ["#C9405A", "#7A2238"],
+      "audio": ["#C9506A", "#7A2840"],
+      "favorites": ["#E89A3A", "#9C5A13"],
+      "playlists": ["#7A4BA8", "#4A2A70"],
+      "stats": ["#B8566E", "#6E2A44"]
+    },
+    "heroGradient": ["#2A1436", "#8E3A59", "#E0703A"]
+  }
+}

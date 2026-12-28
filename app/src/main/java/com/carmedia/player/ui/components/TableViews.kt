@@ -48,7 +48,7 @@ fun ExtensionBadge(extension: String) {
     val color = when {
         ext == "flac" || ext == "wav" -> CarColors.Success
         ext in audioExt -> CarColors.Active
-        ext in videoExt -> Color(0xFFB18CFF)
+        ext in videoExt -> CarColors.VideoFile
         else -> CarColors.TextSecondary
     }
     Text(
@@ -130,7 +130,7 @@ fun TreeRow(
     onClick: () -> Unit,
     onToggle: () -> Unit,
     detail: String? = null,
-    iconTint: Color = Color(0xFFF1C14E),
+    iconTint: Color = CarColors.Folder,
 ) {
     Row(
         Modifier

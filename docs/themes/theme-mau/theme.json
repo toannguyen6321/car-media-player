@@ -1,0 +1,116 @@
+{
+  "format": 1,
+  "id": "dai-duong",
+  "name": "Ocean",
+  "name_vi": "Đại dương",
+  "author": "Car Media Player",
+  "version": "1.0",
+  "dark": {
+    "colors": {
+      "background": "#0A1420",
+      "surface": "#112131",
+      "surfaceHigh": "#182C40",
+      "border": "#24405A",
+      "primary": "#1C8FB5",
+      "onPrimary": "#FFFFFF",
+      "active": "#6FD3F2",
+      "text": "#EEF7FC",
+      "textSecondary": "#97AFC0",
+      "favorite": "#FF8A9E",
+      "success": "#5FD3A0",
+      "warning": "#FFC857",
+      "error": "#FF7B6E",
+      "folder": "#F1C14E",
+      "videoFile": "#B18CFF"
+    },
+    "homeTiles": {
+      "allMedia": [
+        "#1C8FB5",
+        "#0E5470"
+      ],
+      "video": [
+        "#3A6BD0",
+        "#22408A"
+      ],
+      "audio": [
+        "#1FA39A",
+        "#116660"
+      ],
+      "favorites": [
+        "#E07A8E",
+        "#9C4458"
+      ],
+      "playlists": [
+        "#6A5BD0",
+        "#40368A"
+      ],
+      "stats": [
+        "#2A9FB0",
+        "#176675"
+      ]
+    },
+    "heroGradient": [
+      "#0A2A4A",
+      "#0E5470",
+      "#1FA39A"
+    ],
+    "images": {
+      "hero": "hero.jpg",
+      "background": "background.jpg",
+      "backgroundDim": 0.7
+    }
+  },
+  "light": {
+    "colors": {
+      "background": "#EEF6FA",
+      "surface": "#FFFFFF",
+      "surfaceHigh": "#DCEBF3",
+      "border": "#BBD5E3",
+      "primary": "#0F6E8F",
+      "onPrimary": "#FFFFFF",
+      "active": "#0B5E7A",
+      "text": "#0C1D28",
+      "textSecondary": "#4A6272",
+      "favorite": "#C8335C",
+      "success": "#1E8257",
+      "warning": "#9A5A00",
+      "error": "#C0322A",
+      "folder": "#D9A21E",
+      "videoFile": "#7A4FD0"
+    },
+    "homeTiles": {
+      "allMedia": [
+        "#1C8FB5",
+        "#0E5470"
+      ],
+      "video": [
+        "#3A6BD0",
+        "#22408A"
+      ],
+      "audio": [
+        "#1FA39A",
+        "#116660"
+      ],
+      "favorites": [
+        "#E07A8E",
+        "#9C4458"
+      ],
+      "playlists": [
+        "#6A5BD0",
+        "#40368A"
+      ],
+      "stats": [
+        "#2A9FB0",
+        "#176675"
+      ]
+    },
+    "heroGradient": [
+      "#0A2A4A",
+      "#0E5470",
+      "#1FA39A"
+    ],
+    "images": {
+      "hero": "hero.jpg"
+    }
+  }
+}

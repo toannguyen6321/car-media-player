@@ -1,6 +1,8 @@
 package com.carmedia.player.data.settings
 
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
@@ -42,6 +44,17 @@ class SettingsRepositoryTest {
         assertEquals(FontSize.MEDIUM, s.fontSize)
         assertEquals(AppSettings.BRIGHTNESS_SYSTEM, s.brightness) // A4: follow the device
         assertEquals(null, s.lastRoute)
+    }
+
+    @Test fun themeDefaultsToDarkAndLightUsersKeepLight() = scope.runTest {
+        assertEquals("dark", repo().settings.first().themeId)
+        // An install from before themes (2026-12-28): only the Dark/Light mode is stored.
+        val store = PreferenceDataStoreFactory.create(scope = scope.backgroundScope) { tmp.newFile("old.preferences_pb").also { it.delete() } }
+        store.edit { it[stringPreferencesKey("theme")] = "LIGHT" }
+        val r = SettingsRepository(store)
+        assertEquals("light", r.settings.first().themeId)
+        r.update { it.copy(themeId = "winter") }
+        assertEquals("winter", r.settings.first().themeId)
     }
 
     @Test fun updatePersists() = scope.runTest {

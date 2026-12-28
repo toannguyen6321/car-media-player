@@ -1,0 +1,267 @@
+package com.carmedia.player.data.theme
+
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.luminance
+import com.carmedia.player.ui.theme.CarPalette
+import com.carmedia.player.ui.theme.DarkPalette
+import com.carmedia.player.ui.theme.HomeTiles
+import com.carmedia.player.ui.theme.LightPalette
+import com.carmedia.player.ui.theme.NeutralHeroHills
+import com.carmedia.player.ui.theme.ThemeImages
+import com.carmedia.player.ui.theme.TileColors
+import org.json.JSONArray
+import org.json.JSONException
+import org.json.JSONObject
+import java.io.File
+
+/**
+ * Importable themes (2026-12-28, user decision; format in docs/10-THEME-FORMAT.md). A theme is a
+ * zip holding `theme.json` + optional images. Only `format`, `id` and `name` are required; every
+ * colour left out keeps the built-in value. Unknown keys are ignored so later formats can add
+ * keys without breaking older apps; a higher `format` than [THEME_FORMAT] is refused.
+ */
+const val THEME_FORMAT = 1
+
+/** Theme used when none is chosen or the chosen one is gone: the built-in Dark ([BuiltInThemes]). */
+const val DEFAULT_THEME_ID = "dark"
+
+class ThemeFormatException(val reason: Reason, val detail: String? = null) :
+    Exception(reason.name + (detail?.let { ": $it" } ?: "")) {
+    enum class Reason { NOT_ZIP, NOT_A_THEME, NO_THEME_JSON, BAD_JSON, NEWER_FORMAT, MISSING_FIELD, BAD_ID, BAD_COLOR, BAD_VALUE, BAD_IMAGE, TOO_LARGE, UNSAFE_PATH }
+}
+
+/** One variant (`dark` or `light`) as written in the file; nulls = not set. */
+data class ThemeVariant(
+    val colors: Map<String, Color> = emptyMap(),
+    val homeTiles: Map<String, TileColors> = emptyMap(),
+    val heroGradient: List<Color>? = null,
+    /** Paths inside the theme folder (already checked by [ThemePaths.safe]). */
+    val heroImage: String? = null,
+    val backgroundImage: String? = null,
+    val backgroundDim: Float? = null,
+) {
+    val imagePaths: List<String> get() = listOfNotNull(heroImage, backgroundImage)
+}
+
+data class ThemeSpec(
+    val format: Int,
+    val id: String,
+    val name: String,
+    val nameVi: String? = null,
+    val author: String? = null,
+    val version: String? = null,
+    val dark: ThemeVariant? = null,
+    val light: ThemeVariant? = null,
+) {
+    fun displayName(vietnamese: Boolean): String = if (vietnamese && !nameVi.isNullOrBlank()) nameVi else name
+    val imagePaths: Set<String> get() = (dark?.imagePaths.orEmpty() + light?.imagePaths.orEmpty()).toSet()
+}
+
+object ThemeCodec {
+    const val FILE_NAME = "theme.json"
+
+    val COLOR_KEYS = listOf(
+        "background", "surface", "surfaceHigh", "border", "primary", "onPrimary", "active",
+        "text", "textSecondary", "favorite", "success", "warning", "error", "folder", "videoFile",
+    )
+    val TILE_KEYS = listOf("allMedia", "video", "audio", "favorites", "playlists", "stats")
+    val IMAGE_EXTENSIONS = setOf("png", "jpg", "jpeg", "webp")
+    const val MAX_BACKGROUND_DIM = 0.9f
+    private val ID = Regex("[a-z0-9-]{3,40}")
+    private const val MAX_TEXT = 60
+
+    /** Parses and fully validates `theme.json`; throws [ThemeFormatException] on any error. */
+    fun parse(json: String): ThemeSpec {
+        val root = try {
+            JSONObject(json.removePrefix("\uFEFF"))
+        } catch (e: JSONException) {
+            throw ThemeFormatException(ThemeFormatException.Reason.BAD_JSON, e.message)
+        }
+        if (!root.has("format")) missing("format")
+        val format = (root.opt("format") as? Number)?.toInt()
+            ?: throw ThemeFormatException(ThemeFormatException.Reason.BAD_VALUE, "format")
+        if (format > THEME_FORMAT) throw ThemeFormatException(ThemeFormatException.Reason.NEWER_FORMAT, format.toString())
+        if (format < 1) throw ThemeFormatException(ThemeFormatException.Reason.BAD_VALUE, "format")
+        val id = text(root, "id") ?: missing("id")
+        if (!ID.matches(id) || id == BuiltInThemes.LEGACY_DEFAULT_ID) throw ThemeFormatException(ThemeFormatException.Reason.BAD_ID, id)
+        val name = text(root, "name") ?: missing("name")
+        val dark = root.optJSONObject("dark")?.let { variant(it, "dark") }
+        val light = root.optJSONObject("light")?.let { variant(it, "light") }
+        if (dark == null && light == null) missing("dark / light")
+        return ThemeSpec(
+            format = format,
+            id = id,
+            name = name,
+            nameVi = text(root, "name_vi"),
+            author = text(root, "author"),
+            version = text(root, "version"),
+            dark = dark,
+            light = light,
+        )
+    }
+
+    private fun variant(o: JSONObject, where: String): ThemeVariant {
+        val colors = o.optJSONObject("colors")?.let { c ->
+            COLOR_KEYS.filter { c.has(it) }.associateWith { key -> color(c.opt(key), "$where.colors.$key") }
+        }.orEmpty()
+        val tiles = o.optJSONObject("homeTiles")?.let { t ->
+            TILE_KEYS.filter { t.has(it) }.associateWith { key ->
+                val at = "$where.homeTiles.$key"
+                val list = colorList(t.opt(key), at, 1..2)
+                TileColors(list.first(), list.last())
+            }
+        }.orEmpty()
+        val gradient = if (o.has("heroGradient")) colorList(o.opt("heroGradient"), "$where.heroGradient", 2..5) else null
+        val images = o.optJSONObject("images")
+        fun image(key: String): String? {
+            if (images == null || !images.has(key) || images.isNull(key)) return null
+            val raw = images.opt(key) as? String ?: throw ThemeFormatException(ThemeFormatException.Reason.BAD_IMAGE, "$where.images.$key")
+            val path = ThemePaths.safe(raw) ?: throw ThemeFormatException(ThemeFormatException.Reason.UNSAFE_PATH, raw)
+            if (path.substringAfterLast('.', "").lowercase() !in IMAGE_EXTENSIONS) {
+                throw ThemeFormatException(ThemeFormatException.Reason.BAD_IMAGE, raw)
+            }
+            return path
+        }
+        val dim = if (images != null && images.has("backgroundDim")) {
+            val v = (images.opt("backgroundDim") as? Number)?.toFloat()
+            if (v == null || v.isNaN() || v < 0f || v > MAX_BACKGROUND_DIM) {
+                throw ThemeFormatException(ThemeFormatException.Reason.BAD_VALUE, "$where.images.backgroundDim")
+            }
+            v
+        } else null
+        return ThemeVariant(colors, tiles, gradient, image("hero"), image("background"), dim)
+    }
+
+    private fun colorList(v: Any?, at: String, sizes: IntRange): List<Color> {
+        val arr = v as? JSONArray ?: throw ThemeFormatException(ThemeFormatException.Reason.BAD_COLOR, at)
+        if (arr.length() !in sizes) throw ThemeFormatException(ThemeFormatException.Reason.BAD_COLOR, at)
+        return (0 until arr.length()).map { color(arr.opt(it), at) }
+    }
+
+    private fun color(v: Any?, at: String): Color =
+        (v as? String)?.let(::parseColor) ?: throw ThemeFormatException(ThemeFormatException.Reason.BAD_COLOR, "$at = $v")
+
+    /** `#RRGGBB` or `#AARRGGBB`, any case; null when invalid. */
+    fun parseColor(s: String): Color? {
+        val hex = s.trim()
+        if (!hex.startsWith("#") || (hex.length != 7 && hex.length != 9)) return null
+        val value = hex.substring(1).toLongOrNull(16) ?: return null
+        return Color(if (hex.length == 7) 0xFF000000L or value else value)
+    }
+
+    private fun text(o: JSONObject, key: String): String? =
+        (o.opt(key) as? String)?.trim()?.takeIf { it.isNotEmpty() }?.take(MAX_TEXT)
+
+    private fun missing(key: String): Nothing = throw ThemeFormatException(ThemeFormatException.Reason.MISSING_FIELD, key)
+}
+
+/** Paths inside a theme zip: relative, `/`-separated, never leaving the theme folder. */
+object ThemePaths {
+    fun safe(raw: String): String? {
+        val p = raw.replace('\\', '/').removePrefix("./")
+        if (p.isEmpty() || p.startsWith("/") || p.contains(':') || p.contains('\u0000')) return null
+        val parts = p.split('/').filter { it.isNotEmpty() && it != "." }
+        if (parts.isEmpty() || parts.any { it == ".." }) return null
+        return parts.joinToString("/")
+    }
+}
+
+object ThemeResolver {
+    /**
+     * The variant shown for [light]: the matching one if the theme has it, else the only one
+     * (a theme with just `dark` is used in Light mode too). The second value = it is the `light` variant.
+     */
+    fun variant(spec: ThemeSpec, light: Boolean): Pair<ThemeVariant, Boolean> = when {
+        light && spec.light != null -> spec.light to true
+        !light && spec.dark != null -> spec.dark to false
+        spec.dark != null -> spec.dark to false
+        else -> spec.light!! to true
+    }
+
+    fun palette(spec: ThemeSpec, light: Boolean): CarPalette {
+        val (v, isLightVariant) = variant(spec, light)
+        return palette(v, if (isLightVariant) LightPalette else DarkPalette)
+    }
+
+    fun palette(v: ThemeVariant, base: CarPalette): CarPalette {
+        val c = v.colors
+        val t = v.homeTiles
+        val bt = base.homeTiles
+        val background = c["background"] ?: base.background
+        return base.copy(
+            // Status-bar icons / Material defaults follow what the colours are, not the key name.
+            isLight = background.compositeOver(Color.Black).luminance() > 0.5f,
+            background = background,
+            surface = c["surface"] ?: base.surface,
+            surfaceHigh = c["surfaceHigh"] ?: base.surfaceHigh,
+            border = c["border"] ?: base.border,
+            primary = c["primary"] ?: base.primary,
+            onPrimary = c["onPrimary"] ?: base.onPrimary,
+            active = c["active"] ?: base.active,
+            text = c["text"] ?: base.text,
+            textSecondary = c["textSecondary"] ?: base.textSecondary,
+            favorite = c["favorite"] ?: base.favorite,
+            success = c["success"] ?: base.success,
+            warning = c["warning"] ?: base.warning,
+            error = c["error"] ?: base.error,
+            folder = c["folder"] ?: base.folder,
+            videoFile = c["videoFile"] ?: base.videoFile,
+            homeTiles = HomeTiles(
+                allMedia = t["allMedia"] ?: bt.allMedia,
+                video = t["video"] ?: bt.video,
+                audio = t["audio"] ?: bt.audio,
+                favorites = t["favorites"] ?: bt.favorites,
+                playlists = t["playlists"] ?: bt.playlists,
+                stats = t["stats"] ?: bt.stats,
+            ),
+            heroGradient = v.heroGradient ?: base.heroGradient,
+            heroHills = if (v.heroGradient != null) NeutralHeroHills else base.heroHills,
+        )
+    }
+
+    fun images(spec: ThemeSpec, light: Boolean, dir: File): ThemeImages {
+        val (v, _) = variant(spec, light)
+        return ThemeImages(
+            // A missing file falls back to the gradient / plain background instead of an empty box.
+            hero = v.heroImage?.let { File(dir, it) }?.takeIf { it.isFile },
+            background = v.backgroundImage?.let { File(dir, it) }?.takeIf { it.isFile },
+            backgroundDim = v.backgroundDim ?: ThemeImages.DEFAULT_BACKGROUND_DIM,
+        )
+    }
+}
+
+/** A colour pair below the readability target (user decision: warn, still allow the import). */
+data class ContrastIssue(val variant: String, val foreground: String, val background: String, val ratio: Double, val minimum: Double)
+
+object ThemeContrast {
+    /** WCAG contrast ratio, 1..21. Translucent colours are composited (fg over bg, bg over black). */
+    fun ratio(foreground: Color, background: Color): Double {
+        val bg = background.compositeOver(Color.Black)
+        val fg = foreground.compositeOver(bg)
+        val a = fg.luminance() + 0.05
+        val b = bg.luminance() + 0.05
+        return maxOf(a, b) / minOf(a, b)
+    }
+
+    /**
+     * Body text 4.5:1; the selected-item colours (onPrimary on primary, active on surface) 3:1 like
+     * WCAG's large text / UI parts — the built-in Dark primary is 3.8:1 with white.
+     */
+    fun check(p: CarPalette, variant: String): List<ContrastIssue> = listOfNotNull(
+        issue(variant, "text", p.text, "background", p.background, 4.5),
+        issue(variant, "text", p.text, "surface", p.surface, 4.5),
+        issue(variant, "textSecondary", p.textSecondary, "surface", p.surface, 4.5),
+        issue(variant, "onPrimary", p.onPrimary, "primary", p.primary, 3.0),
+        issue(variant, "active", p.active, "surface", p.surface, 3.0),
+    )
+
+    fun check(spec: ThemeSpec): List<ContrastIssue> =
+        spec.dark?.let { check(ThemeResolver.palette(it, DarkPalette), "dark") }.orEmpty() +
+            spec.light?.let { check(ThemeResolver.palette(it, LightPalette), "light") }.orEmpty()
+
+    private fun issue(variant: String, fgName: String, fg: Color, bgName: String, bg: Color, min: Double): ContrastIssue? {
+        val r = ratio(fg, bg)
+        return if (r + 1e-9 < min) ContrastIssue(variant, fgName, bgName, r, min) else null
+    }
+}
