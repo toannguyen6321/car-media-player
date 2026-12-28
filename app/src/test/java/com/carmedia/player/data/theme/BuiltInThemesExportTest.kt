@@ -10,7 +10,7 @@ import java.io.File
  * 2026-12-29), so a user can edit one and import it back as an override. This test fails when
  * the docs drift from [BuiltInThemes]; regenerate with
  * `CMP_EXPORT_THEMES=1 gradlew testDebugUnitTest --tests "*BuiltInThemesExportTest"`, then
- * re-zip (`docs/themes/co-san/<id>.zip`).
+ * re-zip (`docs/themes/co-san/<id>.zip`) and rebuild the guide (`python tools/theme-guide/gen_guide.py`).
  */
 class BuiltInThemesExportTest {
     private val dir = File("../docs/themes/co-san")
