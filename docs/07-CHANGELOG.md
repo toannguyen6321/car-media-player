@@ -1,4 +1,8 @@
 # Changelog
+## 2026-12-28 — Menu Sắp xếp: chữ luôn trên một dòng (1.0.10)
+- **Sửa: trên màn xe, chữ trong menu Sắp xếp bị xuống dòng và bị che** (góp ý người dùng). Mỗi lựa chọn (icon + chữ) giờ luôn nằm trên một dòng, và mọi dòng rộng bằng lựa chọn dài nhất (đo theo cỡ chữ đang dùng, gồm cả cỡ chữ trong Cài đặt và của thiết bị). Trước đây menu bị giới hạn rộng tối đa 280dp nên chữ dài bị ngắt dòng. Áp dụng cho mọi menu dùng `MenuButton`.
+- Phiên bản `1.0.10` (versionCode 18). APK release: `release/CarMediaPlayer-1.0.10.apk` (cùng khóa ký, cài đè được).
+- Test: emulator 1920×1080 (bản debug): cỡ chữ mặc định và cỡ chữ lớn nhất (app "Lớn" + cỡ chữ hệ thống 1.3), cả 7 lựa chọn đều trên một dòng, không bị che, ✓ không đè chữ. Chưa thử trên xe, chưa thử màn 1024×600.
 ## 2026-12-26 (3) — Màn Danh sách: icon sắp xếp có mũi tên tăng/giảm (1.0.9)
 - **Icon Sắp xếp rõ hơn** (góp ý người dùng: icon đồng hồ không cho biết là "ngày thêm", và không thấy chiều tăng/giảm). Mỗi icon giờ gồm thứ được sắp xếp + mũi tên **↓ (giảm dần)** hoặc **↑ (tăng dần)** cao bằng icon, cách icon một khoảng nhỏ (`SortIcons`): ngày thêm = **lịch** ↓ (mới → cũ) / ↑ (cũ → mới), lượt nghe = **tai nghe** ↓, nghe gần đây = **lịch sử** ↓, thời lượng = **đồng hồ bấm giờ** ↑ (ngắn → dài) / ↓ (dài → ngắn); A → Z giữ nguyên.
 - **Thêm kiểu "Thời lượng: dài → ngắn"** (yêu cầu người dùng; bài chưa đọc được thời lượng xếp cuối). Nút Sắp xếp trên hàng tiêu đề to hơn (32dp, trước 26dp).

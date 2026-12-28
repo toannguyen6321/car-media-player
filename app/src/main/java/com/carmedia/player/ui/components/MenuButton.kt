@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.MoreVert
@@ -24,6 +25,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.carmedia.player.R
@@ -53,20 +56,30 @@ fun MenuButton(items: List<MenuItem>, modifier: Modifier = Modifier, icon: Image
     Box(modifier) {
         CarIconButton(icon, description ?: stringResource(R.string.cd_more), { open = true }, size = 48.dp, iconSize = iconSize)
         DropdownMenu(expanded = open, onDismissRequest = { open = false }, containerColor = CarColors.SurfaceHigh) {
-            CompositionLocalProvider(LocalDensity provides density) { items.forEach { item ->
+            CompositionLocalProvider(LocalDensity provides density) {
+                // One width for every row, from the widest label, so a label never wraps
+                // (2026-12-28, car screen cut the Sort labels). DropdownMenuItem caps rows at 280dp;
+                // an explicit width overrides that cap.
+                val style = textStyle ?: MaterialTheme.typography.bodyLarge
+                val checkSize = if (compact) 18.dp else 24.dp
+                val measurer = rememberTextMeasurer()
+                val labelPx = items.maxOf { measurer.measure(it.label, style, softWrap = false, maxLines = 1).size.width }
+                // Row: 12 padding + 24 icon + 12 gap + label + 12 gap + ✓ + 12 padding (+ 4 rounding slack).
+                val rowWidth = with(density) { labelPx.toDp() } + 12.dp + 24.dp + 12.dp + 12.dp + checkSize + 12.dp + 4.dp
+                items.forEach { item ->
                 val color = when {
                     item.destructive -> CarColors.Error
                     item.selected -> CarColors.Active
                     else -> CarColors.Text
                 }
                 DropdownMenuItem(
-                    text = { Text(item.label, style = textStyle ?: MaterialTheme.typography.bodyLarge, color = color) },
+                    text = { Text(item.label, style = style, color = color, maxLines = 1, softWrap = false, overflow = TextOverflow.Clip) },
                     leadingIcon = { Icon(item.icon, null, tint = color) },
-                    trailingIcon = if (item.selected) ({ Icon(Icons.Outlined.Check, null, tint = color, modifier = Modifier.size(if (compact) 18.dp else 24.dp)) }) else null,
+                    trailingIcon = if (item.selected) ({ Icon(Icons.Outlined.Check, null, tint = color, modifier = Modifier.size(checkSize)) }) else null,
                     onClick = { open = false; item.onClick() },
                     enabled = item.enabled,
                     // DropdownMenuItem has its own 48dp minimum: a fixed height is needed to go below it.
-                    modifier = (if (compact) Modifier.height(40.dp) else Modifier.heightIn(min = Dimens.TouchMin)).alpha(if (item.enabled) 1f else 0.4f),
+                    modifier = (if (compact) Modifier.height(40.dp) else Modifier.heightIn(min = Dimens.TouchMin)).width(rowWidth).alpha(if (item.enabled) 1f else 0.4f),
                 )
             } }
         }
