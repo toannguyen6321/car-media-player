@@ -51,6 +51,7 @@ import com.carmedia.player.data.storage.SourceKind
 import com.carmedia.player.data.storage.StorageSource
 import com.carmedia.player.ui.components.CarIconButton
 import com.carmedia.player.ui.theme.CarColors
+import com.carmedia.player.ui.theme.itemBackground
 import com.carmedia.player.ui.theme.Dimens
 import kotlinx.coroutines.delay
 import java.time.LocalDateTime
@@ -73,34 +74,42 @@ fun TopBar(
         modifier = modifier
             .fillMaxWidth()
             .height(Dimens.TopBarHeight)
-            .padding(horizontal = Dimens.GutterLarge),
+            // Plates reach 12dp past their content, so the logo and clock keep the 24dp gutter.
+            .padding(horizontal = Dimens.GutterLarge - PlatePadding),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        AppLogo()
-        if (!compact) {
-            Spacer(Modifier.width(16.dp))
-            Column {
-                Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleLarge, color = CarColors.Text)
-                Text(
-                    stringResource(R.string.version_format, BuildConfig.VERSION_NAME),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = CarColors.TextSecondary,
-                )
+        Row(Modifier.itemBackground(PlateShape).padding(horizontal = PlatePadding, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            AppLogo()
+            if (!compact) {
+                Spacer(Modifier.width(16.dp))
+                Column {
+                    Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleLarge, color = CarColors.Text)
+                    Text(
+                        stringResource(R.string.version_format, BuildConfig.VERSION_NAME),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = CarColors.TextSecondary,
+                    )
+                }
             }
         }
         Spacer(Modifier.weight(1f))
         SourceChips(sources, selectedSource, scanning, onSource)
         Spacer(Modifier.width(16.dp))
-        // Back to the player list (player mode, 2026-12-11).
-        CarIconButton(Icons.Outlined.PlayCircle, stringResource(R.string.pm_open_player), onPlayerMode, iconSize = 34.dp)
-        // P05-02: one tap into Driving Mode (manual, D2).
-        CarIconButton(Icons.Outlined.DirectionsCar, stringResource(R.string.driving_enter), onDriving, iconSize = 34.dp)
-        CarIconButton(Icons.Outlined.Search, stringResource(R.string.top_search), onSearch, iconSize = 34.dp)
-        CarIconButton(Icons.Outlined.Settings, stringResource(R.string.top_settings), onSettings, iconSize = 34.dp)
-        Spacer(Modifier.width(16.dp))
-        Clock()
+        Row(Modifier.itemBackground(PlateShape).padding(end = PlatePadding, top = 2.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+            // Back to the player list (player mode, 2026-12-11).
+            CarIconButton(Icons.Outlined.PlayCircle, stringResource(R.string.pm_open_player), onPlayerMode, iconSize = 34.dp)
+            // P05-02: one tap into Driving Mode (manual, D2).
+            CarIconButton(Icons.Outlined.DirectionsCar, stringResource(R.string.driving_enter), onDriving, iconSize = 34.dp)
+            CarIconButton(Icons.Outlined.Search, stringResource(R.string.top_search), onSearch, iconSize = 34.dp)
+            CarIconButton(Icons.Outlined.Settings, stringResource(R.string.top_settings), onSettings, iconSize = 34.dp)
+            Spacer(Modifier.width(16.dp))
+            Clock()
+        }
     }
 }
+
+private val PlatePadding = 12.dp
+private val PlateShape = RoundedCornerShape(Dimens.CornerSmall)
 
 @Composable
 fun AppLogo(modifier: Modifier = Modifier) {
@@ -124,7 +133,8 @@ private fun SourceChips(sources: List<StorageSource>, selected: Long?, scanning:
     val shown = sources.filter { it.available }
     Surface(
         shape = RoundedCornerShape(28.dp),
-        color = CarColors.Surface,
+        color = CarColors.Panel,
+        contentColor = CarColors.Text,
         border = BorderStroke(1.dp, CarColors.Border),
     ) {
         Row(

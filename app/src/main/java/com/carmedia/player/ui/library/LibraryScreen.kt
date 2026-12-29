@@ -176,7 +176,7 @@ private fun Tabs(ui: LibraryUi, vm: LibraryViewModel) {
                     .weight(1f)
                     .height(Dimens.TouchMin)
                     .clip(shape)
-                    .background(if (selected) CarColors.Primary else CarColors.SurfaceHigh)
+                    .background(if (selected) CarColors.Primary else CarColors.Control)
                     .border(1.dp, if (selected) CarColors.Primary else CarColors.Border, shape)
                     .clickable(role = Role.Tab) { vm.selectTab(tab) },
                 verticalAlignment = Alignment.CenterVertically,

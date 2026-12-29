@@ -117,7 +117,7 @@ private fun SectionItem(section: SettingsSection, selected: Boolean, onClick: ()
             .fillMaxWidth()
             .height(Dimens.TouchMin)
             .clip(RoundedCornerShape(Dimens.CornerSmall))
-            .background(if (selected) CarColors.Primary else CarColors.Surface)
+            .background(if (selected) CarColors.Primary else androidx.compose.ui.graphics.Color.Transparent)
             .clickable(role = Role.Tab, onClick = onClick)
             .padding(horizontal = 20.dp),
         verticalAlignment = Alignment.CenterVertically,

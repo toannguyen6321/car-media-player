@@ -301,7 +301,7 @@ private fun ThemeRow(
             .fillMaxWidth()
             .heightIn(min = 72.dp)
             .clip(shape)
-            .background(CarColors.SurfaceHigh)
+            .background(CarColors.Control)
             .border(if (selected) 2.dp else 1.dp, if (selected) CarColors.Active else CarColors.Border, shape)
             .padding(horizontal = 14.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,

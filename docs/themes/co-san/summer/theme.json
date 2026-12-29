@@ -1,13 +1,21 @@
 {
-  "format": 1,
+  "format": 2,
   "id": "summer",
   "name": "Summer",
   "name_vi": "Mùa hè",
   "author": "Car Media Player",
   "version": "1.0",
   "dark": {
+    "background": {
+      "color": "#0C1519"
+    },
+    "surfaces": {
+      "item": { "color": "#142229", "opacity": 0.00 },
+      "panel": { "color": "#142229", "opacity": 1.00 },
+      "bar": { "color": "#142229", "opacity": 1.00 },
+      "control": { "color": "#1C2E36", "opacity": 1.00 }
+    },
     "colors": {
-      "background": "#0C1519",
       "surface": "#142229",
       "surfaceHigh": "#1C2E36",
       "border": "#2A424D",
@@ -34,8 +42,16 @@
     "heroGradient": ["#0B4F6C", "#0E7E9B", "#E0A030"]
   },
   "light": {
+    "background": {
+      "color": "#EEF8FB"
+    },
+    "surfaces": {
+      "item": { "color": "#FFFFFF", "opacity": 0.00 },
+      "panel": { "color": "#FFFFFF", "opacity": 1.00 },
+      "bar": { "color": "#FFFFFF", "opacity": 1.00 },
+      "control": { "color": "#DDF0F5", "opacity": 1.00 }
+    },
     "colors": {
-      "background": "#EEF8FB",
       "surface": "#FFFFFF",
       "surfaceHigh": "#DDF0F5",
       "border": "#BCDCE5",

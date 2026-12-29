@@ -1,13 +1,21 @@
 {
-  "format": 1,
+  "format": 2,
   "id": "autumn",
   "name": "Autumn",
   "name_vi": "Mùa thu",
   "author": "Car Media Player",
   "version": "1.0",
   "dark": {
+    "background": {
+      "color": "#16110C"
+    },
+    "surfaces": {
+      "item": { "color": "#221A13", "opacity": 0.00 },
+      "panel": { "color": "#221A13", "opacity": 1.00 },
+      "bar": { "color": "#221A13", "opacity": 1.00 },
+      "control": { "color": "#2E2319", "opacity": 1.00 }
+    },
     "colors": {
-      "background": "#16110C",
       "surface": "#221A13",
       "surfaceHigh": "#2E2319",
       "border": "#463526",
@@ -34,8 +42,16 @@
     "heroGradient": ["#3B1F14", "#7A3418", "#C27A28"]
   },
   "light": {
+    "background": {
+      "color": "#FBF4EA"
+    },
+    "surfaces": {
+      "item": { "color": "#FFFFFF", "opacity": 0.00 },
+      "panel": { "color": "#FFFFFF", "opacity": 1.00 },
+      "bar": { "color": "#FFFFFF", "opacity": 1.00 },
+      "control": { "color": "#F3E4CF", "opacity": 1.00 }
+    },
     "colors": {
-      "background": "#FBF4EA",
       "surface": "#FFFFFF",
       "surfaceHigh": "#F3E4CF",
       "border": "#E2CBAE",

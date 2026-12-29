@@ -1,13 +1,21 @@
 {
-  "format": 1,
+  "format": 2,
   "id": "winter",
   "name": "Winter",
   "name_vi": "Mùa đông",
   "author": "Car Media Player",
   "version": "1.0",
   "dark": {
+    "background": {
+      "color": "#0E1318"
+    },
+    "surfaces": {
+      "item": { "color": "#172029", "opacity": 0.00 },
+      "panel": { "color": "#172029", "opacity": 1.00 },
+      "bar": { "color": "#172029", "opacity": 1.00 },
+      "control": { "color": "#202B36", "opacity": 1.00 }
+    },
     "colors": {
-      "background": "#0E1318",
       "surface": "#172029",
       "surfaceHigh": "#202B36",
       "border": "#2F3D4B",
@@ -34,8 +42,16 @@
     "heroGradient": ["#1B2A41", "#3E5C76", "#7FA3C2"]
   },
   "light": {
+    "background": {
+      "color": "#F2F6FA"
+    },
+    "surfaces": {
+      "item": { "color": "#FFFFFF", "opacity": 0.00 },
+      "panel": { "color": "#FFFFFF", "opacity": 1.00 },
+      "bar": { "color": "#FFFFFF", "opacity": 1.00 },
+      "control": { "color": "#E3EBF3", "opacity": 1.00 }
+    },
     "colors": {
-      "background": "#F2F6FA",
       "surface": "#FFFFFF",
       "surfaceHigh": "#E3EBF3",
       "border": "#C9D6E3",

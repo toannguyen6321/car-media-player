@@ -94,6 +94,7 @@ import com.carmedia.player.ui.components.rememberMediaActions
 import com.carmedia.player.ui.player.NowPlayingViewModel
 import com.carmedia.player.ui.scaffold.MiniPlayerBar
 import com.carmedia.player.ui.theme.CarColors
+import com.carmedia.player.ui.theme.itemBackground
 import com.carmedia.player.ui.theme.themeBackground
 import com.carmedia.player.ui.theme.Dimens
 
@@ -161,7 +162,6 @@ fun PlayerModeScreen(
                 SearchScope(ui.tab.icon, scopeLabel)
                 Spacer(Modifier.width(8.dp))
                 SearchField(ui.query, vm::setQuery, stringResource(R.string.pm_search_in, scopeLabel), Modifier.weight(1f), autoOpen = ui.query.isEmpty())
-                CarIconButton(Icons.Outlined.Close, stringResource(R.string.pm_search_close), { vm.setQuery(""); searching = false })
             } else {
                 Row(
                     Modifier.weight(1f).horizontalScroll(rememberScrollState()),
@@ -176,31 +176,37 @@ fun PlayerModeScreen(
                         )
                     }
                 }
-                CarIconButton(Icons.Outlined.Search, stringResource(R.string.pm_search), { searching = true }, iconSize = 32.dp)
             }
-            Spacer(Modifier.width(4.dp))
-            // 2026-12-26 (user request): order of the song list. Favorites / Playlists keep their own.
-            if (PlayerListSorter.appliesTo(ui.tab)) {
+            Spacer(Modifier.width(8.dp))
+            Row(Modifier.itemBackground(RoundedCornerShape(Dimens.CornerSmall)).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (searchOpen) {
+                    CarIconButton(Icons.Outlined.Close, stringResource(R.string.pm_search_close), { vm.setQuery(""); searching = false })
+                } else {
+                    CarIconButton(Icons.Outlined.Search, stringResource(R.string.pm_search), { searching = true }, iconSize = 32.dp)
+                }
+                // 2026-12-26 (user request): order of the song list. Favorites / Playlists keep their own.
+                if (PlayerListSorter.appliesTo(ui.tab)) {
+                    MenuButton(
+                        PlayerListSort.entries.map { o ->
+                            MenuItem(stringResource(o.label), o.icon, selected = o == ui.sort, onClick = { vm.setSort(o) })
+                        },
+                        icon = ui.sort.icon,
+                        description = stringResource(R.string.pm_sort),
+                        iconSize = 32.dp,
+                        // Same text size as the tab buttons (user feedback 2026-12-26).
+                        textStyle = MaterialTheme.typography.labelMedium,
+                        compact = true,
+                    )
+                }
                 MenuButton(
-                    PlayerListSort.entries.map { o ->
-                        MenuItem(stringResource(o.label), o.icon, selected = o == ui.sort, onClick = { vm.setSort(o) })
+                    PlayerListStyle.entries.map { st ->
+                        MenuItem(stringResource(st.label), st.icon, selected = st == ui.style, onClick = { vm.setStyle(st) })
                     },
-                    icon = ui.sort.icon,
-                    description = stringResource(R.string.pm_sort),
-                    iconSize = 32.dp,
-                    // Same text size as the tab buttons (user feedback 2026-12-26).
-                    textStyle = MaterialTheme.typography.labelMedium,
-                    compact = true,
+                    icon = ui.style.icon,
                 )
+                CarIconButton(Icons.Outlined.DirectionsCar, stringResource(R.string.driving_enter), onDriving, iconSize = 34.dp)
+                CarIconButton(Icons.Outlined.Apps, stringResource(R.string.pm_manage), onManage, iconSize = 34.dp)
             }
-            MenuButton(
-                PlayerListStyle.entries.map { st ->
-                    MenuItem(stringResource(st.label), st.icon, selected = st == ui.style, onClick = { vm.setStyle(st) })
-                },
-                icon = ui.style.icon,
-            )
-            CarIconButton(Icons.Outlined.DirectionsCar, stringResource(R.string.driving_enter), onDriving, iconSize = 34.dp)
-            CarIconButton(Icons.Outlined.Apps, stringResource(R.string.pm_manage), onManage, iconSize = 34.dp)
         }
 
         // Breadcrumb inside a folder / playlist.
@@ -211,7 +217,7 @@ fun PlayerModeScreen(
             Row(
                 Modifier
                     .padding(horizontal = Dimens.GutterLarge)
-                    .clip(RoundedCornerShape(Dimens.CornerSmall))
+                    .itemBackground(RoundedCornerShape(Dimens.CornerSmall))
                     .clickable { vm.up() }
                     .heightIn(min = Dimens.TouchMin)
                     .padding(horizontal = 8.dp),
@@ -282,7 +288,7 @@ private fun SearchScope(icon: ImageVector, label: String) {
             .heightIn(min = Dimens.TouchMin)
             .widthIn(max = 320.dp)
             .clip(RoundedCornerShape(Dimens.CornerSmall))
-            .background(CarColors.Surface)
+            .background(CarColors.Panel)
             .padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -365,7 +371,7 @@ private fun <T> PickList(
                     .fillMaxWidth()
                     .heightIn(min = 72.dp)
                     .clip(RoundedCornerShape(Dimens.CornerSmall))
-                    .background(CarColors.Surface)
+                    .background(CarColors.Panel)
                     .clickable { onClick(item) }
                     .padding(horizontal = 20.dp),
                 verticalAlignment = Alignment.CenterVertically,

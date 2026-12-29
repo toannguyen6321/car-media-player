@@ -1,4 +1,4 @@
-# 10 — Định dạng file theme (format 1)
+# 10 — Định dạng file theme (format 2)
 
 Theme đổi màu và ảnh nền của app mà không cần cài lại app (CAR-13, quyết định người dùng 2026-12-28). Theme được làm bằng công cụ bên ngoài (trình soạn JSON, phần mềm ảnh), nén thành file **.zip** rồi nhập vào app tại **Cài đặt › Hiển thị › Theme › Nhập theme…**. App không có công cụ tạo theme.
 
@@ -28,20 +28,20 @@ Tạo zip trên Windows: chọn `theme.json` + các ảnh → chuột phải ›
 
 ```json
 {
-  "format": 1,
+  "format": 2,
   "id": "xanh-bien",
   "name": "Ocean Blue",
   "name_vi": "Xanh biển",
   "author": "Toàn",
   "version": "1.0",
-  "dark":  { "colors": { … }, "homeTiles": { … }, "heroGradient": [ … ], "images": { … } },
+  "dark":  { "background": { … }, "surfaces": { … }, "colors": { … }, "homeTiles": { … }, "heroGradient": [ … ], "images": { … } },
   "light": { "…": "cùng cấu trúc như dark" }
 }
 ```
 
 | Khoá | Bắt buộc | Ý nghĩa |
 |---|---|---|
-| `format` | có | Số nguyên, hiện là `1`. Lớn hơn mức app hiểu thì app từ chối và báo cần cập nhật app. |
+| `format` | có | Số nguyên, hiện là `2`. File `1` cũ vẫn nhập được (xem [Theme cũ](#theme-cũ-format-1)). Lớn hơn mức app hiểu thì app từ chối và báo cần cập nhật app. |
 | `id` | có | Định danh: chữ thường `a–z`, số, dấu `-`, dài 3–40 ký tự, khác `default`. Trùng `id` theme có sẵn (`dark`, `light`, `sunrise`, `sunset`, `spring`, `summer`, `autumn`, `winter`) = **ghi đè** theme có sẵn đó (xem trên); trùng `id` theme đã nhập = **thay thế** (cập nhật) theme đó. Muốn có theme riêng bên cạnh theme có sẵn thì đặt `id` mới. |
 | `name` | có | Tên hiển thị (tối đa 60 ký tự). |
 | `name_vi` | không | Tên khi app ở tiếng Việt. |
@@ -51,13 +51,51 @@ Tạo zip trên Windows: chọn `theme.json` + các ảnh → chuột phải ›
 **Mọi mục trong biến thể đều tuỳ chọn**: thiếu mục nào thì lấy giá trị của theme có sẵn **Tối** (cho biến thể `dark`) hoặc **Sáng** (cho biến thể `light`), xem cột "Mặc định" bên dưới. Theme nhỏ nhất:
 
 ```json
-{ "format": 1, "id": "vang", "name": "Gold", "dark": { "colors": { "primary": "#E0B030" } } }
+{ "format": 2, "id": "vang", "name": "Gold", "dark": { "colors": { "primary": "#E0B030" } } }
 ```
 
 Khoá lạ bị bỏ qua (để định dạng sau thêm mục mới không làm hỏng bản app cũ).
 
 ### Mã màu
 `"#RRGGBB"` hoặc `"#AARRGGBB"` (AA = độ mờ, `FF` = đặc), không phân biệt hoa thường. Ví dụ `"#397FF0"`, `"#80000000"` (đen mờ 50%).
+
+### `background` — nền màn hình
+
+```json
+"dark": {
+  "background": { "color": "#1A2025", "image": "background.webp", "imageOpacity": 1.0 },
+  "surfaces": {
+    "item":    { "color": "#252D32", "opacity": 0.80 },
+    "panel":   { "color": "#252D32", "opacity": 0.85 },
+    "bar":     { "color": "#252D32", "opacity": 0.88 },
+    "control": { "color": "#343B43", "opacity": 0.90 }
+  }
+}
+```
+
+| Khoá trong `background` | Ý nghĩa | Khi bỏ trống |
+|---|---|---|
+| `color` | Màu nền màn hình và thanh hệ thống | Màu nền của theme Tối/Sáng |
+| `gradient` | 2–5 màu, từ trên xuống dưới, vẽ trên `color` | Không có |
+| `image` | Ảnh nền màn **Danh sách** và các màn **Quản lý**, cắt cho vừa màn hình, nên dùng 1920×1080. **Không** dùng ở màn Phát, Lái xe, màn hình chờ. | Không có |
+| `imageOpacity` | Độ rõ của ảnh, `0`–`1`. `1` = ảnh hiện nguyên, nhỏ hơn thì màu nền lộ ra | `1` |
+
+Thứ tự vẽ: `color` → `gradient` → `image`. App **không phủ gì lên ảnh**; chữ đọc được nhờ `surfaces`. `background.color` được ưu tiên hơn `colors.background`.
+
+### `surfaces` — nền của các lớp phía trên
+
+| Khoá trong `surfaces` | Dùng cho | Theme có ảnh nền | Theme chỉ có màu |
+|---|---|---|---|
+| `item` | Mọi thứ nằm **trực tiếp trên nền**: thẻ/dòng bài hát, menu trái (một tấm chung), logo, nhóm nút + đồng hồ, tiêu đề và thông báo | `0.80` | `0` (trong suốt) |
+| `panel` | Khung nội dung (Cài đặt, Thư viện, Playlist…) | `0.85` | `1` |
+| `bar` | Thanh phát ở cuối màn hình | `0.88` | `1` |
+| `control` | Nút thường, tab, ô tìm kiếm, đầu bảng | `0.90` | `1` |
+
+- Mỗi lớp có `color` (bỏ trống = `surface`, riêng `control` = `surfaceHigh`) và `opacity` từ `0` (trong suốt) đến `1` (đặc).
+- Chỉ **nền** trong suốt; chữ, icon, ảnh bìa luôn đặc. Khoảng đệm quanh chữ do app đặt sẵn, giống nhau ở mọi theme.
+- Dòng nằm trong khung không có thêm nền riêng: giữa ảnh và chữ chỉ có một lớp mờ.
+- Bài đang phát / mục đang chọn = nền item + `primary` 22%.
+- Menu sổ xuống, hộp thoại, bàn phím luôn **đặc**, dùng `surface` / `surfaceHigh`.
 
 ### `colors`
 
@@ -99,14 +137,16 @@ Nền khung lớn đầu màn Home khi theme không có ảnh `hero`: mảng 2�
 | Khoá | Ý nghĩa |
 |---|---|
 | `hero` | Ảnh khung lớn đầu màn Home (thay gradient và hình đồi). Ảnh được cắt cho vừa khung (giữ tỷ lệ, không méo); khung rất rộng và thấp (trên màn 1920×1080 khoảng 1550×160 px), nên đặt phần quan trọng ở dải giữa ảnh. App phủ một dải tối bên trái để chữ trắng đọc được. |
-| `background` | Ảnh nền màn **Danh sách** và các màn **Quản lý** (cắt cho vừa màn hình). **Không** dùng ở màn Phát, màn Lái xe, màn hình chờ. |
-| `backgroundDim` | Độ phủ lớp màu `background` lên ảnh nền, `0`–`0.9`, mặc định `0.6`. Càng lớn ảnh càng mờ, chữ càng dễ đọc. |
 
-Ảnh hỏng hoặc thiếu file → app từ chối khi nhập. Trên đường, ảnh nền sáng/rối làm chữ khó đọc: nên dùng ảnh tối, ít chi tiết và `backgroundDim` ≥ 0.6.
+Ảnh hỏng hoặc thiếu file → app từ chối khi nhập. Ảnh nền đặt ở `background.image`.
+
+### Theme cũ (format 1)
+
+File `format: 1` vẫn nhập được và theme đã cài vẫn chạy, nhưng hiển thị theo quy tắc mới: `images.background` = `background.image` ở độ rõ `1`, `backgroundDim` **bị bỏ qua**, `surfaces` lấy mặc định. Nên chuyển sang format 2 để chỉnh từng lớp. App 1.0.11 trở về trước không nhập được format 2 (báo cần cập nhật app).
 
 ## 3. Kiểm tra khi nhập
 
-**Từ chối** (báo lỗi, không lưu gì): tên file không có đuôi `.zip`, không phải zip, không có `theme.json`, JSON sai cú pháp, thiếu `format`/`id`/`name` hoặc không có `dark`/`light`, `format` mới hơn, `id` sai quy tắc, mã màu sai, `backgroundDim` ngoài 0–0.9, ảnh sai định dạng/thiếu/hỏng, vượt giới hạn dung lượng, đường dẫn trong zip đi ra ngoài thư mục theme.
+**Từ chối** (báo lỗi, không lưu gì): tên file không có đuôi `.zip`, không phải zip, không có `theme.json`, JSON sai cú pháp, thiếu `format`/`id`/`name` hoặc không có `dark`/`light`, `format` mới hơn, `id` sai quy tắc, mã màu sai, `opacity` / `imageOpacity` ngoài 0–1, ảnh sai định dạng/thiếu/hỏng, vượt giới hạn dung lượng, đường dẫn trong zip đi ra ngoài thư mục theme.
 
 **Cảnh báo, vẫn cho nhập** (người dùng chọn *Vẫn nhập*): độ tương phản thấp, tính theo WCAG cho từng biến thể:
 
@@ -117,6 +157,10 @@ Nền khung lớn đầu màn Home khi theme không có ảnh `hero`: mảng 2�
 | `textSecondary` trên `surface` | 4.5 : 1 |
 | `onPrimary` trên `primary` | 3 : 1 |
 | `active` trên `surface` | 3 : 1 |
+| `text` trên `surfaces.control` | 4.5 : 1 |
+| `text`, `textSecondary` trên `surfaces.item` / `panel` / `bar` | 4.5 : 1 |
+
+Với các lớp `surfaces`, app tính trên **điểm ảnh xấu nhất** (giả định sau lớp mờ là điểm trắng hoặc đen của ảnh), nên đạt ở đây là đọc được với mọi ảnh.
 
 (`onPrimary`/`active` dùng 3:1 như chữ lớn / thành phần giao diện của WCAG; chữ trắng trên `primary` của theme Tối là 3.8:1.) Mọi theme có sẵn và theme mẫu đều đạt. Có thể tự kiểm tra trước bằng công cụ "contrast checker" bất kỳ.
 

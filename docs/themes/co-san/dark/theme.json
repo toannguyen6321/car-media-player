@@ -1,13 +1,21 @@
 {
-  "format": 1,
+  "format": 2,
   "id": "dark",
   "name": "Dark",
   "name_vi": "Tối",
   "author": "Car Media Player",
   "version": "1.0",
   "dark": {
+    "background": {
+      "color": "#10141C"
+    },
+    "surfaces": {
+      "item": { "color": "#1B2330", "opacity": 0.00 },
+      "panel": { "color": "#1B2330", "opacity": 1.00 },
+      "bar": { "color": "#1B2330", "opacity": 1.00 },
+      "control": { "color": "#232D3D", "opacity": 1.00 }
+    },
     "colors": {
-      "background": "#10141C",
       "surface": "#1B2330",
       "surfaceHigh": "#232D3D",
       "border": "#2E3A4D",

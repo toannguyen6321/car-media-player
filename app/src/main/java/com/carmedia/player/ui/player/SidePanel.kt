@@ -80,7 +80,7 @@ enum class SideTab { QUEUE, INFO }
 @Composable
 fun SideTabs(selected: SideTab, onSelect: (SideTab) -> Unit, modifier: Modifier = Modifier, extra: List<Pair<String, ImageVector>> = emptyList(), extraSelected: Int = -1, onExtra: (Int) -> Unit = {}) {
     val shape = RoundedCornerShape(Dimens.CornerSmall)
-    Row(modifier.fillMaxWidth().clip(shape).background(CarColors.SurfaceHigh).border(1.dp, CarColors.Border, shape)) {
+    Row(modifier.fillMaxWidth().clip(shape).background(CarColors.Control).border(1.dp, CarColors.Border, shape)) {
         val tabs = extra.mapIndexed { i, (label, icon) -> Triple(label, icon, extraSelected == i) to { onExtra(i) } } +
             listOf(
                 Triple(stringResource(R.string.player_tab_queue), Icons.AutoMirrored.Outlined.QueueMusic, extraSelected < 0 && selected == SideTab.QUEUE) to { onSelect(SideTab.QUEUE) },

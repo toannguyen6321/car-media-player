@@ -1,13 +1,21 @@
 {
-  "format": 1,
+  "format": 2,
   "id": "sunrise",
   "name": "Sunrise",
   "name_vi": "Bình minh",
   "author": "Car Media Player",
   "version": "1.0",
   "dark": {
+    "background": {
+      "color": "#1A1418"
+    },
+    "surfaces": {
+      "item": { "color": "#261D24", "opacity": 0.00 },
+      "panel": { "color": "#261D24", "opacity": 1.00 },
+      "bar": { "color": "#261D24", "opacity": 1.00 },
+      "control": { "color": "#32262F", "opacity": 1.00 }
+    },
     "colors": {
-      "background": "#1A1418",
       "surface": "#261D24",
       "surfaceHigh": "#32262F",
       "border": "#4A3843",
@@ -34,8 +42,16 @@
     "heroGradient": ["#2B2A5C", "#B8566E", "#F2A65A"]
   },
   "light": {
+    "background": {
+      "color": "#FFF4EC"
+    },
+    "surfaces": {
+      "item": { "color": "#FFFFFF", "opacity": 0.00 },
+      "panel": { "color": "#FFFFFF", "opacity": 1.00 },
+      "bar": { "color": "#FFFFFF", "opacity": 1.00 },
+      "control": { "color": "#FBE4D6", "opacity": 1.00 }
+    },
     "colors": {
-      "background": "#FFF4EC",
       "surface": "#FFFFFF",
       "surfaceHigh": "#FBE4D6",
       "border": "#EBCBB8",

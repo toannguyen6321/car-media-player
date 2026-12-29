@@ -38,6 +38,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.carmedia.player.R
 import com.carmedia.player.ui.theme.CarColors
+import androidx.compose.runtime.CompositionLocalProvider
+import com.carmedia.player.ui.theme.LocalOnPanel
 import com.carmedia.player.ui.theme.Dimens
 import java.util.Locale
 
@@ -51,10 +53,14 @@ fun CarPanel(
     Surface(
         modifier = modifier,
         shape = RoundedCornerShape(Dimens.Corner),
-        color = CarColors.Surface,
+        color = CarColors.Panel,
+        // Explicit: a translucent colour is not a scheme colour, so the default would be black.
+        contentColor = CarColors.Text,
         border = BorderStroke(1.dp, CarColors.Border),
     ) {
-        Column(Modifier.padding(padding), content = content)
+        CompositionLocalProvider(LocalOnPanel provides true) {
+            Column(Modifier.padding(padding), content = content)
+        }
     }
 }
 
@@ -75,7 +81,7 @@ fun CarButton(
             .defaultMinSize(minHeight = Dimens.TouchMin)
             .alpha(if (enabled) 1f else 0.4f)
             .clip(shape)
-            .background(if (primary) CarColors.Primary else CarColors.SurfaceHigh)
+            .background(if (primary) CarColors.Primary else CarColors.Control)
             .border(1.dp, if (primary) CarColors.Primary else CarColors.Border, shape)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .padding(horizontal = 20.dp),
@@ -128,7 +134,7 @@ fun ChipButton(
         modifier = modifier
             .height(Dimens.TouchMin)
             .clip(shape)
-            .background(if (selected) CarColors.Primary else CarColors.SurfaceHigh)
+            .background(if (selected) CarColors.Primary else CarColors.Control)
             .border(1.dp, if (selected) CarColors.Primary else CarColors.Border, shape)
             .clickable(role = Role.Tab, onClick = onClick)
             .padding(horizontal = 20.dp),

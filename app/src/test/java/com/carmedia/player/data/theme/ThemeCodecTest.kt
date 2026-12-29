@@ -7,7 +7,7 @@ import com.carmedia.player.ui.theme.DarkPalette
 import com.carmedia.player.ui.theme.DefaultHeroHills
 import com.carmedia.player.ui.theme.LightPalette
 import com.carmedia.player.ui.theme.NeutralHeroHills
-import com.carmedia.player.ui.theme.ThemeImages
+import com.carmedia.player.ui.theme.SurfaceDefaults
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -98,7 +98,7 @@ class ThemeCodecTest {
         val images = ThemeResolver.images(spec, false, dir)
         assertEquals(java.io.File(dir, "hero.jpg"), images.hero)
         assertNull(images.background)
-        assertEquals(ThemeImages.DEFAULT_BACKGROUND_DIM, images.backgroundDim)
+        assertEquals(1f, images.backgroundOpacity)
     }
 
     @Test fun unknownKeysAreIgnored() {
@@ -115,7 +115,7 @@ class ThemeCodecTest {
         assertEquals(ThemeFormatException.Reason.MISSING_FIELD, reason("""{ "format": 1, "name": "A", "dark": {} }"""))
         assertEquals(ThemeFormatException.Reason.MISSING_FIELD, reason("""{ "format": 1, "id": "abc", "dark": {} }"""))
         assertEquals(ThemeFormatException.Reason.MISSING_FIELD, reason("""{ "format": 1, "id": "abc", "name": "A" }"""))
-        assertEquals(ThemeFormatException.Reason.NEWER_FORMAT, reason("""{ "format": 2, "id": "abc", "name": "A", "dark": {} }"""))
+        assertEquals(ThemeFormatException.Reason.NEWER_FORMAT, reason("""{ "format": 3, "id": "abc", "name": "A", "dark": {} }"""))
         assertEquals(ThemeFormatException.Reason.BAD_VALUE, reason("""{ "format": "1", "id": "abc", "name": "A", "dark": {} }"""))
         assertNull(reason("\uFEFF" + minimal))
     }
@@ -135,7 +135,12 @@ class ThemeCodecTest {
         }
         assertEquals(ThemeFormatException.Reason.BAD_COLOR, reason("""{ "format": 1, "id": "abc", "name": "A", "dark": { "homeTiles": { "video": ["#000000", "#000000", "#000000"] } } }"""))
         assertEquals(ThemeFormatException.Reason.BAD_COLOR, reason("""{ "format": 1, "id": "abc", "name": "A", "dark": { "heroGradient": ["#000000"] } }"""))
-        assertEquals(ThemeFormatException.Reason.BAD_VALUE, reason("""{ "format": 1, "id": "abc", "name": "A", "dark": { "images": { "backgroundDim": 0.95 } } }"""))
+        assertEquals(ThemeFormatException.Reason.BAD_VALUE, reason("""{ "format": 1, "id": "abc", "name": "A", "dark": { "background": { "imageOpacity": 1.5 } } }"""))
+        assertEquals(ThemeFormatException.Reason.BAD_VALUE, reason("""{ "format": 2, "id": "abc", "name": "A", "dark": { "surfaces": { "item": { "opacity": -0.1 } } } }"""))
+        assertEquals(ThemeFormatException.Reason.BAD_VALUE, reason("""{ "format": 2, "id": "abc", "name": "A", "dark": { "surfaces": { "panel": "#112233" } } }"""))
+        assertEquals(ThemeFormatException.Reason.BAD_COLOR, reason("""{ "format": 2, "id": "abc", "name": "A", "dark": { "surfaces": { "bar": { "color": "red" } } } }"""))
+        assertEquals(ThemeFormatException.Reason.BAD_COLOR, reason("""{ "format": 2, "id": "abc", "name": "A", "dark": { "background": { "gradient": ["#000000"] } } }"""))
+        assertEquals(ThemeFormatException.Reason.UNSAFE_PATH, reason("""{ "format": 2, "id": "abc", "name": "A", "dark": { "background": { "image": "../bg.jpg" } } }"""))
         assertEquals(ThemeFormatException.Reason.BAD_IMAGE, reason("""{ "format": 1, "id": "abc", "name": "A", "dark": { "images": { "hero": "hero.gif" } } }"""))
         assertEquals(ThemeFormatException.Reason.UNSAFE_PATH, reason("""{ "format": 1, "id": "abc", "name": "A", "dark": { "images": { "hero": "../hero.jpg" } } }"""))
     }
@@ -179,4 +184,59 @@ class ThemeCodecTest {
         assertEquals(DEFAULT_THEME_ID, SettingsBackup.fromMap(emptyMap()).themeId)
     }
 
+    @Test fun backgroundBlockAndSurfaces() {
+        val v = """"background": { "color": "#101820", "gradient": ["#101820", "#203040"], "image": "bg.webp", "imageOpacity": 0.9 },
+                   "surfaces": { "item": { "color": "#203040", "opacity": 0.7 }, "control": { "opacity": 0.5 } },
+                   "colors": { "background": "#FFFFFF", "surface": "#112233", "surfaceHigh": "#445566" }"""
+        val spec = ThemeCodec.parse("""{ "format": 2, "id": "bg-1", "name": "B", "dark": { $v } }""")
+        val p = ThemeResolver.palette(spec, false)
+        // The background block wins over colors.background (format 1).
+        assertEquals(Color(0xFF101820), p.background)
+        assertEquals(listOf(Color(0xFF101820), Color(0xFF203040)), p.backgroundGradient)
+        assertEquals(setOf("bg.webp"), spec.imagePaths)
+        assertEquals(0.9f, ThemeResolver.images(spec, false, tmp.root).backgroundOpacity)
+        assertEquals(Color(0xFF203040).copy(alpha = 0.7f), p.item)
+        assertEquals(Color(0xFF445566).copy(alpha = 0.5f), p.control)
+        // Unset layers: the surface colour at the image-theme default.
+        assertEquals(Color(0xFF112233).copy(alpha = SurfaceDefaults.PANEL_ON_IMAGE), p.panel)
+        assertEquals(Color(0xFF112233).copy(alpha = SurfaceDefaults.BAR_ON_IMAGE), p.bar)
+        // Menus and dialogs stay opaque.
+        assertEquals(1f, p.surface.alpha)
+        assertEquals(1f, p.surfaceHigh.alpha)
+    }
+
+    @Test fun colourThemesHaveTransparentItemsAndSolidPanels() {
+        BuiltInThemes.all.forEach { b ->
+            for (light in listOf(false, true)) {
+                val p = ThemeResolver.palette(b.spec, light)
+                assertEquals(b.spec.id, 0f, p.item.alpha)
+                assertEquals(b.spec.id, p.surface, p.panel)
+                assertEquals(b.spec.id, p.surface, p.bar)
+                assertEquals(b.spec.id, p.surfaceHigh, p.control)
+            }
+        }
+    }
+
+    @Test fun formatOneImageIsShownByTheNewRules() {
+        val spec = ThemeCodec.parse(
+            """{ "format": 1, "id": "old", "name": "O", "dark": { "images": { "background": "bg.jpg", "backgroundDim": 0.65 } } }""",
+        )
+        assertEquals(setOf("bg.jpg"), spec.imagePaths)
+        assertEquals(1f, ThemeResolver.images(spec, false, tmp.root).backgroundOpacity)
+        assertEquals(SurfaceDefaults.ITEM_ON_IMAGE, ThemeResolver.palette(spec, false).item.alpha, 0.002f)
+    }
+
+    @Test fun layersOverAnImageAreCheckedAtTheWorstPixel() {
+        fun issues(opacity: Double) = ThemeContrast.check(
+            ThemeCodec.parse(
+                """{ "format": 2, "id": "img", "name": "I", "dark": {
+                     "background": { "image": "bg.jpg" }, "surfaces": { "item": { "opacity": $opacity } },
+                     "colors": { "surface": "#252D32", "surfaceHigh": "#343B43", "text": "#F5F7F4", "textSecondary": "#D5DED8" } } }""",
+            ),
+        )
+        assertTrue(issues(0.8).toString(), issues(0.8).isEmpty())
+        val low = issues(0.5)
+        assertEquals(setOf("surfaces.item"), low.map { it.background }.toSet())
+        assertEquals(setOf("text", "textSecondary"), low.map { it.foreground }.toSet())
+    }
 }

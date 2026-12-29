@@ -63,6 +63,7 @@ import com.carmedia.player.ui.player.ArtShape
 import com.carmedia.player.ui.player.MediaArt
 import com.carmedia.player.ui.scaffold.AppLogo
 import com.carmedia.player.ui.theme.CarColors
+import com.carmedia.player.ui.theme.itemBackground
 import com.carmedia.player.ui.theme.TileColors
 import coil.compose.rememberAsyncImagePainter
 import androidx.compose.ui.draw.paint
@@ -98,7 +99,7 @@ fun HomeScreen(nav: HomeNav, vm: HomeViewModel = hiltViewModel()) {
             cards.forEach { ShortcutCard(it, Modifier.weight(1f).fillMaxHeight()) }
         }
         Spacer(Modifier.height(Dimens.Gutter))
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.itemBackground(RoundedCornerShape(Dimens.CornerSmall)).padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Outlined.History, null, tint = CarColors.Text, modifier = Modifier.size(30.dp))
             Spacer(Modifier.width(12.dp))
             Text(stringResource(R.string.home_recent), style = MaterialTheme.typography.titleLarge, color = CarColors.Text, modifier = Modifier.weight(1f))
@@ -117,7 +118,7 @@ fun HomeScreen(nav: HomeNav, vm: HomeViewModel = hiltViewModel()) {
                     stringResource(R.string.home_recent_empty),
                     style = MaterialTheme.typography.bodyLarge,
                     color = CarColors.TextSecondary,
-                    modifier = Modifier.align(Alignment.CenterStart).padding(start = 4.dp),
+                    modifier = Modifier.align(Alignment.CenterStart).itemBackground(RoundedCornerShape(Dimens.CornerSmall)).padding(12.dp),
                 )
             } else {
                 val rowState = rememberLazyListState()
@@ -221,7 +222,7 @@ private fun ShortcutCard(s: Shortcut, modifier: Modifier) {
 @Composable
 private fun RecentCard(r: RecentRow, now: Long, onClick: () -> Unit) {
     val isVideo = r.mediaType == MediaType.VIDEO
-    Column(Modifier.width(240.dp).clip(ArtShape).clickable(onClick = onClick)) {
+    Column(Modifier.width(240.dp).itemBackground(ArtShape).clickable(onClick = onClick).padding(start = 8.dp, top = 8.dp, end = 8.dp, bottom = 6.dp)) {
         Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(ArtShape)) {
             MediaArt(r.contentUri, r.mediaType, Modifier.fillMaxSize(), version = r.fileSize)
             Box(
@@ -244,7 +245,7 @@ private fun RecentCard(r: RecentRow, now: Long, onClick: () -> Unit) {
                 )
             }
         }
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(6.dp))
         Text(
             r.title?.takeIf { it.isNotBlank() } ?: r.fileName,
             style = MaterialTheme.typography.titleSmall,

@@ -8,6 +8,7 @@ import com.carmedia.player.ui.theme.DarkPalette
 import com.carmedia.player.ui.theme.HomeTiles
 import com.carmedia.player.ui.theme.LightPalette
 import com.carmedia.player.ui.theme.NeutralHeroHills
+import com.carmedia.player.ui.theme.SurfaceDefaults
 import com.carmedia.player.ui.theme.ThemeImages
 import com.carmedia.player.ui.theme.TileColors
 import org.json.JSONArray
@@ -20,8 +21,13 @@ import java.io.File
  * zip holding `theme.json` + optional images. Only `format`, `id` and `name` are required; every
  * colour left out keeps the built-in value. Unknown keys are ignored so later formats can add
  * keys without breaking older apps; a higher `format` than [THEME_FORMAT] is refused.
+ *
+ * Format 2 (2026-12-29, user decision): `background` block (colour, gradient, image, opacity) and
+ * `surfaces` (fill of items, panels, bar, controls) replace `images.background` + `backgroundDim`.
+ * A format 1 file still imports and is shown by the format 2 rules: its image at full strength,
+ * `backgroundDim` ignored, default surfaces.
  */
-const val THEME_FORMAT = 1
+const val THEME_FORMAT = 2
 
 /** Theme used when none is chosen or the chosen one is gone: the built-in Dark ([BuiltInThemes]). */
 const val DEFAULT_THEME_ID = "dark"
@@ -31,6 +37,9 @@ class ThemeFormatException(val reason: Reason, val detail: String? = null) :
     enum class Reason { NOT_ZIP, NOT_A_THEME, NO_THEME_JSON, BAD_JSON, NEWER_FORMAT, MISSING_FIELD, BAD_ID, BAD_COLOR, BAD_VALUE, BAD_IMAGE, TOO_LARGE, UNSAFE_PATH }
 }
 
+/** Fill of one layer as written in the file; nulls = default colour / opacity. */
+data class SurfaceSpec(val color: Color? = null, val opacity: Float? = null)
+
 /** One variant (`dark` or `light`) as written in the file; nulls = not set. */
 data class ThemeVariant(
     val colors: Map<String, Color> = emptyMap(),
@@ -39,7 +48,10 @@ data class ThemeVariant(
     /** Paths inside the theme folder (already checked by [ThemePaths.safe]). */
     val heroImage: String? = null,
     val backgroundImage: String? = null,
-    val backgroundDim: Float? = null,
+    val backgroundOpacity: Float? = null,
+    val backgroundGradient: List<Color>? = null,
+    /** By [ThemeCodec.SURFACE_KEYS]. */
+    val surfaces: Map<String, SurfaceSpec> = emptyMap(),
 ) {
     val imagePaths: List<String> get() = listOfNotNull(heroImage, backgroundImage)
 }
@@ -67,7 +79,7 @@ object ThemeCodec {
     )
     val TILE_KEYS = listOf("allMedia", "video", "audio", "favorites", "playlists", "stats")
     val IMAGE_EXTENSIONS = setOf("png", "jpg", "jpeg", "webp")
-    const val MAX_BACKGROUND_DIM = 0.9f
+    val SURFACE_KEYS = listOf("item", "panel", "bar", "control")
     private val ID = Regex("[a-z0-9-]{3,40}")
     private const val MAX_TEXT = 60
 
@@ -102,9 +114,13 @@ object ThemeCodec {
     }
 
     private fun variant(o: JSONObject, where: String): ThemeVariant {
+        val bg = o.optJSONObject("background")
         val colors = o.optJSONObject("colors")?.let { c ->
             COLOR_KEYS.filter { c.has(it) }.associateWith { key -> color(c.opt(key), "$where.colors.$key") }
-        }.orEmpty()
+        }.orEmpty().let { c ->
+            // Format 2 keeps everything about the background in one block; format 1 had it in `colors`.
+            if (bg != null && bg.has("color")) c + ("background" to color(bg.opt("color"), "$where.background.color")) else c
+        }
         val tiles = o.optJSONObject("homeTiles")?.let { t ->
             TILE_KEYS.filter { t.has(it) }.associateWith { key ->
                 val at = "$where.homeTiles.$key"
@@ -114,23 +130,40 @@ object ThemeCodec {
         }.orEmpty()
         val gradient = if (o.has("heroGradient")) colorList(o.opt("heroGradient"), "$where.heroGradient", 2..5) else null
         val images = o.optJSONObject("images")
-        fun image(key: String): String? {
-            if (images == null || !images.has(key) || images.isNull(key)) return null
-            val raw = images.opt(key) as? String ?: throw ThemeFormatException(ThemeFormatException.Reason.BAD_IMAGE, "$where.images.$key")
+        fun image(from: JSONObject?, key: String, at: String): String? {
+            if (from == null || !from.has(key) || from.isNull(key)) return null
+            val raw = from.opt(key) as? String ?: throw ThemeFormatException(ThemeFormatException.Reason.BAD_IMAGE, "$where.$at.$key")
             val path = ThemePaths.safe(raw) ?: throw ThemeFormatException(ThemeFormatException.Reason.UNSAFE_PATH, raw)
             if (path.substringAfterLast('.', "").lowercase() !in IMAGE_EXTENSIONS) {
                 throw ThemeFormatException(ThemeFormatException.Reason.BAD_IMAGE, raw)
             }
             return path
         }
-        val dim = if (images != null && images.has("backgroundDim")) {
-            val v = (images.opt("backgroundDim") as? Number)?.toFloat()
-            if (v == null || v.isNaN() || v < 0f || v > MAX_BACKGROUND_DIM) {
-                throw ThemeFormatException(ThemeFormatException.Reason.BAD_VALUE, "$where.images.backgroundDim")
+        val surfaces = o.optJSONObject("surfaces")?.let { s ->
+            SURFACE_KEYS.filter { s.has(it) }.associateWith { key ->
+                val at = "$where.surfaces.$key"
+                val v = s.optJSONObject(key) ?: throw ThemeFormatException(ThemeFormatException.Reason.BAD_VALUE, at)
+                SurfaceSpec(if (v.has("color")) color(v.opt("color"), "$at.color") else null, opacity(v, "opacity", at))
             }
-            v
-        } else null
-        return ThemeVariant(colors, tiles, gradient, image("hero"), image("background"), dim)
+        }.orEmpty()
+        return ThemeVariant(
+            colors = colors,
+            homeTiles = tiles,
+            heroGradient = gradient,
+            heroImage = image(images, "hero", "images"),
+            backgroundImage = image(bg, "image", "background") ?: image(images, "background", "images"),
+            backgroundOpacity = bg?.let { opacity(it, "imageOpacity", "$where.background") },
+            backgroundGradient = if (bg != null && bg.has("gradient")) colorList(bg.opt("gradient"), "$where.background.gradient", 2..5) else null,
+            surfaces = surfaces,
+        )
+    }
+
+    /** A number 0..1; null when the key is absent. */
+    private fun opacity(o: JSONObject, key: String, at: String): Float? {
+        if (!o.has(key)) return null
+        val v = (o.opt(key) as? Number)?.toFloat()
+        if (v == null || v.isNaN() || v < 0f || v > 1f) throw ThemeFormatException(ThemeFormatException.Reason.BAD_VALUE, "$at.$key")
+        return v
     }
 
     private fun colorList(v: Any?, at: String, sizes: IntRange): List<Color> {
@@ -189,12 +222,19 @@ object ThemeResolver {
         val t = v.homeTiles
         val bt = base.homeTiles
         val background = c["background"] ?: base.background
+        val surface = c["surface"] ?: base.surface
+        val surfaceHigh = c["surfaceHigh"] ?: base.surfaceHigh
+        val onImage = v.backgroundImage != null
+        fun fill(key: String, color: Color, plain: Float, image: Float): Color {
+            val s = v.surfaces[key]
+            return (s?.color ?: color).copy(alpha = s?.opacity ?: if (onImage) image else plain)
+        }
         return base.copy(
             // Status-bar icons / Material defaults follow what the colours are, not the key name.
             isLight = background.compositeOver(Color.Black).luminance() > 0.5f,
             background = background,
-            surface = c["surface"] ?: base.surface,
-            surfaceHigh = c["surfaceHigh"] ?: base.surfaceHigh,
+            surface = surface,
+            surfaceHigh = surfaceHigh,
             border = c["border"] ?: base.border,
             primary = c["primary"] ?: base.primary,
             onPrimary = c["onPrimary"] ?: base.onPrimary,
@@ -217,6 +257,11 @@ object ThemeResolver {
             ),
             heroGradient = v.heroGradient ?: base.heroGradient,
             heroHills = if (v.heroGradient != null) NeutralHeroHills else base.heroHills,
+            backgroundGradient = v.backgroundGradient,
+            item = fill("item", surface, SurfaceDefaults.ITEM_PLAIN, SurfaceDefaults.ITEM_ON_IMAGE),
+            panel = fill("panel", surface, 1f, SurfaceDefaults.PANEL_ON_IMAGE),
+            bar = fill("bar", surface, 1f, SurfaceDefaults.BAR_ON_IMAGE),
+            control = fill("control", surfaceHigh, 1f, SurfaceDefaults.CONTROL_ON_IMAGE),
         )
     }
 
@@ -226,7 +271,7 @@ object ThemeResolver {
             // A missing file falls back to the gradient / plain background instead of an empty box.
             hero = v.heroImage?.let { File(dir, it) }?.takeIf { it.isFile },
             background = v.backgroundImage?.let { File(dir, it) }?.takeIf { it.isFile },
-            backgroundDim = v.backgroundDim ?: ThemeImages.DEFAULT_BACKGROUND_DIM,
+            backgroundOpacity = v.backgroundOpacity ?: ThemeImages.DEFAULT_BACKGROUND_OPACITY,
         )
     }
 }
@@ -257,8 +302,39 @@ object ThemeContrast {
     )
 
     fun check(spec: ThemeSpec): List<ContrastIssue> =
-        spec.dark?.let { check(ThemeResolver.palette(it, DarkPalette), "dark") }.orEmpty() +
-            spec.light?.let { check(ThemeResolver.palette(it, LightPalette), "light") }.orEmpty()
+        spec.dark?.let { check(it, DarkPalette, "dark") }.orEmpty() +
+            spec.light?.let { check(it, LightPalette, "light") }.orEmpty()
+
+    private fun check(v: ThemeVariant, base: CarPalette, variant: String): List<ContrastIssue> {
+        val p = ThemeResolver.palette(v, base)
+        return check(p, variant) + checkLayers(p, backdrops(p, v), variant)
+    }
+
+    /**
+     * What can be behind a translucent layer. An image may hold any colour, so its worst case is
+     * assumed: a white and a black pixel, at the image's opacity over the background.
+     */
+    private fun backdrops(p: CarPalette, v: ThemeVariant): List<Color> {
+        val plain = p.backgroundGradient?.map { it.compositeOver(p.background) } ?: listOf(p.background)
+        if (v.backgroundImage == null) return plain
+        val a = v.backgroundOpacity ?: ThemeImages.DEFAULT_BACKGROUND_OPACITY
+        return plain.flatMap { bg -> listOf(Color.White, Color.Black).map { it.copy(alpha = a).compositeOver(bg) } }
+    }
+
+    /** Text on each layer over the worst backdrop: 4.5:1. */
+    private fun checkLayers(p: CarPalette, backdrops: List<Color>, variant: String): List<ContrastIssue> {
+        fun worst(name: String, fill: Color, fgName: String, fg: Color): ContrastIssue? =
+            backdrops.mapNotNull { issue(variant, fgName, fg, "surfaces.$name", fill.compositeOver(it), 4.5) }.minByOrNull { it.ratio }
+        return listOfNotNull(
+            worst("item", p.item, "text", p.text),
+            worst("item", p.item, "textSecondary", p.textSecondary),
+            worst("panel", p.panel, "text", p.text),
+            worst("panel", p.panel, "textSecondary", p.textSecondary),
+            worst("bar", p.bar, "text", p.text),
+            worst("bar", p.bar, "textSecondary", p.textSecondary),
+            worst("control", p.control, "text", p.text),
+        )
+    }
 
     private fun issue(variant: String, fgName: String, fg: Color, bgName: String, bg: Color, min: Double): ContrastIssue? {
         val r = ratio(fg, bg)

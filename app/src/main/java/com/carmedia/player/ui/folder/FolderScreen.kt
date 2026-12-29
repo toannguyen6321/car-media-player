@@ -71,6 +71,7 @@ import com.carmedia.player.ui.components.TreeRow
 import com.carmedia.player.ui.components.formatDuration
 import com.carmedia.player.ui.components.rememberMediaActions
 import com.carmedia.player.ui.theme.CarColors
+import com.carmedia.player.ui.theme.itemBackground
 import com.carmedia.player.ui.theme.Dimens
 
 /** P04-05 Folders (design_UI/Folder Browser.png). */
@@ -86,7 +87,7 @@ fun FolderScreen(vm: FolderViewModel = hiltViewModel()) {
     }
 
     Column(Modifier.fillMaxSize()) {
-        Row(Modifier.padding(start = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.padding(bottom = 8.dp).itemBackground(RoundedCornerShape(Dimens.CornerSmall)).padding(horizontal = 12.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Outlined.Folder, null, tint = CarColors.Text, modifier = Modifier.size(40.dp))
             Spacer(Modifier.width(14.dp))
             Text(stringResource(R.string.nav_folders), style = MaterialTheme.typography.headlineMedium, color = CarColors.Text)
@@ -193,7 +194,7 @@ private fun ContentPane(ui: FolderUi, vm: FolderViewModel, actions: MediaActions
         return
     }
     // Header
-    Row(Modifier.fillMaxWidth().background(CarColors.SurfaceHigh, RoundedCornerShape(Dimens.CornerSmall)).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().background(CarColors.Control, RoundedCornerShape(Dimens.CornerSmall)).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         TableCheckbox(hasFiles && ui.selected.size == ui.files.size, { vm.selectAll(ui.selected.size != ui.files.size) }, enabled = hasFiles)
         Spacer(Modifier.width(THUMB_W + 12.dp))
         SortHeader(stringResource(R.string.folder_col_name), ui.sort == FolderSort.NAME, ui.ascending, { vm.setSort(FolderSort.NAME) }, Modifier.weight(1f))

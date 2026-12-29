@@ -1,13 +1,21 @@
 {
-  "format": 1,
+  "format": 2,
   "id": "light",
   "name": "Light",
   "name_vi": "Sáng",
   "author": "Car Media Player",
   "version": "1.0",
   "light": {
+    "background": {
+      "color": "#EEF2F8"
+    },
+    "surfaces": {
+      "item": { "color": "#FFFFFF", "opacity": 0.00 },
+      "panel": { "color": "#FFFFFF", "opacity": 1.00 },
+      "bar": { "color": "#FFFFFF", "opacity": 1.00 },
+      "control": { "color": "#E3E9F2", "opacity": 1.00 }
+    },
     "colors": {
-      "background": "#EEF2F8",
       "surface": "#FFFFFF",
       "surfaceHigh": "#E3E9F2",
       "border": "#CBD4E1",

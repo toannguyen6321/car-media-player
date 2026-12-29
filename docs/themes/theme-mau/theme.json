@@ -1,13 +1,35 @@
 {
-  "format": 1,
+  "format": 2,
   "id": "dai-duong",
   "name": "Ocean",
   "name_vi": "Đại dương",
   "author": "Car Media Player",
-  "version": "1.0",
+  "version": "2.0",
   "dark": {
+    "background": {
+      "color": "#0A1420",
+      "image": "background.jpg",
+      "imageOpacity": 1.0
+    },
+    "surfaces": {
+      "item": {
+        "color": "#112131",
+        "opacity": 0.8
+      },
+      "panel": {
+        "color": "#112131",
+        "opacity": 0.85
+      },
+      "bar": {
+        "color": "#112131",
+        "opacity": 0.88
+      },
+      "control": {
+        "color": "#182C40",
+        "opacity": 0.9
+      }
+    },
     "colors": {
-      "background": "#0A1420",
       "surface": "#112131",
       "surfaceHigh": "#182C40",
       "border": "#24405A",
@@ -15,7 +37,7 @@
       "onPrimary": "#FFFFFF",
       "active": "#6FD3F2",
       "text": "#EEF7FC",
-      "textSecondary": "#97AFC0",
+      "textSecondary": "#ACC0CE",
       "favorite": "#FF8A9E",
       "success": "#5FD3A0",
       "warning": "#FFC857",
@@ -55,14 +77,32 @@
       "#1FA39A"
     ],
     "images": {
-      "hero": "hero.jpg",
-      "background": "background.jpg",
-      "backgroundDim": 0.7
+      "hero": "hero.jpg"
     }
   },
   "light": {
+    "background": {
+      "color": "#EEF6FA"
+    },
+    "surfaces": {
+      "item": {
+        "color": "#FFFFFF",
+        "opacity": 0.0
+      },
+      "panel": {
+        "color": "#FFFFFF",
+        "opacity": 1.0
+      },
+      "bar": {
+        "color": "#FFFFFF",
+        "opacity": 1.0
+      },
+      "control": {
+        "color": "#DCEBF3",
+        "opacity": 1.0
+      }
+    },
     "colors": {
-      "background": "#EEF6FA",
       "surface": "#FFFFFF",
       "surfaceHigh": "#DCEBF3",
       "border": "#BBD5E3",

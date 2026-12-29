@@ -85,6 +85,7 @@ import com.carmedia.player.core.model.MediaType
 import com.carmedia.player.data.database.dao.LibraryRow
 import com.carmedia.player.data.metadata.MediaThumb
 import com.carmedia.player.ui.theme.CarColors
+import com.carmedia.player.ui.theme.itemBackground
 import com.carmedia.player.ui.theme.Dimens
 
 /*
@@ -123,7 +124,7 @@ fun SearchField(
         modifier
             .height(Dimens.TouchMin)
             .clip(shape)
-            .background(CarColors.Background)
+            .background(CarColors.Field)
             .border(if (editing) 2.dp else 1.dp, if (editing) CarColors.Active else CarColors.Border, shape)
             .clickable { carKeyboard.open(target) }
             .padding(horizontal = 14.dp),
@@ -170,7 +171,7 @@ private fun SystemSearchField(text: String, onChange: (String) -> Unit, hint: St
         modifier
             .height(Dimens.TouchMin)
             .clip(shape)
-            .background(CarColors.Background)
+            .background(CarColors.Field)
             .border(1.dp, CarColors.Border, shape)
             .padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -201,7 +202,7 @@ private fun SystemSearchField(text: String, onChange: (String) -> Unit, hint: St
 @Composable
 fun Segmented(items: List<Triple<ImageVector, Boolean, () -> Unit>>) {
     val shape = RoundedCornerShape(Dimens.CornerSmall)
-    Row(Modifier.clip(shape).border(1.dp, CarColors.Border, shape).background(CarColors.SurfaceHigh)) {
+    Row(Modifier.clip(shape).border(1.dp, CarColors.Border, shape).background(CarColors.Control)) {
         items.forEach { (icon, selected, onClick) ->
             Box(
                 Modifier
@@ -234,7 +235,7 @@ fun TabButton(
         modifier
             .height(Dimens.TouchMin)
             .clip(shape)
-            .background(if (selected) CarColors.Primary else CarColors.SurfaceHigh)
+            .background(if (selected) CarColors.Primary else CarColors.Control)
             .border(1.dp, if (selected) CarColors.Primary else CarColors.Border, shape)
             .clickable(role = Role.Tab, onClick = onClick)
             .padding(horizontal = paddingH),
@@ -369,8 +370,7 @@ fun MediaGrid(
         itemsIndexed(rows, key = key) { index, r ->
             Column(
                 Modifier
-                    .clip(RoundedCornerShape(Dimens.CornerSmall))
-                    .background(if (highlight(r)) CarColors.Primary.copy(alpha = 0.22f) else Color.Transparent)
+                    .itemBackground(RoundedCornerShape(Dimens.CornerSmall), selected = highlight(r))
                     .clickable { onPlay(index) }
                     .padding(start = 10.dp, top = 10.dp, end = 10.dp, bottom = 6.dp) // title/thumb off the highlight edge
                     .alpha(if (r.available) 1f else 0.55f),
@@ -380,7 +380,7 @@ fun MediaGrid(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(displayTitle(r), style = MaterialTheme.typography.titleSmall, color = CarColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(mediaSubtitle(r), style = MaterialTheme.typography.bodySmall, color = CarColors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(mediaSubtitle(r), style = MaterialTheme.typography.bodySmall, color = if (highlight(r)) CarColors.Text else CarColors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                     MenuButton(menu(index, r))
                 }
@@ -422,13 +422,14 @@ fun MediaListRow(
     leading: @Composable RowScope.() -> Unit = {},
 ) {
     val large = (thumbWidth ?: 0.dp) > 150.dp
+    // The highlight tint lowers the contrast of the secondary colour.
+    val secondary = if (highlighted) CarColors.Text else CarColors.TextSecondary
     Row(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.CornerSmall))
-            .background(if (highlighted) CarColors.Primary.copy(alpha = 0.22f) else Color.Transparent)
+            .itemBackground(RoundedCornerShape(Dimens.CornerSmall), selected = highlighted)
             .clickable(onClick = onClick)
-            .padding(vertical = if (thumbWidth == null) 6.dp else 10.dp, horizontal = 6.dp)
+            .padding(vertical = if (thumbWidth == null) 8.dp else 10.dp, horizontal = 12.dp)
             .alpha(if (r.available) 1f else 0.55f),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -457,12 +458,12 @@ fun MediaListRow(
             Text(
                 listOfNotNull(mediaSubtitle(r), r.artist, r.album).joinToString(" • "),
                 style = MaterialTheme.typography.bodySmall,
-                color = CarColors.TextSecondary,
+                color = secondary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        trailingText?.let { Text(it, style = MaterialTheme.typography.labelMedium, color = CarColors.TextSecondary) }
+        trailingText?.let { Text(it, style = MaterialTheme.typography.labelMedium, color = secondary) }
         Spacer(Modifier.width(4.dp))
         MenuButton(menu)
     }

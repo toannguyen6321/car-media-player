@@ -90,6 +90,7 @@ import com.carmedia.player.ui.components.TableCheckbox
 import com.carmedia.player.ui.components.TreeRow
 import com.carmedia.player.ui.components.rememberMediaActions
 import com.carmedia.player.ui.theme.CarColors
+import com.carmedia.player.ui.theme.itemBackground
 import com.carmedia.player.ui.theme.Dimens
 import kotlinx.coroutines.launch
 
@@ -121,7 +122,7 @@ fun FileManagerScreen(onOpenStorageSettings: () -> Unit, vm: FileManagerViewMode
     }
 
     Column(Modifier.fillMaxSize()) {
-        Row(Modifier.padding(start = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.padding(bottom = 8.dp).itemBackground(RoundedCornerShape(Dimens.CornerSmall)).padding(horizontal = 12.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             // Single-line header: the table needs the height more than a subtitle does.
             Icon(Icons.Outlined.FolderCopy, null, tint = CarColors.Text, modifier = Modifier.size(32.dp))
             Spacer(Modifier.width(12.dp))
@@ -229,7 +230,7 @@ private fun UsageCard(u: Usage) {
         Modifier
             .fillMaxWidth()
             .padding(top = 8.dp)
-            .background(CarColors.SurfaceHigh, RoundedCornerShape(Dimens.CornerSmall))
+            .background(CarColors.Control, RoundedCornerShape(Dimens.CornerSmall))
             .padding(14.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -382,7 +383,7 @@ private fun Table(ui: FileManagerUi, vm: FileManagerViewModel, onRename: (FsEntr
     val all = ui.entries.isNotEmpty() && ui.selected.size == ui.entries.size
     Column {
         Row(
-            Modifier.fillMaxWidth().background(CarColors.SurfaceHigh, RoundedCornerShape(Dimens.CornerSmall)).padding(horizontal = 4.dp),
+            Modifier.fillMaxWidth().background(CarColors.Control, RoundedCornerShape(Dimens.CornerSmall)).padding(horizontal = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             TableCheckbox(all, { vm.selectAll(!all) })
@@ -472,7 +473,7 @@ private fun SelectionBar(ui: FileManagerUi, vm: FileManagerViewModel, onAddToPla
         Modifier
             .fillMaxWidth()
             .padding(top = 8.dp)
-            .background(CarColors.SurfaceHigh, RoundedCornerShape(Dimens.CornerSmall))
+            .background(CarColors.Control, RoundedCornerShape(Dimens.CornerSmall))
             .padding(horizontal = 10.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),

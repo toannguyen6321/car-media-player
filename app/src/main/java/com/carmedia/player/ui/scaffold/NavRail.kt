@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.coerceIn
 import androidx.compose.ui.unit.dp
 import com.carmedia.player.ui.navigation.RailDestination
 import com.carmedia.player.ui.theme.CarColors
+import com.carmedia.player.ui.theme.itemBackground
 import com.carmedia.player.ui.theme.Dimens
 
 private val ItemGap = 4.dp
@@ -48,7 +49,9 @@ fun NavRail(
         modifier
             .width(if (compact) Dimens.RailWidthCompact else Dimens.RailWidth)
             .fillMaxHeight()
-            .padding(horizontal = 8.dp),
+            .padding(horizontal = 8.dp)
+            // One plate for the whole rail (user decision 2026-12-29), not one per item.
+            .itemBackground(RoundedCornerShape(Dimens.CornerSmall)),
     ) {
         // Fit all 9 items without scrolling when possible; never go below the 48dp touch target.
         val count = RailDestination.entries.size
@@ -79,7 +82,7 @@ private fun RailItem(dest: RailDestination, selected: Boolean, compact: Boolean,
             .fillMaxWidth()
             .height(height)
             .clip(RoundedCornerShape(Dimens.CornerSmall))
-            // Transparent when not selected: the theme background image shows through (docs/10).
+            // Transparent when not selected: the rail has one plate behind all items.
             .background(if (selected) CarColors.Primary else androidx.compose.ui.graphics.Color.Transparent)
             .clickable(role = Role.Tab, onClickLabel = label, onClick = onClick)
             .padding(horizontal = if (compact) 0.dp else 20.dp),

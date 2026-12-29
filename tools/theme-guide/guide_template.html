@@ -137,23 +137,25 @@
 
 <h2 id="cau-truc">Cấu trúc <code>theme.json</code></h2>
 <pre><code>{
-  "format": 1,
+  "format": 2,
   "id": "hong-pastel",
   "name": "Pastel Pink",
   "name_vi": "Hồng pastel",
   "author": "Tên bạn",
   "version": "1.0",
   "dark": {
-    "colors":       { "background": "#0A1420", "primary": "#1C8FB5", … },
+    "background":   { "color": "#0A1420", "image": "background.jpg", "imageOpacity": 1.0 },
+    "surfaces":     { "item": { "color": "#12202F", "opacity": 0.80 }, … },
+    "colors":       { "primary": "#1C8FB5", … },
     "homeTiles":    { "allMedia": ["#1C8FB5", "#0E5470"], … },
     "heroGradient": ["#0A2A4A", "#0E5470", "#1FA39A"],
-    "images":       { "hero": "hero.jpg", "background": "background.jpg", "backgroundDim": 0.7 }
+    "images":       { "hero": "hero.jpg" }
   },
   "light": { … cùng cấu trúc … }
 }</code></pre>
 <table>
   <tr><th>Khoá</th><th>Bắt buộc</th><th>Ý nghĩa</th></tr>
-  <tr><td><code>format</code></td><td>có</td><td>Luôn là <code>1</code>.</td></tr>
+  <tr><td><code>format</code></td><td>có</td><td>Luôn là <code>2</code>.</td></tr>
   <tr><td><code>id</code></td><td>có</td><td>Định danh. Trùng theme có sẵn = ghi đè theme đó; trùng theme đã nhập = cập nhật theme đó; không dùng <code>default</code>.</td></tr>
   <tr><td><code>name</code> / <code>name_vi</code></td><td>có / không</td><td>Tên tiếng Anh / tên khi app ở tiếng Việt (tối đa 60 ký tự).</td></tr>
   <tr><td><code>author</code>, <code>version</code></td><td>không</td><td>Hiện dưới tên theme.</td></tr>
@@ -161,14 +163,45 @@
 </table>
 <div class="note">JSON <b>không cho phép chú thích</b> (<code>//</code>) và <b>không cho dấu phẩy thừa</b> sau mục cuối. Mã màu: <code>"#RRGGBB"</code>, hoặc <code>"#AARRGGBB"</code> nếu cần độ mờ (ví dụ <code>"#80000000"</code> = đen mờ 50%).</div>
 <p>Theme nhỏ nhất:</p>
-<pre><code>{ "format": 1, "id": "vang", "name": "Gold", "dark": { "colors": { "primary": "#E0B030", "onPrimary": "#1A1A1A" } } }</code></pre>
+<pre><code>{ "format": 2, "id": "vang", "name": "Gold", "dark": { "colors": { "primary": "#E0B030", "onPrimary": "#1A1A1A" } } }</code></pre>
+
+<h2 id="nen">Nền và các lớp</h2>
+<pre><code>"background": { "color": "#1A2025", "image": "background.webp", "imageOpacity": 1.0 },
+"surfaces": {
+  "item":    { "color": "#252D32", "opacity": 0.80 },
+  "panel":   { "color": "#252D32", "opacity": 0.85 },
+  "bar":     { "color": "#252D32", "opacity": 0.88 },
+  "control": { "color": "#343B43", "opacity": 0.90 }
+}</code></pre>
+<table>
+  <tr><th>Khoá trong <code>background</code></th><th>Ý nghĩa</th><th>Khi bỏ trống</th></tr>
+  <tr><td><code>color</code></td><td>Màu nền màn hình và thanh hệ thống</td><td>Màu nền của theme Tối/Sáng</td></tr>
+  <tr><td><code>gradient</code></td><td>2–5 màu, từ trên xuống dưới, vẽ trên <code>color</code></td><td>Không có</td></tr>
+  <tr><td><code>image</code></td><td>Ảnh nền màn <b>Danh sách</b> và các màn <b>Quản lý</b>, cắt cho vừa màn hình, nên dùng 1920×1080. <b>Không</b> dùng ở màn Phát, Lái xe, màn hình chờ.</td><td>Không có</td></tr>
+  <tr><td><code>imageOpacity</code></td><td>Độ rõ của ảnh, <code>0</code>–<code>1</code>. <code>1</code> = ảnh hiện nguyên, nhỏ hơn thì màu nền lộ ra</td><td><code>1</code></td></tr>
+</table>
+<table>
+  <tr><th>Khoá trong <code>surfaces</code></th><th>Dùng cho</th><th>Theme có ảnh nền</th><th>Theme chỉ có màu</th></tr>
+  <tr><td><code>item</code></td><td>Mọi thứ nằm <b>trực tiếp trên nền</b>: thẻ/dòng bài hát, menu trái (một tấm chung), logo, nhóm nút + đồng hồ, tiêu đề và thông báo</td><td><code>0.80</code></td><td><code>0</code> (trong suốt)</td></tr>
+  <tr><td><code>panel</code></td><td>Khung nội dung (Cài đặt, Thư viện, Playlist…)</td><td><code>0.85</code></td><td><code>1</code></td></tr>
+  <tr><td><code>bar</code></td><td>Thanh phát ở cuối màn hình</td><td><code>0.88</code></td><td><code>1</code></td></tr>
+  <tr><td><code>control</code></td><td>Nút thường, tab, ô tìm kiếm, đầu bảng</td><td><code>0.90</code></td><td><code>1</code></td></tr>
+</table>
+<ul>
+  <li>Mỗi lớp có <code>color</code> (bỏ trống = <code>surface</code>, riêng <code>control</code> = <code>surfaceHigh</code>) và <code>opacity</code> từ <code>0</code> (trong suốt) đến <code>1</code> (đặc).</li>
+  <li>Chỉ <b>nền</b> trong suốt; chữ, icon, ảnh bìa luôn đặc. Khoảng đệm quanh chữ do app đặt sẵn, giống nhau ở mọi theme.</li>
+  <li>Dòng nằm trong khung không có thêm nền riêng: giữa ảnh và chữ chỉ có một lớp mờ.</li>
+  <li>Bài đang phát / mục đang chọn = nền item + <code>primary</code> 22%.</li>
+  <li>Menu sổ xuống, hộp thoại, bàn phím luôn <b>đặc</b>, dùng <code>surface</code> / <code>surfaceHigh</code>.</li>
+</ul>
+<div class="note tip"><b>Theme dùng ảnh:</b> để <code>imageOpacity</code> là <code>1</code>, chỉnh <code>item.opacity</code> trong khoảng <code>0.75</code>–<code>0.85</code>. <b>Theme dùng màu:</b> để <code>item.opacity</code> là <code>0</code>, các lớp khác là <code>1</code>.</div>
 
 <h2 id="mau">Các màu và chỗ dùng</h2>
 <p>Mô phỏng màn Danh sách bằng màu bản Tối của theme mẫu, nhãn vàng là tên khoá:</p>
 <!--ROLES-->
 <table>
   <tr><th>Khoá</th><th>Chỗ dùng</th><th>Gợi ý</th></tr>
-  <tr><td><code>background</code></td><td>Nền màn hình, thanh trạng thái</td><td>Bản Tối: rất tối; bản Sáng: rất sáng.</td></tr>
+  <tr><td><code>background</code></td><td>Như <code>background.color</code>; chỉ dùng khi không có phần <code>background</code></td><td>Bản Tối: rất tối; bản Sáng: rất sáng.</td></tr>
   <tr><td><code>surface</code></td><td>Thẻ, khung, bảng (Cài đặt, danh sách)</td><td>Lệch nhẹ so với <code>background</code>.</td></tr>
   <tr><td><code>surfaceHigh</code></td><td>Nút thường, menu, hộp thoại</td><td>Lệch thêm một bậc.</td></tr>
   <tr><td><code>border</code></td><td>Viền, đường kẻ, rãnh thanh tua</td><td></td></tr>
@@ -190,15 +223,13 @@
 <table>
   <tr><th>Khoá</th><th>Chỗ dùng</th><th>Nên dùng</th></tr>
   <tr><td><code>hero</code></td><td>Khung lớn đầu màn Home (thay gradient)</td><td>Ảnh ngang ≈ 1600×500. Khung rất dẹt (≈ 1550×160 trên màn 1920×1080): đặt phần quan trọng ở <b>dải giữa</b>.</td></tr>
-  <tr><td><code>background</code></td><td>Nền màn Danh sách và các màn Quản lý (không dùng ở màn Phát / Lái xe)</td><td>1920×1080</td></tr>
-  <tr><td><code>backgroundDim</code></td><td>Độ phủ màu <code>background</code> lên ảnh nền, <code>0</code>–<code>0.9</code></td><td><code>0.6</code>–<code>0.8</code></td></tr>
 </table>
 <ul>
   <li>Ảnh để cạnh <code>theme.json</code> hoặc trong thư mục con (<code>"img/nen.jpg"</code>). Tên phải trùng <b>chính xác</b>, kể cả hoa/thường.</li>
   <li>JPG / PNG / WebP, mỗi ảnh ≤ 4 MB, cả zip ≤ 10 MB. Ảnh rộng hơn 1920 px được app tự thu nhỏ.</li>
-  <li>Bản Sáng có thể không dùng ảnh nền: bỏ khoá <code>background</code> trong <code>"light" › "images"</code> (như theme mẫu).</li>
+  <li>Bản Sáng có thể không dùng ảnh nền: bỏ khoá <code>image</code> trong <code>"light" › "background"</code> (như theme mẫu).</li>
 </ul>
-<div class="note tip">Trên xe, ảnh nền sáng hoặc rối làm chữ khó đọc. Dùng ảnh <b>tối, ít chi tiết</b> và <code>backgroundDim</code> ≥ 0.6.</div>
+<div class="note tip">Ảnh nền đặt ở <code>background.image</code> (xem <a href="#nen">Nền và các lớp</a>). Nên dùng ảnh <b>ít chi tiết</b>; bản Tối dùng ảnh tối.</div>
 
 <h2 id="tuong-phan">Độ tương phản</h2>
 <p>Khi nhập, app kiểm tra các cặp màu dưới đây. Thấp hơn mức tối thiểu thì app <b>chỉ cảnh báo</b>, vẫn cho nhập (<i>Vẫn nhập</i>). Tự kiểm tra trước bằng trang "contrast checker" bất kỳ.</p>
@@ -209,7 +240,10 @@
   <tr><td><code>textSecondary</code> trên <code>surface</code></td><td>4.5 : 1</td></tr>
   <tr><td><code>onPrimary</code> trên <code>primary</code></td><td>3 : 1</td></tr>
   <tr><td><code>active</code> trên <code>surface</code></td><td>3 : 1</td></tr>
+  <tr><td><code>text</code> trên <code>surfaces.control</code></td><td>4.5 : 1</td></tr>
+  <tr><td><code>text</code>, <code>textSecondary</code> trên <code>surfaces.item</code> / <code>panel</code> / <code>bar</code></td><td>4.5 : 1</td></tr>
 </table>
+<p>Với <code>surfaces</code>, app tính theo điểm ảnh xấu nhất (trắng hoặc đen) sau lớp mờ. Bị cảnh báo thì tăng <code>opacity</code> của lớp đó, hoặc cho <code>textSecondary</code> gần với <code>text</code> hơn.</p>
 
 <h2 id="nen-zip">Nén zip và nhập vào app</h2>
 <div class="cols">
@@ -243,9 +277,9 @@
   <tr><td>theme.json thiếu mục bắt buộc</td><td>Cần <code>format</code>, <code>id</code>, <code>name</code> và ít nhất một trong <code>dark</code> / <code>light</code>.</td></tr>
   <tr><td>id không hợp lệ</td><td>Chữ thường không dấu, số, dấu <code>-</code>, 3–40 ký tự; không dùng <code>default</code>.</td></tr>
   <tr><td>Mã màu sai</td><td><code>"#RRGGBB"</code> hoặc <code>"#AARRGGBB"</code>. Ô Home 1–2 màu; <code>heroGradient</code> 2–5 màu.</td></tr>
-  <tr><td>Ảnh lỗi hoặc thiếu</td><td>Tên ảnh trong <code>images</code> trùng chính xác tên file (<code>Hero.JPG</code> ≠ <code>hero.jpg</code>); định dạng PNG / JPG / WebP.</td></tr>
+  <tr><td>Ảnh lỗi hoặc thiếu</td><td>Tên ảnh trong <code>images</code> / <code>background</code> trùng chính xác tên file (<code>Hero.JPG</code> ≠ <code>hero.jpg</code>); định dạng PNG / JPG / WebP.</td></tr>
   <tr><td>File theme quá lớn</td><td>Zip ≤ 10 MB, mỗi ảnh ≤ 4 MB: giảm chất lượng hoặc kích thước ảnh.</td></tr>
-  <tr><td>Theme dùng định dạng mới hơn</td><td><code>format</code> phải là <code>1</code>, hoặc cập nhật app.</td></tr>
+  <tr><td>Theme dùng định dạng mới hơn</td><td><code>format</code> phải là <code>2</code>, hoặc cập nhật app (app 1.0.11 trở về trước chỉ nhận <code>1</code>).</td></tr>
   <tr><td>Đường dẫn trong zip không hợp lệ</td><td>Không dùng <code>..</code>, <code>C:</code> hay đường dẫn tuyệt đối trong tên ảnh.</td></tr>
 </table>
 
@@ -258,7 +292,7 @@
   <li>Giữ file theme chưa nén trên máy tính để lần sau sửa tiếp.</li>
 </ul>
 
-<footer>Quy định đầy đủ của định dạng: <a href="../10-THEME-FORMAT.md">docs/10-THEME-FORMAT.md</a> · Bản Markdown: <a href="README.md">README.md</a> · Định dạng theme: format 1.</footer>
+<footer>Quy định đầy đủ của định dạng: <a href="../10-THEME-FORMAT.md">docs/10-THEME-FORMAT.md</a> · Bản Markdown: <a href="README.md">README.md</a> · Định dạng theme: format 2.</footer>
 </main>
 </body>
 </html>

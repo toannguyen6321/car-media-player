@@ -40,3 +40,6 @@ sample_data/
 
 # Claude transcript snapshots: too large for GitHub (50MB+), kept local only for now
 .claude-session/sessions/
+
+# Screenshot sets (200MB+), kept local only (user decision 2026-12-29)
+docs/screenshots/

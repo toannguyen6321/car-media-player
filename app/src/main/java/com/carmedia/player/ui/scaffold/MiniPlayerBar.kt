@@ -76,7 +76,8 @@ fun MiniPlayerBar(
     val isVideo = p.isVideo || ui.current?.type == MediaType.VIDEO
     Surface(
         modifier = modifier.fillMaxWidth().height(Dimens.MiniBarHeight),
-        color = CarColors.Surface,
+        color = CarColors.Bar,
+        contentColor = CarColors.Text,
         border = BorderStroke(1.dp, CarColors.Border),
     ) {
         Row(Modifier.padding(horizontal = Dimens.GutterLarge), verticalAlignment = Alignment.CenterVertically) {

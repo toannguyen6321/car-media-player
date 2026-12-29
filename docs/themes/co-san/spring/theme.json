@@ -1,13 +1,21 @@
 {
-  "format": 1,
+  "format": 2,
   "id": "spring",
   "name": "Spring",
   "name_vi": "Mùa xuân",
   "author": "Car Media Player",
   "version": "1.0",
   "dark": {
+    "background": {
+      "color": "#0F1712"
+    },
+    "surfaces": {
+      "item": { "color": "#18231C", "opacity": 0.00 },
+      "panel": { "color": "#18231C", "opacity": 1.00 },
+      "bar": { "color": "#18231C", "opacity": 1.00 },
+      "control": { "color": "#213027", "opacity": 1.00 }
+    },
     "colors": {
-      "background": "#0F1712",
       "surface": "#18231C",
       "surfaceHigh": "#213027",
       "border": "#2F4236",
@@ -34,8 +42,16 @@
     "heroGradient": ["#1F5C45", "#4E8A5E", "#C9708E"]
   },
   "light": {
+    "background": {
+      "color": "#F1F8F0"
+    },
+    "surfaces": {
+      "item": { "color": "#FFFFFF", "opacity": 0.00 },
+      "panel": { "color": "#FFFFFF", "opacity": 1.00 },
+      "bar": { "color": "#FFFFFF", "opacity": 1.00 },
+      "control": { "color": "#E1F0E2", "opacity": 1.00 }
+    },
     "colors": {
-      "background": "#F1F8F0",
       "surface": "#FFFFFF",
       "surfaceHigh": "#E1F0E2",
       "border": "#C3DCC6",

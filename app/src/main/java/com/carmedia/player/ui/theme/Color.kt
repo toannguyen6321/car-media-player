@@ -50,7 +50,35 @@ data class CarPalette(
     val heroGradient: List<Color> = DefaultHeroGradient,
     /** Decorative hills + road on the hero (far, near, road). */
     val heroHills: List<Color> = DefaultHeroHills,
+    /** Screen background gradient (top → bottom) over [background]; null = plain colour. */
+    val backgroundGradient: List<Color>? = null,
+    /*
+     * Fills of the layers between the screen background and the text (docs/10 "surfaces"), alpha
+     * included. Only fills are translucent, never text, icons or artwork. Menus, dialogs and the
+     * keyboard keep the opaque surface / surfaceHigh.
+     */
+    /** Anything lying directly on the screen background: song cards/rows, rail, header groups. */
+    val item: Color = surface.copy(alpha = SurfaceDefaults.ITEM_PLAIN),
+    /** Content panels (Settings, Library…). */
+    val panel: Color = surface,
+    /** Mini player bar. */
+    val bar: Color = surface,
+    /** Plain buttons, tabs, table headers. */
+    val control: Color = surfaceHigh,
 )
+
+/**
+ * Default opacity of each layer. On a colour theme the item layer is transparent and the others
+ * are solid; on an image theme the image shows at full strength and the layers carry the text
+ * (user decision 2026-12-29: no veil over the whole image).
+ */
+object SurfaceDefaults {
+    const val ITEM_PLAIN = 0f
+    const val ITEM_ON_IMAGE = 0.80f
+    const val PANEL_ON_IMAGE = 0.85f
+    const val BAR_ON_IMAGE = 0.88f
+    const val CONTROL_ON_IMAGE = 0.90f
+}
 
 val DefaultHomeTiles = HomeTiles(
     allMedia = TileColors(Color(0xFF3B5FD9), Color(0xFF2A3F94)),
@@ -68,13 +96,13 @@ val NeutralHeroHills = listOf(Color(0x59000000), Color(0x8C000000), Color(0xB300
 
 /**
  * Images of the current theme (absolute files in the app's theme folder). [background] is drawn
- * behind the song list and the management screens under a layer of the background colour at
- * [backgroundDim] opacity, so text stays readable.
+ * behind the song list and the management screens at [backgroundOpacity] over the background
+ * colour; text on it stays readable thanks to the item / panel fills of [CarPalette].
  */
 @Immutable
-data class ThemeImages(val hero: File? = null, val background: File? = null, val backgroundDim: Float = DEFAULT_BACKGROUND_DIM) {
+data class ThemeImages(val hero: File? = null, val background: File? = null, val backgroundOpacity: Float = DEFAULT_BACKGROUND_OPACITY) {
     companion object {
-        const val DEFAULT_BACKGROUND_DIM = 0.6f
+        const val DEFAULT_BACKGROUND_OPACITY = 1f
         val None = ThemeImages()
     }
 }
@@ -144,6 +172,14 @@ object CarColors {
     val OnPrimary: Color get() = palette.onPrimary
     val Folder: Color get() = palette.folder
     val VideoFile: Color get() = palette.videoFile
+
+    // Layer fills, possibly translucent (see CarPalette.item…control).
+    val Item: Color get() = palette.item
+    val Panel: Color get() = palette.panel
+    val Bar: Color get() = palette.bar
+    val Control: Color get() = palette.control
+    /** Search boxes: the background colour, as see-through as the other controls. */
+    val Field: Color get() = palette.background.copy(alpha = palette.control.alpha)
 
     /** Video is always on black (PB-20 letterbox), whatever the theme. */
     val VideoBackground = Color.Black

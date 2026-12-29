@@ -1,13 +1,21 @@
 {
-  "format": 1,
+  "format": 2,
   "id": "sunset",
   "name": "Sunset",
   "name_vi": "Hoàng hôn",
   "author": "Car Media Player",
   "version": "1.0",
   "dark": {
+    "background": {
+      "color": "#140E12"
+    },
+    "surfaces": {
+      "item": { "color": "#221820", "opacity": 0.00 },
+      "panel": { "color": "#221820", "opacity": 1.00 },
+      "bar": { "color": "#221820", "opacity": 1.00 },
+      "control": { "color": "#2E2129", "opacity": 1.00 }
+    },
     "colors": {
-      "background": "#140E12",
       "surface": "#221820",
       "surfaceHigh": "#2E2129",
       "border": "#45323D",
@@ -34,8 +42,16 @@
     "heroGradient": ["#2A1436", "#8E3A59", "#E0703A"]
   },
   "light": {
+    "background": {
+      "color": "#FDF1EA"
+    },
+    "surfaces": {
+      "item": { "color": "#FFFFFF", "opacity": 0.00 },
+      "panel": { "color": "#FFFFFF", "opacity": 1.00 },
+      "bar": { "color": "#FFFFFF", "opacity": 1.00 },
+      "control": { "color": "#F6DFD2", "opacity": 1.00 }
+    },
     "colors": {
-      "background": "#FDF1EA",
       "surface": "#FFFFFF",
       "surfaceHigh": "#F6DFD2",
       "border": "#E5C3B2",

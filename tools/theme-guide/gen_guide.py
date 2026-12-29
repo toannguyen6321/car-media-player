@@ -29,12 +29,17 @@ def css_color(c):
     return '#' + c
 
 
+def colors(v):
+    """Colours of a variant; format 2 keeps the background colour in its own block."""
+    return {k: css_color(x) for k, x in {**v['colors'], 'background': v['background']['color']}.items()}
+
+
 def tile(t):
     return f'linear-gradient(90deg,{css_color(t[0])},{css_color(t[-1])})'
 
 
 def mock(v, label, hero_img=None):
-    c = {k: css_color(x) for k, x in v['colors'].items()}
+    c = colors(v)
     tiles = v['homeTiles']
     grad = v.get('heroGradient', ['#1D2A5C', '#6B3A7A', '#D9774A'])
     hero_bg = f"url('{hero_img}') center/cover" if hero_img else 'linear-gradient(180deg,' + ','.join(css_color(g) for g in grad) + ')'
@@ -72,7 +77,7 @@ def gallery():
 def role_map():
     """A labelled mock of the song-list screen in the sample theme's dark colours."""
     v = load(os.path.join(T, 'theme-mau', 'theme.json'))['dark']
-    c = {k: css_color(x) for k, x in v['colors'].items()}
+    c = colors(v)
     return f'''<div class="screen" style="background:{c['background']};color:{c['text']}">
   <div class="s-tabs">
     <span class="tag" style="background:{c['primary']};color:{c['onPrimary']}">Tất cả <em>primary · onPrimary</em></span>
@@ -89,7 +94,7 @@ def role_map():
   <div class="s-mini" style="background:{c['surface']};border-color:{c['border']}">
     <span>❚❚</span><div class="m-bar wide" style="background:{c['border']}"><b style="background:{c['primary']}"></b></div><em>thanh tua: primary / border</em>
   </div>
-  <div class="s-cap"><em>background (nền màn hình, có thể có ảnh nền phủ màu này)</em></div>
+  <div class="s-cap"><em>background (nền màn hình: màu, gradient hoặc ảnh)</em></div>
 </div>'''
 
 

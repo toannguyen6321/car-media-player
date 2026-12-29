@@ -23,6 +23,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.carmedia.player.ui.theme.CarColors
+import androidx.compose.foundation.shape.RoundedCornerShape
+import com.carmedia.player.ui.theme.itemBackground
+import com.carmedia.player.ui.theme.LocalOnPanel
 import com.carmedia.player.ui.theme.Dimens
 
 /** A button of an empty/error state. */
@@ -48,6 +51,12 @@ fun StateView(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Dimens.Gutter),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
+    ) {
+    // Directly on the screen background (which may be an image) the message gets an item plate.
+    val onPanel = LocalOnPanel.current
+    Column(
+        if (onPanel) Modifier else Modifier.itemBackground(RoundedCornerShape(Dimens.Corner)).padding(Dimens.GutterLarge),
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         when {
             loading -> CircularProgressIndicator(Modifier.size(48.dp), color = CarColors.Active, strokeWidth = 3.dp)
@@ -76,6 +85,7 @@ fun StateView(
                 actions.forEach { CarButton(it.label, it.onClick, icon = it.icon, primary = it.primary) }
             }
         }
+    }
     }
     }
 }

@@ -5,7 +5,9 @@ import androidx.compose.ui.graphics.toArgb
 import com.carmedia.player.ui.theme.CarPalette
 import com.carmedia.player.ui.theme.DarkPalette
 import com.carmedia.player.ui.theme.LightPalette
+import com.carmedia.player.ui.theme.ThemeImages
 import com.carmedia.player.ui.theme.TileColors
+import java.util.Locale
 
 /**
  * Writes a theme back as `theme.json` with every colour and Home tile spelled out (the values
@@ -32,18 +34,25 @@ object ThemeExport {
 
     private fun variant(v: ThemeVariant, p: CarPalette): String {
         val parts = buildList {
-            add("\"colors\": " + obj(ThemeCodec.COLOR_KEYS.map { it to str(hex(color(p, it))) }, 4))
+            val background = buildList {
+                add("color" to str(hex(p.background)))
+                v.backgroundGradient?.let { g -> add("gradient" to "[" + g.joinToString(", ") { str(hex(it)) } + "]") }
+                v.backgroundImage?.let {
+                    add("image" to str(it))
+                    add("imageOpacity" to number(v.backgroundOpacity ?: ThemeImages.DEFAULT_BACKGROUND_OPACITY))
+                }
+            }
+            add("\"background\": " + obj(background, 4))
+            add("\"surfaces\": " + obj(listOf("item" to p.item, "panel" to p.panel, "bar" to p.bar, "control" to p.control).map { (k, c) ->
+                k to "{ \"color\": ${str(hex(c.copy(alpha = 1f)))}, \"opacity\": ${number(c.alpha)} }"
+            }, 4))
+            add("\"colors\": " + obj((ThemeCodec.COLOR_KEYS - "background").map { it to str(hex(color(p, it))) }, 4))
             val t = p.homeTiles
             val tiles = listOf(t.allMedia, t.video, t.audio, t.favorites, t.playlists, t.stats)
             add("\"homeTiles\": " + obj(ThemeCodec.TILE_KEYS.zip(tiles) { k, c -> k to pair(c) }, 4))
             // Only when the theme sets it: a gradient also switches the hills to neutral ones.
             v.heroGradient?.let { g -> add("\"heroGradient\": [" + g.joinToString(", ") { str(hex(it)) } + "]") }
-            val images = buildList {
-                v.heroImage?.let { add("hero" to str(it)) }
-                v.backgroundImage?.let { add("background" to str(it)) }
-                v.backgroundDim?.let { add("backgroundDim" to it.toString()) }
-            }
-            if (images.isNotEmpty()) add("\"images\": " + obj(images, 4))
+            v.heroImage?.let { add("\"images\": " + obj(listOf("hero" to str(it)), 4)) }
         }
         return "{\n" + parts.joinToString(",\n") { "    $it" } + "\n  }"
     }
@@ -53,10 +62,12 @@ object ThemeExport {
         return "{\n" + entries.joinToString(",\n") { (k, v) -> "$pad${str(k)}: $v" } + "\n" + " ".repeat(indent) + "}"
     }
 
+    /** Colours hold alpha in 8 bits: two decimals give back the value the author wrote. */
+    private fun number(v: Float) = String.format(Locale.ROOT, "%.2f", v)
+
     private fun pair(c: TileColors) = "[${str(hex(c.from))}, ${str(hex(c.to))}]"
 
     private fun color(p: CarPalette, key: String): Color = when (key) {
-        "background" -> p.background
         "surface" -> p.surface
         "surfaceHigh" -> p.surfaceHigh
         "border" -> p.border

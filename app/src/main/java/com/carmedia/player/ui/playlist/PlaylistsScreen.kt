@@ -249,7 +249,7 @@ private fun PlaylistCard(
     Column(
         Modifier
             .clip(shape)
-            .background(CarColors.SurfaceHigh)
+            .background(CarColors.Control)
             .border(if (selected) 3.dp else 1.dp, if (selected) CarColors.Primary else CarColors.Border, shape)
             .clickable(onClick = onClick),
     ) {

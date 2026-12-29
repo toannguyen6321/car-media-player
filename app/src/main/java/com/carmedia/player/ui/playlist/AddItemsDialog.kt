@@ -28,6 +28,8 @@ import com.carmedia.player.ui.components.MediaList
 import com.carmedia.player.ui.components.SearchField
 import com.carmedia.player.ui.components.matchesSearch
 import com.carmedia.player.ui.theme.CarColors
+import androidx.compose.runtime.CompositionLocalProvider
+import com.carmedia.player.ui.theme.LocalOnPanel
 
 /** P04-02 "Add items": multi-select from the available library, appended in tap order. */
 @Composable
@@ -45,7 +47,8 @@ fun AddItemsDialog(rows: List<LibraryRow>, onAdd: (List<Long>) -> Unit, onDismis
             Column {
                 SearchField(search, { search = it }, stringResource(R.string.playlist_add_search), Modifier.fillMaxWidth(), systemKeyboard = true)
                 Spacer(Modifier.height(10.dp))
-                Column(Modifier.heightIn(max = 460.dp)) {
+                // The dialog is opaque: its rows need no fill of their own.
+                CompositionLocalProvider(LocalOnPanel provides true) { Column(Modifier.heightIn(max = 460.dp)) {
                     MediaList(
                         rows = shown,
                         onPlay = { i ->
@@ -58,7 +61,7 @@ fun AddItemsDialog(rows: List<LibraryRow>, onAdd: (List<Long>) -> Unit, onDismis
                             Spacer(Modifier.width(8.dp))
                         },
                     )
-                }
+                } }
             }
         },
         confirmButton = {
