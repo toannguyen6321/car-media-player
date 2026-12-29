@@ -6,11 +6,11 @@ Theme đổi màu và ảnh nền của app mà không cần cài lại app (CAR
 
 **Mẫu:** [`docs/themes/theme-mau.zip`](themes/theme-mau.zip) (theme "Đại dương", nhập thử được ngay) và thư mục [`docs/themes/theme-mau/`](themes/theme-mau/) là nội dung đã giải nén của nó: `theme.json` có **đủ mọi khoá**, cả biến thể Tối và Sáng, kèm `hero.jpg` và `background.jpg`. Muốn làm theme mới: chép thư mục này, đổi `id` + `name`, sửa màu/ảnh, nén lại thành `.zip`.
 
-**8 theme có sẵn dạng file:** [`docs/themes/co-san/`](themes/co-san/) có `<id>.zip` + thư mục `<id>/theme.json` cho từng theme có sẵn, ghi **đủ mọi màu và ô Home** đúng như app đang hiển thị (unit test `BuiltInThemesExportTest` kiểm tra file luôn khớp code). Dùng làm điểm bắt đầu để sửa một theme có sẵn.
+**12 theme có sẵn dạng file:** [`docs/themes/co-san/`](themes/co-san/) có `<id>.zip` + thư mục `<id>/theme.json` cho từng theme có sẵn: Tối/Sáng ghi **đủ mọi màu và ô Home**, 10 theme có ảnh = đúng file trong APK (zip kèm ảnh). Unit test `BuiltInThemesExportTest` kiểm tra file luôn khớp app. Dùng làm điểm bắt đầu để sửa một theme có sẵn.
 
 ## Theme có sẵn trong app
 
-8 theme có sẵn (không xóa được, không cần file): **Tối** (`dark`, mặc định) và **Sáng** (`light`) là hai bảng màu cố định của app; **Bình minh** (`sunrise`), **Hoàng hôn** (`sunset`), **Mùa xuân** (`spring`), **Mùa hè** (`summer`), **Mùa thu** (`autumn`), **Mùa đông** (`winter`) mỗi theme có cả bản Tối và Sáng, chế độ **Tối / Sáng / Tự động** chọn bản (Tự động = tối vào ban đêm). Theme có sẵn không có ảnh, chỉ có màu, ô Home và gradient Home.
+12 theme có sẵn (không xóa được, không cần file): **Tối** (`dark`, mặc định) và **Sáng** (`light`) là hai bảng màu cố định của app. Từ 1.0.12 (quyết định người dùng 2026-12-29) **mọi file theme `.zip` trong `design_UI/themes/v2` là theme mặc định của APK**: lúc build, task Gradle `bundleThemes` giải nén từng zip vào APK (`assets/themes/<id>/`: `theme.json` + ảnh, ảnh đọc thẳng từ APK, không chép ra). Thêm/sửa zip trong thư mục đó rồi build lại là thêm/cập nhật theme mặc định; build báo lỗi nếu zip thiếu `theme.json`, `id` sai hoặc hai zip trùng `id`. Hiện có mười theme: **Bình minh** (`sunrise`), **Hoàng hôn** (`sunset`), **Mùa xuân** (`spring`), **Mùa hè** (`summer`), **Mùa thu** (`autumn`), **Mùa đông** (`winter`) — thay các bản chỉ có màu trước đây — và **Tết Việt** (`vietnamese-tet`), **Tranh Đông Hồ** (`dong-ho`), **Diamond Cave** (`diamond-cave`), **KP Demon Hunters** (`kp-demon-hunters`). Mỗi theme có cả bản Tối và Sáng, chế độ **Tối / Sáng / Tự động** chọn bản (Tự động = tối vào ban đêm). Tên hiển thị lấy từ `name`/`name_vi` trong `theme.json`.
 
 **Sửa (ghi đè) theme có sẵn** (quyết định người dùng 2026-12-29): nhập file có `id` trùng một theme có sẵn (ví dụ sửa `co-san/autumn/theme.json`, giữ `"id": "autumn"`, nén lại) → app hỏi trước, rồi dòng theme có sẵn đó dùng màu/ảnh của file (ghi "Đã thay bằng “tên trong file” vX"), vẫn đúng chỗ trong danh sách, không thêm dòng mới. Nút **Khôi phục gốc** trên dòng đó xóa bản đã nhập, theme quay về màu gốc và vẫn được chọn. Nhập lại cùng `id` = thay bản sửa trước. Sao lưu chỉ lưu `id`, nên khôi phục trên máy khác sẽ hiện bản gốc cho tới khi nhập lại file sửa.
 
@@ -42,7 +42,7 @@ Tạo zip trên Windows: chọn `theme.json` + các ảnh → chuột phải ›
 | Khoá | Bắt buộc | Ý nghĩa |
 |---|---|---|
 | `format` | có | Số nguyên, hiện là `2`. File `1` cũ vẫn nhập được (xem [Theme cũ](#theme-cũ-format-1)). Lớn hơn mức app hiểu thì app từ chối và báo cần cập nhật app. |
-| `id` | có | Định danh: chữ thường `a–z`, số, dấu `-`, dài 3–40 ký tự, khác `default`. Trùng `id` theme có sẵn (`dark`, `light`, `sunrise`, `sunset`, `spring`, `summer`, `autumn`, `winter`) = **ghi đè** theme có sẵn đó (xem trên); trùng `id` theme đã nhập = **thay thế** (cập nhật) theme đó. Muốn có theme riêng bên cạnh theme có sẵn thì đặt `id` mới. |
+| `id` | có | Định danh: chữ thường `a–z`, số, dấu `-`, dài 3–40 ký tự, khác `default`. Trùng `id` theme có sẵn (`dark`, `light`, `sunrise`, `sunset`, `spring`, `summer`, `autumn`, `winter`, `vietnamese-tet`, `dong-ho`, `diamond-cave`, `kp-demon-hunters`) = **ghi đè** theme có sẵn đó (xem trên); trùng `id` theme đã nhập = **thay thế** (cập nhật) theme đó. Muốn có theme riêng bên cạnh theme có sẵn thì đặt `id` mới. |
 | `name` | có | Tên hiển thị (tối đa 60 ký tự). |
 | `name_vi` | không | Tên khi app ở tiếng Việt. |
 | `author`, `version` | không | Hiện dưới tên theme; `version` hiện trong hộp thoại thay thế. |
@@ -169,7 +169,7 @@ Theme trùng `id` với theme đã cài: app hỏi **Thay thế** trước khi g
 ## 4. Trong app
 
 - Theme hợp lệ được **chép vào bộ nhớ riêng của app** (`files/themes/<id>/`), rút USB vẫn dùng được; nhập xong thì áp dụng luôn.
-- Danh sách theme: 8 theme có sẵn + các theme đã nhập; mỗi theme có ô xem trước màu (theo chế độ Tối/Sáng đang dùng), **Áp dụng**; theme nhập có thêm **Xóa** (đang dùng thì quay về **Tối**); theme có sẵn đã bị ghi đè có **Khôi phục gốc**.
+- Danh sách theme: 12 theme có sẵn + các theme đã nhập; mỗi theme có ô xem trước màu (theo chế độ Tối/Sáng đang dùng), **Áp dụng**; theme nhập có thêm **Xóa** (đang dùng thì quay về **Tối**); theme có sẵn đã bị ghi đè có **Khôi phục gốc**.
 - Theme đang chọn bị hỏng/mất khi khởi động → dùng **Tối**, không crash.
 - **Sao lưu** chỉ lưu theme nào đang chọn (`themeId`), không lưu file theme. Khôi phục trên máy chưa có theme đó → hiện **Tối** cho tới khi nhập theme cùng `id`.
 - Không đổi theo theme: lớp phủ đen/trắng trên video (PB-20), font, cỡ chữ (chỉnh ở Cài đặt › Cỡ chữ), kích thước nút, icon, bố cục.

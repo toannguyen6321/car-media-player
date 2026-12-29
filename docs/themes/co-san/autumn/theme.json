@@ -1,80 +1,164 @@
 {
   "format": 2,
   "id": "autumn",
-  "name": "Autumn",
-  "name_vi": "Mùa thu",
+  "name": "Autumn – Ruby Autumn",
+  "name_vi": "Mùa thu – Ruby Autumn",
   "author": "Car Media Player",
-  "version": "1.0",
+  "version": "2.1",
   "dark": {
-    "background": {
-      "color": "#16110C"
-    },
-    "surfaces": {
-      "item": { "color": "#221A13", "opacity": 0.00 },
-      "panel": { "color": "#221A13", "opacity": 1.00 },
-      "bar": { "color": "#221A13", "opacity": 1.00 },
-      "control": { "color": "#2E2319", "opacity": 1.00 }
-    },
     "colors": {
-      "surface": "#221A13",
-      "surfaceHigh": "#2E2319",
-      "border": "#463526",
-      "primary": "#B85E18",
-      "onPrimary": "#FFFFFF",
-      "active": "#F2A65A",
-      "text": "#F8F1E8",
-      "textSecondary": "#B5A390",
-      "favorite": "#E86A6A",
-      "success": "#8CC77A",
-      "warning": "#F2C15C",
-      "error": "#FF7B6E",
-      "folder": "#F1C14E",
-      "videoFile": "#B18CFF"
+      "background": "#241C1C",
+      "surface": "#392D2C",
+      "surfaceHigh": "#4B3834",
+      "border": "#69514B",
+      "primary": "#FF6C62",
+      "onPrimary": "#361D1C",
+      "active": "#FFC0A8",
+      "text": "#FFF5EF",
+      "textSecondary": "#F1DDD4",
+      "favorite": "#FF8DB0",
+      "success": "#79DAB2",
+      "warning": "#FFD17C",
+      "error": "#FF8D7D",
+      "folder": "#FFD17C",
+      "videoFile": "#C9A8FF"
     },
     "homeTiles": {
-      "allMedia": ["#B85E18", "#7A3A0C"],
-      "video": ["#A83A2A", "#6A2014"],
-      "audio": ["#8C8A2A", "#5A5814"],
-      "favorites": ["#D9892A", "#94560F"],
-      "playlists": ["#8A4A6E", "#5A2A44"],
-      "stats": ["#9C6A3A", "#64401C"]
+      "allMedia": [
+        "#B72E4B",
+        "#951D40"
+      ],
+      "video": [
+        "#BE4430",
+        "#99301F"
+      ],
+      "audio": [
+        "#A44F27",
+        "#813A1C"
+      ],
+      "favorites": [
+        "#BD356E",
+        "#942652"
+      ],
+      "playlists": [
+        "#8051A3",
+        "#623C83"
+      ],
+      "stats": [
+        "#96671C",
+        "#775017"
+      ]
     },
-    "heroGradient": ["#3B1F14", "#7A3418", "#C27A28"]
+    "heroGradient": [
+      "#7F183B",
+      "#D92D55",
+      "#FF5268",
+      "#F39245",
+      "#FFD17C"
+    ],
+    "images": {
+      "hero": "hero.webp"
+    },
+    "background": {
+      "color": "#241C1C",
+      "image": "background.webp",
+      "imageOpacity": 1.0
+    },
+    "surfaces": {
+      "item": {
+        "color": "#392D2C",
+        "opacity": 0.8
+      },
+      "panel": {
+        "color": "#392D2C",
+        "opacity": 0.85
+      },
+      "bar": {
+        "color": "#392D2C",
+        "opacity": 0.88
+      },
+      "control": {
+        "color": "#4B3834",
+        "opacity": 0.9
+      }
+    }
   },
   "light": {
-    "background": {
-      "color": "#FBF4EA"
-    },
-    "surfaces": {
-      "item": { "color": "#FFFFFF", "opacity": 0.00 },
-      "panel": { "color": "#FFFFFF", "opacity": 1.00 },
-      "bar": { "color": "#FFFFFF", "opacity": 1.00 },
-      "control": { "color": "#F3E4CF", "opacity": 1.00 }
-    },
     "colors": {
-      "surface": "#FFFFFF",
-      "surfaceHigh": "#F3E4CF",
-      "border": "#E2CBAE",
-      "primary": "#A14E18",
+      "background": "#FFF4EA",
+      "surface": "#FFFAF5",
+      "surfaceHigh": "#F4E5DC",
+      "border": "#DFC5B6",
+      "primary": "#B82436",
       "onPrimary": "#FFFFFF",
-      "active": "#8C4314",
-      "text": "#2A1C10",
-      "textSecondary": "#6B5440",
-      "favorite": "#B83A3A",
-      "success": "#3F7A2E",
-      "warning": "#8F5A00",
-      "error": "#B8322A",
-      "folder": "#F1C14E",
-      "videoFile": "#B18CFF"
+      "active": "#A51C2D",
+      "text": "#43272A",
+      "textSecondary": "#62403C",
+      "favorite": "#B72B62",
+      "success": "#197650",
+      "warning": "#995D0C",
+      "error": "#B72D33",
+      "folder": "#955E0B",
+      "videoFile": "#7043AC"
     },
     "homeTiles": {
-      "allMedia": ["#B85E18", "#7A3A0C"],
-      "video": ["#A83A2A", "#6A2014"],
-      "audio": ["#8C8A2A", "#5A5814"],
-      "favorites": ["#D9892A", "#94560F"],
-      "playlists": ["#8A4A6E", "#5A2A44"],
-      "stats": ["#9C6A3A", "#64401C"]
+      "allMedia": [
+        "#B72E4B",
+        "#951D40"
+      ],
+      "video": [
+        "#BE4430",
+        "#99301F"
+      ],
+      "audio": [
+        "#A44F27",
+        "#813A1C"
+      ],
+      "favorites": [
+        "#BD356E",
+        "#942652"
+      ],
+      "playlists": [
+        "#8051A3",
+        "#623C83"
+      ],
+      "stats": [
+        "#96671C",
+        "#775017"
+      ]
     },
-    "heroGradient": ["#3B1F14", "#7A3418", "#C27A28"]
+    "heroGradient": [
+      "#A02848",
+      "#D92D55",
+      "#FF5268",
+      "#F39245",
+      "#FFD17C"
+    ],
+    "images": {
+      "hero": "hero.webp"
+    },
+    "background": {
+      "color": "#FFF4EA",
+      "image": "background.webp",
+      "imageOpacity": 1.0
+    },
+    "surfaces": {
+      "item": {
+        "color": "#FFFAF5",
+        "opacity": 0.8
+      },
+      "panel": {
+        "color": "#FFFAF5",
+        "opacity": 0.85
+      },
+      "bar": {
+        "color": "#FFFAF5",
+        "opacity": 0.88
+      },
+      "control": {
+        "color": "#F4E5DC",
+        "opacity": 0.9
+      }
+    }
   }
 }

@@ -5,7 +5,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
-import java.io.File
 
 /** Gradient (from → to) of one Home shortcut tile. */
 @Immutable
@@ -95,12 +94,17 @@ val DefaultHeroHills = listOf(Color(0xFF3A2A55), Color(0xFF241B38), Color(0xFF15
 val NeutralHeroHills = listOf(Color(0x59000000), Color(0x8C000000), Color(0xB3000000))
 
 /**
- * Images of the current theme (absolute files in the app's theme folder). [background] is drawn
+ * Images of the current theme (files in the app's theme folder, or assets of a bundled theme). [background] is drawn
  * behind the song list and the management screens at [backgroundOpacity] over the background
  * colour; text on it stays readable thanks to the item / panel fills of [CarPalette].
  */
 @Immutable
-data class ThemeImages(val hero: File? = null, val background: File? = null, val backgroundOpacity: Float = DEFAULT_BACKGROUND_OPACITY) {
+data class ThemeImages(
+    /** Coil model: a [java.io.File] (imported theme) or a `file:///android_asset/` URI (bundled theme). */
+    val hero: Any? = null,
+    val background: Any? = null,
+    val backgroundOpacity: Float = DEFAULT_BACKGROUND_OPACITY,
+) {
     companion object {
         const val DEFAULT_BACKGROUND_OPACITY = 1f
         val None = ThemeImages()

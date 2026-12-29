@@ -47,6 +47,7 @@ import androidx.lifecycle.viewModelScope
 import com.carmedia.player.R
 import com.carmedia.player.core.util.AppLog
 import com.carmedia.player.data.settings.SettingsRepository
+import com.carmedia.player.data.theme.BuiltInTheme
 import com.carmedia.player.data.theme.BuiltInThemes
 import com.carmedia.player.data.theme.ContrastIssue
 import com.carmedia.player.data.theme.DEFAULT_THEME_ID
@@ -188,7 +189,7 @@ fun ThemeSection(vm: ThemeSettingsViewModel = hiltViewModel()) {
             val override = installed.firstOrNull { it.spec.id == b.spec.id }
             val shown = override?.spec ?: b.spec
             ThemeRow(
-                name = stringResource(b.name),
+                name = b.displayName(vietnamese),
                 detail = if (override == null) {
                     stringResource(R.string.theme_builtin) + " · " + variants(b.spec)
                 } else {
@@ -231,7 +232,7 @@ fun ThemeSection(vm: ThemeSettingsViewModel = hiltViewModel()) {
         ConfirmDialog(
             title = stringResource(if (builtIn != null) R.string.theme_restore_title else R.string.theme_delete_title),
             text = if (builtIn != null) {
-                stringResource(R.string.theme_restore_text, stringResource(builtIn.name), t.spec.displayName(vietnamese))
+                stringResource(R.string.theme_restore_text, builtIn.displayName(vietnamese), t.spec.displayName(vietnamese))
             } else {
                 stringResource(R.string.theme_delete_text, t.spec.displayName(vietnamese))
             },
@@ -242,6 +243,10 @@ fun ThemeSection(vm: ThemeSettingsViewModel = hiltViewModel()) {
         )
     }
 }
+
+/** Dark / Light have a string; a bundled theme uses its theme.json name. */
+@Composable
+private fun BuiltInTheme.displayName(vietnamese: Boolean): String = name?.let { stringResource(it) } ?: spec.displayName(vietnamese)
 
 /** Zip only (user decision 2026-12-29); some providers report the Windows zip type. */
 private val ZIP_TYPES = arrayOf("application/zip", "application/x-zip-compressed")
@@ -259,7 +264,7 @@ private fun variants(s: com.carmedia.player.data.theme.ThemeSpec): String = stri
 private fun ConfirmImportDialog(p: PreparedTheme, vietnamese: Boolean, vm: ThemeSettingsViewModel) {
     val builtIn = BuiltInThemes.find(p.spec.id)
     val lines = buildList {
-        if (builtIn != null) add(stringResource(R.string.theme_override_text, stringResource(builtIn.name)))
+        if (builtIn != null) add(stringResource(R.string.theme_override_text, builtIn.displayName(vietnamese)))
         p.replaces?.let { old ->
             add(stringResource(R.string.theme_replace_text, old.spec.displayName(vietnamese), old.spec.version ?: "—", p.spec.version ?: "—"))
         }

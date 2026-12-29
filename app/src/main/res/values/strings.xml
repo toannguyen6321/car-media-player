@@ -615,12 +615,6 @@
     <string name="theme_builtin">Built in</string>
     <string name="theme_builtin_dark">Dark</string>
     <string name="theme_builtin_light">Light</string>
-    <string name="theme_builtin_sunrise">Sunrise</string>
-    <string name="theme_builtin_sunset">Sunset</string>
-    <string name="theme_builtin_spring">Spring</string>
-    <string name="theme_builtin_summer">Summer</string>
-    <string name="theme_builtin_autumn">Autumn</string>
-    <string name="theme_builtin_winter">Winter</string>
     <string name="theme_err_not_zip">A theme file must be a .zip file (chosen: %1$s).</string>
     <string name="theme_builtin_overridden">Replaced by “%1$s” v%2$s</string>
     <string name="theme_restore">Restore original</string>

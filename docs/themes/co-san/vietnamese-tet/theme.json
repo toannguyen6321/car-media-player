@@ -1,0 +1,160 @@
+{
+  "format": 2,
+  "id": "vietnamese-tet",
+  "name": "Vietnamese Tết",
+  "name_vi": "Tết Việt",
+  "author": "Car Media Player",
+  "version": "1.0",
+  "dark": {
+    "colors": {
+      "background": "#291A18",
+      "surface": "#42292A",
+      "surfaceHigh": "#593639",
+      "border": "#80594F",
+      "primary": "#FF766B",
+      "onPrimary": "#2D1715",
+      "active": "#FFE080",
+      "text": "#FFF8EC",
+      "textSecondary": "#F5E2D1",
+      "favorite": "#FF83AF",
+      "success": "#6DD5A5",
+      "warning": "#FFCE70",
+      "error": "#FF8282",
+      "folder": "#FFC557",
+      "videoFile": "#C6A0FF"
+    },
+    "homeTiles": {
+      "allMedia": [
+        "#BD292F",
+        "#941D25"
+      ],
+      "video": [
+        "#B86916",
+        "#8E490D"
+      ],
+      "audio": [
+        "#25804B",
+        "#155B37"
+      ],
+      "favorites": [
+        "#BC426A",
+        "#95294A"
+      ],
+      "playlists": [
+        "#A7512C",
+        "#813620"
+      ],
+      "stats": [
+        "#974B86",
+        "#713861"
+      ]
+    },
+    "heroGradient": [
+      "#942329",
+      "#D33C34",
+      "#F8BD46"
+    ],
+    "images": {
+      "hero": "hero.webp"
+    },
+    "background": {
+      "color": "#291A18",
+      "image": "background.webp",
+      "imageOpacity": 1.0
+    },
+    "surfaces": {
+      "item": {
+        "color": "#42292A",
+        "opacity": 0.8
+      },
+      "panel": {
+        "color": "#42292A",
+        "opacity": 0.85
+      },
+      "bar": {
+        "color": "#42292A",
+        "opacity": 0.88
+      },
+      "control": {
+        "color": "#593639",
+        "opacity": 0.9
+      }
+    }
+  },
+  "light": {
+    "colors": {
+      "background": "#FFF1D8",
+      "surface": "#FFFDF4",
+      "surfaceHigh": "#FCE7D2",
+      "border": "#DBBA96",
+      "primary": "#C9252E",
+      "onPrimary": "#FFFFFF",
+      "active": "#994606",
+      "text": "#492626",
+      "textSecondary": "#684B3E",
+      "favorite": "#B62C62",
+      "success": "#187650",
+      "warning": "#915305",
+      "error": "#B82D35",
+      "folder": "#9A5E10",
+      "videoFile": "#783FA8"
+    },
+    "homeTiles": {
+      "allMedia": [
+        "#C82E34",
+        "#9F2229"
+      ],
+      "video": [
+        "#B76B14",
+        "#924D0D"
+      ],
+      "audio": [
+        "#297B4A",
+        "#195935"
+      ],
+      "favorites": [
+        "#BE4368",
+        "#96304B"
+      ],
+      "playlists": [
+        "#AC572D",
+        "#873E25"
+      ],
+      "stats": [
+        "#99558B",
+        "#743A64"
+      ]
+    },
+    "heroGradient": [
+      "#C9252E",
+      "#F17F63",
+      "#FFE080"
+    ],
+    "images": {
+      "hero": "hero.webp"
+    },
+    "background": {
+      "color": "#FFF1D8",
+      "image": "background.webp",
+      "imageOpacity": 1.0
+    },
+    "surfaces": {
+      "item": {
+        "color": "#FFFDF4",
+        "opacity": 0.8
+      },
+      "panel": {
+        "color": "#FFFDF4",
+        "opacity": 0.85
+      },
+      "bar": {
+        "color": "#FFFDF4",
+        "opacity": 0.88
+      },
+      "control": {
+        "color": "#FCE7D2",
+        "opacity": 0.9
+      }
+    }
+  }
+}

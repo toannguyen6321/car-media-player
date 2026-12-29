@@ -265,12 +265,16 @@ object ThemeResolver {
         )
     }
 
-    fun images(spec: ThemeSpec, light: Boolean, dir: File): ThemeImages {
+    // A missing file falls back to the gradient / plain background instead of an empty box.
+    fun images(spec: ThemeSpec, light: Boolean, dir: File): ThemeImages =
+        images(spec, light) { path -> File(dir, path).takeIf { it.isFile } }
+
+    /** [model] turns a theme-relative image path into what Coil loads (null: missing). */
+    fun images(spec: ThemeSpec, light: Boolean, model: (String) -> Any?): ThemeImages {
         val (v, _) = variant(spec, light)
         return ThemeImages(
-            // A missing file falls back to the gradient / plain background instead of an empty box.
-            hero = v.heroImage?.let { File(dir, it) }?.takeIf { it.isFile },
-            background = v.backgroundImage?.let { File(dir, it) }?.takeIf { it.isFile },
+            hero = v.heroImage?.let(model),
+            background = v.backgroundImage?.let(model),
             backgroundOpacity = v.backgroundOpacity ?: ThemeImages.DEFAULT_BACKGROUND_OPACITY,
         )
     }

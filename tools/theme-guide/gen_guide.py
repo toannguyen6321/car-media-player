@@ -13,7 +13,7 @@ import html, json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, '..', '..')
 T = os.path.join(ROOT, 'docs', 'themes')
-ORDER = ['dark', 'light', 'sunrise', 'sunset', 'spring', 'summer', 'autumn', 'winter']
+ORDER = ["dark", "light", "sunrise", "sunset", "spring", "summer", "autumn", "winter", "vietnamese-tet", "dong-ho", "diamond-cave", "kp-demon-hunters"]
 
 
 def load(path):

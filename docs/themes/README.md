@@ -10,21 +10,25 @@ Theme đổi **màu** và **ảnh nền** của Car Media Player mà không cầ
 |---|---|---|
 | `theme-mau.zip` | Theme mẫu "Đại dương": đủ mọi khoá, có bản Tối và Sáng, có ảnh Home và ảnh nền. | Nhập thử, hoặc xem một theme có ảnh trông thế nào. |
 | `theme-mau/` | Nội dung đã giải nén của `theme-mau.zip`. | Làm **theme mới** có ảnh. |
-| `co-san/<id>.zip` | 8 theme có sẵn trong app, dạng file. | Nhập để xem, hoặc làm gốc để sửa. |
-| `co-san/<id>/theme.json` | Màu của từng theme có sẵn, ghi đủ mọi màu và ô Home. | **Sửa một theme có sẵn**, hoặc làm theme mới từ màu của nó. |
+| `co-san/<id>.zip` | 12 theme có sẵn trong app, dạng file (10 theme có ảnh kèm ảnh). | Nhập để xem, hoặc làm gốc để sửa. |
+| `co-san/<id>/theme.json` | `theme.json` của từng theme có sẵn (Tối/Sáng ghi đủ mọi màu và ô Home). | **Sửa một theme có sẵn**, hoặc làm theme mới từ màu của nó. |
 
-8 theme có sẵn và `id` của chúng:
+12 theme có sẵn và `id` của chúng (10 theme có ảnh lấy từ `design_UI/themes/v2`, nằm sẵn trong APK):
 
 | Theme | `id` | Biến thể |
 |---|---|---|
 | Tối (mặc định) | `dark` | chỉ Tối |
 | Sáng | `light` | chỉ Sáng |
-| Bình minh | `sunrise` | Tối + Sáng |
-| Hoàng hôn | `sunset` | Tối + Sáng |
-| Mùa xuân | `spring` | Tối + Sáng |
-| Mùa hè | `summer` | Tối + Sáng |
-| Mùa thu | `autumn` | Tối + Sáng |
-| Mùa đông | `winter` | Tối + Sáng |
+| Bình minh – Solar Energy | `sunrise` | Tối + Sáng, có ảnh |
+| Hoàng hôn – Radiant Horizon | `sunset` | Tối + Sáng, có ảnh |
+| Mùa xuân – Sakura Pink | `spring` | Tối + Sáng, có ảnh |
+| Mùa hè – Summer Fiesta | `summer` | Tối + Sáng, có ảnh |
+| Mùa thu – Ruby Autumn | `autumn` | Tối + Sáng, có ảnh |
+| Mùa đông – Ice Crystal | `winter` | Tối + Sáng, có ảnh |
+| Tết Việt | `vietnamese-tet` | Tối + Sáng, có ảnh |
+| Tranh Đông Hồ | `dong-ho` | Tối + Sáng, có ảnh |
+| Diamond Cave | `diamond-cave` | Tối + Sáng, có ảnh |
+| KP Demon Hunters | `kp-demon-hunters` | Tối + Sáng, có ảnh |
 
 ## Cần gì
 

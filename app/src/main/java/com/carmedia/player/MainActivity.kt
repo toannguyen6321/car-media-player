@@ -62,9 +62,16 @@ class MainActivity : AppCompatActivity() {
             val id = settings?.themeId
             // An imported theme with a built-in id overrides that built-in (2026-12-29).
             val imported = id?.let { i -> installed.firstOrNull { it.spec.id == i } }
-            val spec = imported?.spec ?: id?.let { BuiltInThemes.find(it) }?.spec
+            val builtIn = id?.let { BuiltInThemes.find(it) }
+            val spec = imported?.spec ?: builtIn?.spec
             val palette = remember(spec, light) { spec?.let { ThemeResolver.palette(it, light) } ?: DarkPalette }
-            val images = remember(imported, light) { imported?.let { ThemeResolver.images(it.spec, light, it.dir) } ?: ThemeImages.None }
+            val images = remember(imported, builtIn, light) {
+                when {
+                    imported != null -> ThemeResolver.images(imported.spec, light, imported.dir)
+                    builtIn != null -> BuiltInThemes.images(builtIn, light)
+                    else -> ThemeImages.None
+                }
+            }
             SideEffect { applySystemBars(palette) }
             val brightness = settings?.brightness
             LaunchedEffect(brightness) { if (brightness != null) applyBrightness(brightness) }

@@ -1,0 +1,160 @@
+{
+  "format": 2,
+  "id": "kp-demon-hunters",
+  "name": "KP Demon Hunters",
+  "name_vi": "KP Demon Hunters",
+  "author": "Car Media Player",
+  "version": "1.0",
+  "dark": {
+    "colors": {
+      "background": "#21172F",
+      "surface": "#2D2743",
+      "surfaceHigh": "#42365C",
+      "border": "#64527A",
+      "primary": "#D69BFF",
+      "onPrimary": "#251536",
+      "active": "#70F3F5",
+      "text": "#FAF6FF",
+      "textSecondary": "#E5D9F2",
+      "favorite": "#FF90D1",
+      "success": "#79E8C4",
+      "warning": "#FFD36B",
+      "error": "#FF899F",
+      "folder": "#FFD36B",
+      "videoFile": "#C7A6FF"
+    },
+    "homeTiles": {
+      "allMedia": [
+        "#7235C8",
+        "#51228D"
+      ],
+      "video": [
+        "#B92B75",
+        "#8E235A"
+      ],
+      "audio": [
+        "#007D8B",
+        "#005E6C"
+      ],
+      "favorites": [
+        "#B22E83",
+        "#81245F"
+      ],
+      "playlists": [
+        "#5141BA",
+        "#382C8E"
+      ],
+      "stats": [
+        "#A24A24",
+        "#783519"
+      ]
+    },
+    "heroGradient": [
+      "#38245D",
+      "#8243CA",
+      "#DB9C28"
+    ],
+    "images": {
+      "hero": "hero.webp"
+    },
+    "background": {
+      "color": "#21172F",
+      "image": "background.webp",
+      "imageOpacity": 1.0
+    },
+    "surfaces": {
+      "item": {
+        "color": "#2D2743",
+        "opacity": 0.8
+      },
+      "panel": {
+        "color": "#2D2743",
+        "opacity": 0.85
+      },
+      "bar": {
+        "color": "#2D2743",
+        "opacity": 0.88
+      },
+      "control": {
+        "color": "#42365C",
+        "opacity": 0.9
+      }
+    }
+  },
+  "light": {
+    "colors": {
+      "background": "#F6EEFF",
+      "surface": "#FFFBFF",
+      "surfaceHigh": "#EEE3FA",
+      "border": "#D0BCE7",
+      "primary": "#7A32C0",
+      "onPrimary": "#FFFFFF",
+      "active": "#006B79",
+      "text": "#30243D",
+      "textSecondary": "#534465",
+      "favorite": "#A82076",
+      "success": "#147653",
+      "warning": "#8D5800",
+      "error": "#B92B49",
+      "folder": "#936008",
+      "videoFile": "#6437AC"
+    },
+    "homeTiles": {
+      "allMedia": [
+        "#7235C8",
+        "#51228D"
+      ],
+      "video": [
+        "#B92B75",
+        "#8E235A"
+      ],
+      "audio": [
+        "#007D8B",
+        "#005E6C"
+      ],
+      "favorites": [
+        "#B22E83",
+        "#81245F"
+      ],
+      "playlists": [
+        "#5141BA",
+        "#382C8E"
+      ],
+      "stats": [
+        "#A24A24",
+        "#783519"
+      ]
+    },
+    "heroGradient": [
+      "#38245D",
+      "#8243CA",
+      "#DB9C28"
+    ],
+    "images": {
+      "hero": "hero.webp"
+    },
+    "background": {
+      "color": "#F6EEFF",
+      "image": "background.webp",
+      "imageOpacity": 1.0
+    },
+    "surfaces": {
+      "item": {
+        "color": "#FFFBFF",
+        "opacity": 0.8
+      },
+      "panel": {
+        "color": "#FFFBFF",
+        "opacity": 0.85
+      },
+      "bar": {
+        "color": "#FFFBFF",
+        "opacity": 0.88
+      },
+      "control": {
+        "color": "#EEE3FA",
+        "opacity": 0.9
+      }
+    }
+  }
+}

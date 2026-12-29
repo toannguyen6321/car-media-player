@@ -206,7 +206,9 @@ class ThemeCodecTest {
     }
 
     @Test fun colourThemesHaveTransparentItemsAndSolidPanels() {
-        BuiltInThemes.all.forEach { b ->
+        TestThemes.init()
+        // Dark / Light; the bundled themes all have a background image.
+        BuiltInThemes.all.filter { it.assetDir == null }.also { assertEquals(2, it.size) }.forEach { b ->
             for (light in listOf(false, true)) {
                 val p = ThemeResolver.palette(b.spec, light)
                 assertEquals(b.spec.id, 0f, p.item.alpha)

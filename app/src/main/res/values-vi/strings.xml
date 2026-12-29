@@ -572,12 +572,6 @@
     <string name="theme_builtin">Có sẵn</string>
     <string name="theme_builtin_dark">Tối</string>
     <string name="theme_builtin_light">Sáng</string>
-    <string name="theme_builtin_sunrise">Bình minh</string>
-    <string name="theme_builtin_sunset">Hoàng hôn</string>
-    <string name="theme_builtin_spring">Mùa xuân</string>
-    <string name="theme_builtin_summer">Mùa hè</string>
-    <string name="theme_builtin_autumn">Mùa thu</string>
-    <string name="theme_builtin_winter">Mùa đông</string>
     <string name="theme_err_not_zip">File theme phải là file .zip (đã chọn: %1$s).</string>
     <string name="theme_builtin_overridden">Đã thay bằng “%1$s” v%2$s</string>
     <string name="theme_restore">Khôi phục gốc</string>

@@ -30,6 +30,11 @@ class CarMediaApp : Application(), ImageLoaderFactory {
         AppLog.init(this)
         AppLog.i(TAG, "Process start, version ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
         bootTracker.start()
+        // Bundled themes are theme folders in assets/themes (read on first use, before any UI).
+        com.carmedia.player.data.theme.BuiltInThemes.init(
+            read = { path -> assets.open(path).bufferedReader().use { it.readText() } },
+            onError = { id, e -> AppLog.e(TAG, "Bundled theme $id unreadable", e) },
+        )
         // P02-02/03/04: follow volumes, scan in the background, read tags lazily.
         metadataExtractor.start()
         scanner.start()

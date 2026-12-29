@@ -1,0 +1,160 @@
+{
+  "format": 2,
+  "id": "dong-ho",
+  "name": "Dong Ho",
+  "name_vi": "Tranh Đông Hồ",
+  "author": "Car Media Player",
+  "version": "1.0",
+  "dark": {
+    "colors": {
+      "background": "#222A27",
+      "surface": "#303A32",
+      "surfaceHigh": "#465347",
+      "border": "#677564",
+      "primary": "#E7BC65",
+      "onPrimary": "#26271A",
+      "active": "#FFCD96",
+      "text": "#FFF8E7",
+      "textSecondary": "#E7E3D0",
+      "favorite": "#FF83AF",
+      "success": "#6DD5A5",
+      "warning": "#FFCE70",
+      "error": "#FF8282",
+      "folder": "#FFC557",
+      "videoFile": "#C6A0FF"
+    },
+    "homeTiles": {
+      "allMedia": [
+        "#A44433",
+        "#803024"
+      ],
+      "video": [
+        "#9B681D",
+        "#795015"
+      ],
+      "audio": [
+        "#4C7045",
+        "#365539"
+      ],
+      "favorites": [
+        "#A75542",
+        "#803B32"
+      ],
+      "playlists": [
+        "#486680",
+        "#334B61"
+      ],
+      "stats": [
+        "#6E7151",
+        "#51553B"
+      ]
+    },
+    "heroGradient": [
+      "#303A32",
+      "#A44433",
+      "#E7BC65"
+    ],
+    "images": {
+      "hero": "hero.webp"
+    },
+    "background": {
+      "color": "#222A27",
+      "image": "background.webp",
+      "imageOpacity": 1.0
+    },
+    "surfaces": {
+      "item": {
+        "color": "#303A32",
+        "opacity": 0.8
+      },
+      "panel": {
+        "color": "#303A32",
+        "opacity": 0.85
+      },
+      "bar": {
+        "color": "#303A32",
+        "opacity": 0.88
+      },
+      "control": {
+        "color": "#465347",
+        "opacity": 0.9
+      }
+    }
+  },
+  "light": {
+    "colors": {
+      "background": "#F4E6C7",
+      "surface": "#FFF7E4",
+      "surfaceHigh": "#EDE0C2",
+      "border": "#C5B188",
+      "primary": "#9C6117",
+      "onPrimary": "#FFFFFF",
+      "active": "#984333",
+      "text": "#30382F",
+      "textSecondary": "#4C493F",
+      "favorite": "#B62C62",
+      "success": "#187650",
+      "warning": "#915305",
+      "error": "#B82D35",
+      "folder": "#9A5E10",
+      "videoFile": "#783FA8"
+    },
+    "homeTiles": {
+      "allMedia": [
+        "#AA4837",
+        "#853326"
+      ],
+      "video": [
+        "#A06A1D",
+        "#805114"
+      ],
+      "audio": [
+        "#4A7147",
+        "#345437"
+      ],
+      "favorites": [
+        "#A55442",
+        "#823B31"
+      ],
+      "playlists": [
+        "#4B6880",
+        "#354D62"
+      ],
+      "stats": [
+        "#6C714F",
+        "#51553B"
+      ]
+    },
+    "heroGradient": [
+      "#4A7147",
+      "#AA4837",
+      "#EDE0C2"
+    ],
+    "images": {
+      "hero": "hero.webp"
+    },
+    "background": {
+      "color": "#F4E6C7",
+      "image": "background.webp",
+      "imageOpacity": 1.0
+    },
+    "surfaces": {
+      "item": {
+        "color": "#FFF7E4",
+        "opacity": 0.8
+      },
+      "panel": {
+        "color": "#FFF7E4",
+        "opacity": 0.85
+      },
+      "bar": {
+        "color": "#FFF7E4",
+        "opacity": 0.88
+      },
+      "control": {
+        "color": "#EDE0C2",
+        "opacity": 0.9
+      }
+    }
+  }
+}

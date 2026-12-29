@@ -1,0 +1,160 @@
+{
+  "format": 2,
+  "id": "diamond-cave",
+  "name": "Diamond Cave",
+  "name_vi": "Diamond Cave",
+  "author": "Car Media Player",
+  "version": "1.0",
+  "dark": {
+    "colors": {
+      "background": "#17152E",
+      "surface": "#282442",
+      "surfaceHigh": "#3D365C",
+      "border": "#655B8C",
+      "primary": "#C4A7FF",
+      "onPrimary": "#211638",
+      "active": "#9DEBFF",
+      "text": "#FBF7FF",
+      "textSecondary": "#E7DFF7",
+      "favorite": "#FF90D1",
+      "success": "#79E8C4",
+      "warning": "#FFD36B",
+      "error": "#FF899F",
+      "folder": "#FFD36B",
+      "videoFile": "#C7A6FF"
+    },
+    "homeTiles": {
+      "allMedia": [
+        "#4562BD",
+        "#35418E"
+      ],
+      "video": [
+        "#8244BD",
+        "#59388F"
+      ],
+      "audio": [
+        "#087F92",
+        "#09566E"
+      ],
+      "favorites": [
+        "#AE448C",
+        "#843365"
+      ],
+      "playlists": [
+        "#6746C4",
+        "#493297"
+      ],
+      "stats": [
+        "#5265A5",
+        "#384675"
+      ]
+    },
+    "heroGradient": [
+      "#17152E",
+      "#6746C4",
+      "#199FC4"
+    ],
+    "images": {
+      "hero": "hero.webp"
+    },
+    "background": {
+      "color": "#17152E",
+      "image": "background.webp",
+      "imageOpacity": 1.0
+    },
+    "surfaces": {
+      "item": {
+        "color": "#282442",
+        "opacity": 0.8
+      },
+      "panel": {
+        "color": "#282442",
+        "opacity": 0.85
+      },
+      "bar": {
+        "color": "#282442",
+        "opacity": 0.88
+      },
+      "control": {
+        "color": "#3D365C",
+        "opacity": 0.9
+      }
+    }
+  },
+  "light": {
+    "colors": {
+      "background": "#F0EAFE",
+      "surface": "#FAF7FF",
+      "surfaceHigh": "#E7DDFB",
+      "border": "#C6B6E5",
+      "primary": "#7043C6",
+      "onPrimary": "#FFFFFF",
+      "active": "#5436A5",
+      "text": "#302444",
+      "textSecondary": "#574A71",
+      "favorite": "#A82076",
+      "success": "#147653",
+      "warning": "#8D5800",
+      "error": "#B92B49",
+      "folder": "#936008",
+      "videoFile": "#6437AC"
+    },
+    "homeTiles": {
+      "allMedia": [
+        "#4263C4",
+        "#30479C"
+      ],
+      "video": [
+        "#8745C4",
+        "#63349E"
+      ],
+      "audio": [
+        "#137C92",
+        "#10586C"
+      ],
+      "favorites": [
+        "#AD4388",
+        "#843466"
+      ],
+      "playlists": [
+        "#7049CB",
+        "#52369B"
+      ],
+      "stats": [
+        "#5763A7",
+        "#414B78"
+      ]
+    },
+    "heroGradient": [
+      "#5436A5",
+      "#8865D9",
+      "#55BDE4"
+    ],
+    "images": {
+      "hero": "hero.webp"
+    },
+    "background": {
+      "color": "#F0EAFE",
+      "image": "background.webp",
+      "imageOpacity": 1.0
+    },
+    "surfaces": {
+      "item": {
+        "color": "#FAF7FF",
+        "opacity": 0.8
+      },
+      "panel": {
+        "color": "#FAF7FF",
+        "opacity": 0.85
+      },
+      "bar": {
+        "color": "#FAF7FF",
+        "opacity": 0.88
+      },
+      "control": {
+        "color": "#E7DDFB",
+        "opacity": 0.9
+      }
+    }
+  }
+}
